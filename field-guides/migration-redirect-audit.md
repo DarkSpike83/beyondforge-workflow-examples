@@ -68,4 +68,4 @@ A destination match is one release check. The content owner should also confirm 
 
 BeyondForge publishes the commercial Migration Redirect Audit Actor. The [wrong-destination preview](https://apify.com/beyondforge/migration-redirect-audit/examples/find-wrong-redirect-destinations) supplies a map and observations for a similar case. Its built-in preview incurs no `migration-audited` event. A complete custom audit requires Paid access and costs USD 2.75 once delivered, including a clean result. The Actor evaluates the evidence supplied to it. Your team collects the crawl and controls the site's redirects. The spreadsheet exercise above stands on its own.
 
-This guide was prepared with AI assistance. The example URLs and observations are synthetic.
+The example URLs and observations are synthetic.

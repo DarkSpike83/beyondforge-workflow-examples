@@ -2,7 +2,7 @@
 
 Use the Python example to catch a corrected headline under the same entry ID. Store the accepted checkpoint and skip a duplicate capture.
 
-This tutorial was prepared with AI assistance and checked against synthetic fixtures. The publisher develops RSS Revision Ledger.
+This tutorial was checked against synthetic fixtures. The publisher develops RSS Revision Ledger.
 
 ## Try the same-GUID case
 

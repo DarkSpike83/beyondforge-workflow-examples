@@ -28,7 +28,7 @@ The client checks coverage and the saved report fingerprint. It compares the rep
 
 A lost network reply after submission needs care. Resume an operation with its saved run ID. If the submission itself was ambiguous, inspect your Apify run history and reconcile its output and charges before submitting anything again. A newly submitted report is a separate purchase.
 
-Published by the maker of Migration Redirect Audit. This tutorial was prepared with AI assistance and checked against synthetic fixtures.
+Published by the maker of Migration Redirect Audit. This tutorial was checked against synthetic fixtures.
 
 ## Run the same check in n8n
 

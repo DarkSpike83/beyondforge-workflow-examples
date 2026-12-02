@@ -27,7 +27,7 @@ python workflows/export_result.py merchant --workspace ./private --scope goods-e
 
 Complete the first integration by checking that the bad sale price holds the synthetic export. Then send the corrected export with a **new** immutable export ID. Compare the delivered count against your expected number of distinct offers before upload. At $0.90 per 1,000 delivered audits and $0.00005 per default-memory start, set a cap covering $0.90005 for 1,000 offers or $4.50005 for 5,000. Set `maxResults` separately to cover the intended export. [Example XML audit](https://apify.com/beyondforge/merchant-feed-preflight/examples/validate-google-merchant-xml-feed)
 
-Published by the maker of Merchant Feed Preflight. This tutorial was prepared with AI assistance and checked against synthetic fixtures.
+Published by the maker of Merchant Feed Preflight. This tutorial was checked against synthetic fixtures.
 
 ## Run the same check in n8n
 

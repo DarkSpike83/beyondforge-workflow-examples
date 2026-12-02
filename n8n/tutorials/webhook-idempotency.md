@@ -30,4 +30,4 @@ In the test, the real Apify call returned one offer with a `SALE_PRICE` finding.
 
 We tested the decision nodes against the real API with a local private journal. The separate n8n engine tests used mock services. This evidence covers the one-offer inline case. It does not establish a cloud Paid-account outcome or approval by Google Merchant Center. The public setup guide describes how to bind customer credentials and keep each organization’s journal private. [Reproduce the fixture](https://github.com/DarkSpike83/beyondforge-workflow-examples/blob/main/n8n/tutorials/n8n-merchant.md) · [Recover an ambiguous start](https://github.com/DarkSpike83/beyondforge-workflow-examples/blob/main/n8n/tutorials/n8n-setup.md)
 
-BeyondForge maintains this integration. Generative AI helped prepare this guide from the published workflow and a documented synthetic test.
+BeyondForge maintains this integration. This guide is based on the published workflow and a documented synthetic test.
