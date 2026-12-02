@@ -1,13 +1,15 @@
 # Verifica iscrizione Albo Gestori Ambientali prima dell’affidamento
 
-Cerca un’impresa negli elenchi dell’Albo per nome e sezione. Un esempio per chi qualifica fornitori e vuole risalire alle categorie restituite dalla fonte ufficiale.
+Devi affidare il trasporto dei rifiuti a una ditta? Con il nome o la partita IVA puoi trovare la sua iscrizione e leggere le categorie riportate nell’Albo Nazionale Gestori Ambientali. Confronta il numero di iscrizione con quello indicato nel preventivo, poi apri la scheda ufficiale per controllare categoria e validità alla data dell’affidamento.
+
+Per vedere come si fa, apri la ricerca già compilata per l’Emilia-Romagna. Il limite di un risultato permette di seguire il percorso dall’impresa alla scheda senza scaricare un elenco regionale. [Apri l’esempio per denominazione](https://apify.com/beyondforge/albo-gestori-ambientali/examples/cerca-azienda-albo-gestori-ambientali-emilia-romagna)
 
 ![Albo Gestori Ambientali — parametri della ricerca](figures/albo-gestori-ambientali.png)
 
 ## Come provarlo
 
 1. Apri l’esempio con la ricerca per denominazione. L’input allegato limita l’estrazione a un risultato in Emilia Romagna.
-2. Confronta denominazione, identificativi, sezione e categorie della riga con il fornitore che devi valutare. In caso di omonimia ripeti una ricerca mirata con il codice fiscale o la partita IVA dell’impresa.
+2. Apri **Output** per leggere l’iscrizione. Confronta denominazione, identificativi, sezione e categorie della riga con il fornitore che devi valutare. In caso di omonimia usa il codice fiscale o la partita IVA dell’impresa. Per conservare le righe nel fascicolo fornitore puoi esportare i risultati in Excel o CSV.
 3. Annota la data e controlla la scheda negli elenchi ufficiali prima della decisione. Nel `RUN_SUMMARY`, `maxResults` indica che il limite ha interrotto la ricerca. `endOfResults` identifica la fine dei risultati.
 
 La figura mostra i parametri della ricerca di esempio. Il registro può cambiare; una singola riga non costituisce certificazione e il filtro per nome può includere omonimi.
