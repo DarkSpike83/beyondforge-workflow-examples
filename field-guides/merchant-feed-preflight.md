@@ -46,3 +46,9 @@ In an Apify MCP client, ask
 > Use fetch-actor-details for beyondforge/merchant-feed-preflight. Show the input schema, output and price so I can review this example. Stop before starting a run.
 
 [Open the XML feed validation example](https://apify.com/beyondforge/merchant-feed-preflight/examples/validate-google-merchant-xml-feed) · [Sample input](inputs/merchant-feed-preflight.json) · [Apify Store](https://apify.com/beyondforge/merchant-feed-preflight) · [Apify MCP](https://docs.apify.com/mcp) · [Native n8n Merchant workflow and setup](https://github.com/DarkSpike83/beyondforge-workflow-examples/tree/b1f4e02e15d5c4be0cbe7b45f626dbd82ba423fa/n8n/native)
+
+### Reading a Merchant feed over HTTPS
+
+For a one-off feed check, supply a fixed HTTPS address for an RSS 2.0 product feed that you are allowed to process. Make can read the XML and map its offers into Merchant Feed Preflight. In the Free pilot, two synthetic offers reached the Actor and both passed its checks. The workflow recorded `READY_FOR_REVIEW` in the team's private Make Data Store. This decision hands the batch to the person responsible for its release. The workflow does not publish the catalog.
+
+The pilot used one Actor run with a maximum charge of USD 0.01. The two-offer check cost USD 0.00185 on Apify. Make credits are separate. Checking the completed job again returned the existing receipt and started no additional Actor run. A customer installing the workflow needs a private Data Store and a scoped Apify connection. The tested configuration requires a recent credential review before starting a new job.
