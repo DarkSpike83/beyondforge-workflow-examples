@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>BeyondForge QA – aggiornamenti catalogo</title>
+    <link>https://example.org/catalogue</link>
+    <description>Feed sintetico per la verifica di una giornata senza modifiche.</description>
+    <item>
+      <title>Catalogo dimostrativo di dicembre</title>
+      <guid isPermaLink="false">bf-qa-catalogue-december</guid>
+      <link>https://example.org/catalogue/december</link>
+    </item>
+  </channel>
+</rss>
