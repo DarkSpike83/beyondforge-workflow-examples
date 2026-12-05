@@ -4,6 +4,8 @@ Start with a catalog export, two lists from one supplier, a corrected feed entry
 
 **New to BeyondForge?** [Explore the Actor field guides](field-guides/README.md) for examples, sample inputs and prices. For Italian insurance intermediaries, open the [guida alla verifica dell’iscrizione RUI di una società](field-guides/rui-ivass/guida-italiana.md).
 
+**Looking for a scheduled Make workflow?** [Set up a private Make automation](make/customer-automations/README.md) for a shop feed, digital PDF, HTML article, JSON export, company register check or RSS comparison. The guide links the configurator, synthetic samples and limits for each pilot.
+
 **Using Make?** The [Google Merchant feed validator for Make](make/README.md) checks a completed export on your Apify account and sends a minimal receipt to your Make scenario. The client runs in your own environment. For the retry protocol and a one-offer example, see [Webhook idempotency when a paid API call times out](n8n/tutorials/webhook-idempotency.md).
 
 | Tutorial | BeyondForge Actor and public example | Local fixture result |

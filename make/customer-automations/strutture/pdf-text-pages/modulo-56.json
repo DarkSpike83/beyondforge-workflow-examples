@@ -1,0 +1,18 @@
+{
+  "jobId": "sample",
+  "slot": 1,
+  "source": "customer-source",
+  "authorized": true,
+  "input": {
+    "documents": [
+      {
+        "id": "document",
+        "pdfBase64": "example",
+        "pages": [
+          1
+        ],
+        "fingerprint": true
+      }
+    ]
+  }
+}

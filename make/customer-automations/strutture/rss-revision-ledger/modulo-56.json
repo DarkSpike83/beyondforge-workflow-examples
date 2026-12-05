@@ -1,0 +1,11 @@
+{
+  "jobId": "sample",
+  "slot": 1,
+  "source": "customer-source",
+  "authorized": true,
+  "input": {
+    "previousXml": "<rss/>",
+    "feedXml": "<rss/>",
+    "maxResults": 1
+  }
+}

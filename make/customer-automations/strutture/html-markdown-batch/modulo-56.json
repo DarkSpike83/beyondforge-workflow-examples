@@ -1,0 +1,15 @@
+{
+  "jobId": "sample",
+  "slot": 1,
+  "source": "customer-source",
+  "authorized": true,
+  "input": {
+    "documents": [
+      {
+        "id": "document",
+        "html": "<article>Example</article>",
+        "scope": "article"
+      }
+    ]
+  }
+}

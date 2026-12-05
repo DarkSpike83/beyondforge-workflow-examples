@@ -1,0 +1,27 @@
+{
+  "offers": [
+    {
+      "id": "sample",
+      "title": "sample",
+      "description": "sample",
+      "link": "sample",
+      "image_link": "sample",
+      "price": "sample",
+      "sale_price": "sample",
+      "availability": "sample",
+      "gtin": "sample",
+      "brand": "sample",
+      "mpn": "sample",
+      "identifier_exists": "sample",
+      "item_group_id": "sample",
+      "size": "sample",
+      "color": "sample",
+      "pattern": "sample",
+      "material": "sample",
+      "gender": "sample",
+      "age_group": "sample",
+      "availability_date": "sample"
+    }
+  ],
+  "maxResults": 1
+}

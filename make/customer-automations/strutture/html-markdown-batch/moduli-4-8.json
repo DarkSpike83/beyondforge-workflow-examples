@@ -1,0 +1,9 @@
+{
+  "documents": [
+    {
+      "id": "document",
+      "html": "<article>Example</article>",
+      "scope": "article"
+    }
+  ]
+}

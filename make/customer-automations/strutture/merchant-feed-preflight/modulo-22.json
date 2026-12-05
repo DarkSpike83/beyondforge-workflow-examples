@@ -1,0 +1,17 @@
+{
+  "actor": "actor",
+  "run": "run",
+  "job": "job",
+  "count": 1,
+  "delivery": "example",
+  "observedPpeCounts": {
+    "apify-actor-start": 1,
+    "offer-audited": 1
+  },
+  "nominalPpeUsd": 0.001,
+  "callerUsageTotalUsd": 0.0001,
+  "decision": "READY_FOR_REVIEW",
+  "dataset": "store",
+  "dashboard": "https://example.com/",
+  "inputSha256": "digest"
+}

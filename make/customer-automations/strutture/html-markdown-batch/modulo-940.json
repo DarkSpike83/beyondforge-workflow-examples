@@ -1,0 +1,7 @@
+{
+  "jobId": "sample",
+  "source": "customer-source",
+  "slot": 1,
+  "authorized": true,
+  "reviewAfterUnix": "1780000000"
+}

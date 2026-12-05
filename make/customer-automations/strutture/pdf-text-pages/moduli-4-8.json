@@ -1,0 +1,12 @@
+{
+  "documents": [
+    {
+      "id": "document",
+      "pdfBase64": "example",
+      "pages": [
+        1
+      ],
+      "fingerprint": true
+    }
+  ]
+}

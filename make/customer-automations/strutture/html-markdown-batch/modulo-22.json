@@ -1,0 +1,35 @@
+{
+  "actor": "actor",
+  "run": "run",
+  "job": "job",
+  "count": 1,
+  "delivery": "example",
+  "observedPpeCounts": {
+    "apify-actor-start": 1,
+    "document-converted": 1
+  },
+  "nominalPpeUsd": 0.001,
+  "callerUsageTotalUsd": 0.0001,
+  "pages": [
+    {
+      "page": 1,
+      "rows": 1,
+      "bytes": 42,
+      "path": "/example",
+      "contentHash": "digest",
+      "keys": [
+        "key"
+      ],
+      "review": 0,
+      "files": [
+        {
+          "identity": "key",
+          "review": 0,
+          "file": "/example",
+          "contentHash": "digest",
+          "sourceId": "document"
+        }
+      ]
+    }
+  ]
+}

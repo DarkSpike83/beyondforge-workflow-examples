@@ -1,0 +1,22 @@
+{
+  "documents": [
+    {
+      "id": "document",
+      "records": [
+        {
+          "sku": "A, B",
+          "stock": {
+            "available": 3
+          }
+        },
+        {
+          "sku": "C"
+        }
+      ],
+      "columns": [
+        "/sku",
+        "/stock/available"
+      ]
+    }
+  ]
+}
