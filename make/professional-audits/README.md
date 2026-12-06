@@ -1,0 +1,29 @@
+# Professional audits with Make and Dropbox
+
+| Workflow | Supply one JSON export | Receive | Apify event per completed report |
+|---|---|---|---|
+| [Supplier price list comparison](supplier-catalog-reconciliation.json) | Two supplier catalog snapshots in `baseline` and `incoming` | SKU-level differences, including price changes and stockouts | USD 0.85 |
+| [Website migration redirect audit](migration-redirect-audit.json) | Your expected redirect map and the observed responses from your own crawl | Redirect paths, unexpected destinations, HTTP errors and other findings | USD 2.75 |
+
+Use the input schema and examples on the [Supplier Actor](https://apify.com/beyondforge/supplier-catalog-reconciliation) or the [Migration Actor](https://apify.com/beyondforge/migration-redirect-audit). Migration consumes observations you provide. Your crawler produces those observations. Both workflows require an Apify account eligible for custom professional inputs.
+
+## Set up once
+
+1. Import the JSON into your private Make team. Keep scheduling off during setup. Use the same private Dropbox app folder for input, reservations, outputs and receipts. Limit access to the operator and trusted integrations. Anyone with write access to this folder can change the workflow state.
+2. Save a private Apify Task for the selected Actor under the account that will pay for its runs. Record its ID and name and the account ID. Create a scoped Apify credential with read access to that Task and read/run access to the selected Actor, using Limited Permissions and access to the default storage of runs it starts. In Make, set up an HTTP API key for the Authorization header with the Bearer prefix and restrict its origin to `https://api.apify.com`. Leave anonymous privacy checks unauthenticated. Connect Dropbox HTTP modules using scoped OAuth for app-folder file content and metadata.
+3. Use the [local settings form](configure.html) to generate the first module’s JSON. It stores nothing. Paste the settings into **Installation settings**. Keep the report, binding and receipt in this installation’s app folder. Use one installation per account and product in that folder.
+4. Configure the schedule and Make spending alerts to match your needs. Confirm the price before enabling either workflow. The per-run cap covers Actor events. Platform resources, storage and Make operations can also count toward your plan. A scheduled check can consume Make credits even when the file has not changed.
+
+## Normal use
+
+Have your source system replace the configured input file with its next complete JSON export. The workflow identifies the job by the exact file bytes. Reformatting a file changes its identity and can authorize a new charge. Keep formatting stable and retain each input until its receipt arrives.
+
+The workflow saves the report and a receipt in Dropbox. It verifies the returned report bytes against the delivered revision. The receipt includes the Actor’s canonical report digest and the delivered file’s byte digest. For unchanged input, it checks the previous receipt and delivered revision. If processing is still underway, the binding lets a later check read the same run.
+
+## Interrupted delivery
+
+The reservation is created with conflict protection before the start request. If a reservation exists without a binding, leave it in place, pause the scenario and reconcile the start in Apify. Never clear a reservation simply to force another start. A partially written report without its receipt also needs reconciliation. Keep the original file and revisions.
+
+## Verification
+
+The publisher tested both professional Actors on a Creator account with synthetic custom inputs. Make acquired the inputs, started one run per Actor, delivered each report and verified its bytes. Rechecking the same job started no second run. Each delivery took 25 Make credits in that test and the replay took 5. The customer blueprints add a private Task check, input-derived job names and replay verification of the delivered revision, so credit use varies. Customer installation in a second team and billing of an independent paying customer remain unverified.

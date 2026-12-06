@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Configure a BeyondForge professional audit</title>
+<style>body{max-width:42rem;margin:3rem auto;padding:0 1rem;font:1rem/1.5 system-ui;color:#17283a}label{display:block;margin:1rem 0}input,select,textarea,button{font:inherit}input,select,textarea{box-sizing:border-box;width:100%;padding:.4rem}input[type=checkbox]{width:auto}textarea{height:13rem}</style>
+<h1>Configure your professional audit</h1><p>Open this file locally. Paste the generated JSON into the first Make module. Enter identifiers only.</p>
+<form id="settings"><label>Professional audit<select id="product"><option value="supplier-catalog-reconciliation">Supplier price list comparison · USD 0.85 per report</option><option value="migration-redirect-audit">Website migration redirect audit · USD 2.75 per report</option></select></label>
+<label>Paying Apify account ID<input id="owner" required pattern="[A-Za-z0-9]{17}"></label>
+<label>Private Task ID<input id="task" required pattern="[A-Za-z0-9]{17}"></label><label>Private Task name<input id="alias" required pattern="[a-z0-9][a-z0-9\-]{0,62}"></label>
+<label><input id="accept" type="checkbox" required> I authorize the displayed event price for each new input and understand that platform and Make usage can also apply.</label>
+<button>Generate installation settings</button></form><label>First module JSON<textarea id="result" readonly></textarea></label>
+<script>const el=id=>document.getElementById(id);el('settings').oninput=()=>{el('result').value=''};el('settings').onsubmit=e=>{e.preventDefault();el('result').value=JSON.stringify({authorization:'ENABLE',ownerId:el('owner').value,privateTaskId:el('task').value,privateTaskName:el('alias').value,sourceFile:'/'+el('product').value+'-input.json'},null,2)};</script></html>
