@@ -1,0 +1,1938 @@
+{
+  "name": "Convert incoming HTML revisions into a private Markdown history",
+  "nodes": [
+    {
+      "id": "7b42b674-8925-4a0f-a408-430e5b9e8385",
+      "name": "Daily check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6,
+              "triggerAtMinute": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c2136d72-9b58-45a3-a03c-33354508388f",
+      "name": "Customer settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"enabled\": false,\n  \"owner\": \"\",\n  \"taskName\": \"\",\n  \"taskId\": \"\",\n  \"tableId\": \"\",\n  \"rowId\": 1,\n  \"scope\": \"html-daily\",\n  \"profile\": \"free\",\n  \"cap\": 0.01,\n  \"inbox\": \"/inbox\",\n  \"outbox\": \"/reports\",\n  \"defaultStorageRestricted\": false,\n  \"sendMail\": false,\n  \"mailFrom\": \"\",\n  \"mailTo\": \"\"\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "16eebb12-cb1f-4bb7-a30c-1fca97e59862",
+      "name": "Read settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction boundedHttps(s){\n  return typeof s==='string'&&/^https:\\/\\/(?:[a-z0-9-]+\\.)+[a-z]{2,63}\\/[A-Za-z0-9._~%/+-]+$/i.test(s)&&!s.includes('.invalid/')&&!s.includes('..')&&!s.includes('.local/');\n}\nfunction settings(k,product,customer){\n  const c={...customer,...product};\n  need(c.enabled===true&&/^[A-Za-z0-9]{17}$/.test(c.owner)&&/^[A-Za-z0-9]{17}$/.test(c.taskId)&&/^[a-z0-9-]{1,60}$/.test(c.taskName)&&/^[a-zA-Z0-9_-]{1,64}$/.test(c.tableId)&&Number.isSafeInteger(c.rowId)&&c.rowId>0&&/^[a-z0-9-]{1,60}$/.test(c.scope),'Complete one-time private setup');\n  need(['free','paid'].includes(c.profile)&&c.cap>0&&Number.isFinite(c.cap)&&c.cap<=10&&(k==='image'?c.cap<c.rate:c.cap>=c.rate+c.start-1e-8),'Invalid economic limit');\n  need(!['supplier','migration'].includes(k)||c.profile==='paid','Professional subscription required for customer data');\n  need(!c.sendMail||[c.mailFrom,c.mailTo].every(v=>/^[^\\s,;<>@]+@[^\\s,;<>@]+\\.[^\\s,;<>@]+$/.test(v)),'Configure one authorized notification recipient');\n  need(!c.url||boundedHttps(c.url),'Use a fixed HTTPS source you control');\n  need(!c.mapUrl||boundedHttps(c.mapUrl),'Use a fixed authorized HTTPS mapping');\n  need(/^\\/[A-Za-z0-9_-]+(?:\\/[A-Za-z0-9_-]+)*$/.test(c.outbox)&&/^\\/[A-Za-z0-9_-]+(?:\\/[A-Za-z0-9_-]+)*$/.test(c.inbox)&&c.inbox.toLowerCase()!==c.outbox.toLowerCase(),'Use distinct private input and output folders');\n  need(k!=='albo'||/^(?:ALL|\\d{1,2})$/.test(c.region),'Configurare la regione');\n  if(k==='supplier')need(Number.isInteger(c.minRows)&&c.minRows>=1&&c.minRows<=5000&&Number.isFinite(c.maxRemovalPercent)&&c.maxRemovalPercent>=0&&c.maxRemovalPercent<=100,'Check minimum rows and removal threshold');\n  need(!['albo','rui'].includes(k)||Number.isSafeInteger(c.maxCompanies)&&c.maxCompanies>=1&&c.maxCompanies<=(c.profile==='free'?1:12),'Lotto societario oltre il limite');\n  c.binding=hash(canonical([k,c.owner,c.taskId,c.scope,c.inbox,c.outbox,c.url,c.mapUrl,c.region,c.hosts,c.mapping,c.columns,c.profile,c.cap]));return c;\n}\nreturn [{json:settings(\"html\",{\"key\":\"html\",\"actor\":\"l0FzouietCktp3hSV\",\"build\":\"0.1.1\",\"event\":\"document-converted\",\"rate\":0.004,\"start\":0.00005,\"memory\":256},{inbox:\"/inbox\",url:\"\",mapUrl:\"\",columns:[],hosts:[],mapping:{},...$json})}];"
+      }
+    },
+    {
+      "id": "df54c920-e922-4b3e-a8d6-8dacf72b83b0",
+      "name": "Private Task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/actor-tasks/~'+$('Read settings').first().json.taskName }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "0d93138f-7808-4954-ab1f-6bfd1bad1cbb",
+      "name": "Validate Task ownership",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nconst c=$('Read settings').first().json,t=$json.body?.data;need($json.statusCode===200&&t?.id===c.taskId&&t.userId===c.owner&&t.actId===c.actor&&t.name===c.taskName&&t.isPublic===false,\"Private Task identity mismatch\");return [{json:c}];"
+      }
+    },
+    {
+      "id": "13cc166c-8789-4e11-a475-fe3dfae10773",
+      "name": "Read journal",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Read settings').first().json.tableId }}"
+        },
+        "options": {},
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "stream",
+              "condition": "eq",
+              "keyValue": "={{ $('Read settings').first().json.scope }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 2
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "0d5207d5-a8f0-456a-a954-ea3d328f1351",
+      "name": "Journal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction inspect(row,c){\n  need(row.id===c.rowId&&row.stream===c.scope&&/^[a-f0-9]{40}$/.test(row.revision),'Journal row mismatch');\n  const state=JSON.parse(row.payload);\n  need(state.v===3&&Array.isArray(state.seen)&&Array.isArray(state.history)&&(!state.binding||state.binding===c.binding),'Journal identity or schema mismatch');\n  need(state.binding||(!state.pending&&!state.lastKey&&!state.history.length&&!state.seen.length),'Unbound nonempty journal');\n  if(state.pending)need(/^[a-zA-Z0-9]{17}$/.test(state.pending.runId||''),'Unacknowledged start. Inspect the reservation; never resubmit automatically.');\n  return {state,prior:row.revision};\n}\nneed($input.all().length===1,\"One isolated journal row required\");return [{json:inspect($json,$('Read settings').first().json)}];"
+      }
+    },
+    {
+      "id": "484b91fb-9fd0-475c-a3d4-3568a56f8b0e",
+      "name": "Recover saved run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "07f8e0c8-4983-49ea-ae9d-d47131a1f8aa",
+              "leftValue": "={{ !!$json.state.pending }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f4756a08-6373-43ad-a2a4-530a48d8e0ca",
+      "name": "Recover",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{p:$('Journal').first().json.state.pending,revision:$('Journal').first().json.prior}}];"
+      }
+    },
+    {
+      "id": "4bf81830-b2aa-4ec9-a12b-851e070377f5",
+      "name": "List private inbox",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        390
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/files/list_folder",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({path:$('Read settings').first().json.inbox,recursive:false,limit:250,include_deleted:false}) }}"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "272bf5d4-df42-48ed-ad1e-a376a84adb6b",
+      "name": "Select unseen revision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        390
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction selectFile(k,c,s,listing){\n  need(listing?.has_more===false&&Array.isArray(listing.entries),'Inbox exceeds one complete listing. Archive delivered inputs.');\n  const ext={pdf:/\\.pdf$/i,html:/\\.html?$/i,json:/\\.(?:ndjson|json)$/i,image:/\\.csv$/i}[k];\n  const files=listing.entries.filter(e=>e['.tag']==='file'&&ext.test(e.name)).sort((a,b)=>String(a.server_modified).localeCompare(String(b.server_modified))||a.name.localeCompare(b.name));\n  for(const f of files){\n    need(/^[-\\p{L}\\p{N}_. ()]{1,150}$/u.test(f.name)&&/^[a-f0-9]+$/i.test(f.rev)&&/^[a-f0-9]{64}$/.test(f.content_hash)&&Number.isSafeInteger(f.size)&&f.size>0&&f.size<=(k==='pdf'?(c.profile==='free'?120000:2000000):k==='html'?(c.profile==='free'?8000:160000):1000000),'Unsupported input metadata or size');\n    if(!s.seen.includes(hash(canonical([f.name,f.rev,f.content_hash]))))return f;\n  }\n  return null;\n}\nconst f=selectFile(\"html\",$('Read settings').first().json,$('Journal').first().json.state,$json.body);return [{json:f||{idle:true}}];"
+      }
+    },
+    {
+      "id": "c950a20c-6a89-4d9a-a30c-40e8d17a52b8",
+      "name": "Unseen file?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        390
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "07f8e0c8-4983-49ea-ae9d-d47131a1f8aa",
+              "leftValue": "={{ !$json.idle }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5356cde8-91a4-45bb-a5aa-07d4d2cb69bb",
+      "name": "Read immutable file",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        390
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://content.dropboxapi.com/2/files/download",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "file",
+              "neverError": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Dropbox-API-Arg",
+              "value": "={{ JSON.stringify({path:\"rev:\"+$json.rev}) }}"
+            }
+          ]
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "f3aba414-0df9-410d-aed2-6d578f072963",
+      "name": "Read source",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        390
+      ],
+      "parameters": {
+        "jsCode": "const b=await this.helpers.getBinaryDataBuffer(0,\"data\"), f=$('Select unseen revision').first().json;if(b.length!==f.size)throw new Error(\"Truncated input\");return [{json:{base64:b.toString(\"base64\"),name:f.name,rev:f.rev,contentHash:f.content_hash}}];"
+      }
+    },
+    {
+      "id": "dd1a7749-a345-41f4-a87f-b78e8f90846c",
+      "name": "Inspect source",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        390
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction sourceJob(k,config,state,input,now){\n  const day=now.toISOString().slice(0,10), profile=config.profile;\n  const job=(key,body,baseline=null,ref=null)=>({key,body,baseline,ref,day});\n  const distinct=(rows,field)=>need(new Set(rows.map(r=>r[field])).size===rows.length,'Keys must be unique');\n  if(k==='supplier'){\n    const {sku,price,stock,currency}=config.mapping;\n    const rows=records(input.text,config.delimiter).map(r=>{\n      need(r[sku]?.trim()===r[sku]&&r[sku]?.length>0&&/^\\d{1,12}(?:\\.\\d{1,4})?$/.test(r[price])&&/^\\d{1,12}$/.test(r[stock])&&/^[A-Z]{3}$/.test(r[currency]),'Check SKU, decimal price, integer stock and ISO currency');\n      const item={sku:r[sku],price:r[price],stock:Number(r[stock]),currency:r[currency]};\n      if(config.mapping.unit){need(r[config.mapping.unit]?.trim(),'Missing purchasing unit');item.unit=r[config.mapping.unit];}\n      if(config.mapping.packSize){need(/^[1-9]\\d{0,6}$/.test(r[config.mapping.packSize]),'Missing or invalid pack size');item.packSize=Number(r[config.mapping.packSize]);}\n      return item;\n    }).sort((a,b)=>a.sku.localeCompare(b.sku));\n    need(rows.length<=5000 && rows.every(r=>Number.isSafeInteger(r.stock)),'Supplier snapshot outside limits');distinct(rows,'sku');\n    need(rows.length>=(config.minRows||1),'Supplier snapshot below the agreed minimum');\n    if(state.baseline?.rows?.length){\n      const current=new Set(rows.map(r=>r.sku)),prior=state.baseline.rows;\n      const removed=prior.filter(r=>!current.has(r.sku)).length;\n      need(removed*100<=prior.length*(config.maxRemovalPercent??100),'Unexpected mass removal. Confirm the upstream export before dispatch.');\n    }\n    const capture={rows};const key=hash(canonical(capture));\n    if(state.lastKey===key)return null;\n    return job(key,state.baseline?{baseline:state.baseline,incoming:capture}:null,capture);\n  }\n  if(k==='migration'){\n    const map=records(input.map,config.delimiter).map(r=>({source:r[config.mapping.source],expected:r[config.mapping.expected]}));\n    distinct(map,'source');const urls=new Set(config.hosts.map(x=>x.toLowerCase()));\n    const valid=v=>typeof v==='string' && /^https:\\/\\/[a-z0-9.-]+(?:\\/[^#\\s]*)?$/i.test(v)&&urls.has(v.split('/')[2].toLowerCase());\n    need(map.length<=5000&&map.every(r=>valid(r.source)&&valid(r.expected)),'Unapproved migration URL or mapping');\n    const rows=records(input.text,config.delimiter).map(r=>({url:r[config.mapping.address],status:Number(r[config.mapping.status]),...(r[config.mapping.location]?{location:r[config.mapping.location]}:{})}));\n    need(rows.every(r=>valid(r.url)&&Number.isInteger(r.status)&&r.status>=100&&r.status<=599),'Invalid observation or status');distinct(rows,'url');\n    const observed=new Map(rows.map(r=>[r.url,r]));\n    for(const pair of map){\n      let url=pair.source;const visited=new Set();\n      while(!visited.has(url)&&visited.size<=20){\n        visited.add(url);const row=observed.get(url);need(row,'Mapped URL or redirect target missing from crawl');\n        if(![301,302,303,307,308].includes(row.status))break;\n        need(typeof row.location==='string'&&row.location.length,'Missing redirect destination');\n        const absolute=row.location.startsWith('/')&&!row.location.startsWith('//')?'https://'+url.split('/')[2]+row.location:row.location;\n        need(valid(absolute),'Supply absolute or root-relative observed redirects on approved hosts');\n        url=absolute;\n      }\n    }\n    const current={rows},body={redirectMap:{rows:map},observations:current};if(state.baseline)body.previousObservations=state.baseline;\n    const key=hash(canonical([map,rows]));return key===state.lastKey?null:job(key,body,current,{count:map.length});\n  }\n  if(k==='rss'){\n    const parsed=input.parsed, text=input.text;\n    need(typeof text==='string'&&Buffer.byteLength(text)<=1000000&&!/<!\\s*(DOCTYPE|ENTITY)\\b/i.test(text),'Invalid feed size or DTD');\n    const channel=parsed?.rss?.channel?.[0], atom=parsed?.feed;\n    const identity=channel?.link?.[0]??atom?.id?.[0];\n    need(typeof identity==='string'&&identity.trim()&&(channel?parsed.rss.$?.version==='2.0'&&typeof channel.title?.[0]==='string'&&channel.title[0].trim():atom?.$?.xmlns==='http://www.w3.org/2005/Atom'),'Missing feed identity or RSS channel title');\n    const entries=channel?(channel.item||[]):atom.entry||[];need(entries.length>0&&entries.length<=(profile==='free'?25:5000),'Empty or oversized snapshot; retaining baseline');\n    const ids=entries.map(e=>{const val=(channel?e.guid?.[0]??e.link?.[0]:e.id?.[0]??e.link?.[0]?.$?.href);return typeof val==='string'?val:val?._;});\n    need(ids.every(x=>typeof x==='string'&&x.trim())&&new Set(ids).size===ids.length,'Missing or ambiguous entry IDs');\n    if(state.baseline){need(state.baseline.identity===identity&&state.baseline.day<=day,'Changed feed identity or clock');if(state.baseline.day===day)return null;}\n    return job(day,state.baseline?{feedXml:text,previousXml:state.baseline.text,maxResults:entries.length}:null,{text,identity,day,count:entries.length});\n  }\n  if(k==='albo'||k==='rui'){\n    const companies=records(input.text,config.delimiter);need(companies.length<=config.maxCompanies,'Elenco oltre il lotto configurato');distinct(companies,'numero');\n    need(companies.every(r=>r.tipo==='societa'&&r.ragioneSociale?.trim()&&(k==='rui'?/^[A-Z]\\d{9}$/:/^\\d{11}$/).test(r.numero)),'Usare soltanto identificativi societari verificati e ragioni sociali');\n    const company=companies.find(r=>!state.seen.includes(hash(day+':'+r.numero)));\n    if(!company)return null;\n    if(k==='rui')need(/\\b(?:s\\.?\\s*r\\.?\\s*l|s\\.?\\s*p\\.?\\s*a|s\\.?\\s*a\\.?\\s*s|s\\.?\\s*n\\.?\\s*c|societ[àa]|cooperativa)\\b/i.test(company.ragioneSociale),'Confermare la forma societaria del soggetto');\n    const body=k==='albo'?{searchMode:'company',query:company.numero,maxResults:1,region:config.region}:{mode:'verify',verificationType:'rui_number',verificationValues:[company.numero],includeSourceMetadata:true};\n    return job(hash(day+':'+company.numero),body,null,{id:company.numero,name:company.ragioneSociale});\n  }\n  const bytes=Buffer.from(input.base64,'base64'),name=input.name;\n  need(bytes.length>0&&input.rev&&boxHash(bytes)===input.contentHash,'Source revision failed Dropbox integrity check');\n  const key=hash(canonical([name,input.rev,input.contentHash]));if(state.seen.includes(key))return null;\n  const id='doc-'+key.slice(0,24),text=bytes.toString('utf8');\n  if(k!=='pdf')need(Buffer.from(text).equals(bytes),'Source must be valid UTF-8');\n  let body;\n  if(k==='pdf'){need(bytes.length<=(profile==='free'?120000:2000000)&&bytes.subarray(0,5).toString()==='%PDF-','PDF size or signature');body={documents:[{id,pdfBase64:input.base64}]};}\n  if(k==='html'){need(bytes.length<=(profile==='free'?8000:160000)&&/<[a-z][\\s\\S]*>/i.test(text),'HTML size or format');body={documents:[{id,html:text}]};}\n  if(k==='json'){\n    const lines=/\\.ndjson$/i.test(name)?text.trim().split(/\\r?\\n/):null,rows=lines?lines.map(x=>JSON.parse(x)):JSON.parse(text);\n    need(Array.isArray(rows)&&rows.length>0&&rows.length<=(profile==='free'?15:1000)&&rows.every(r=>r&&typeof r==='object'&&!Array.isArray(r)),'JSON must contain supported records');\n    const fields=new Set();function walk(obj,path,depth){need(depth<=24,'JSON depth');for(const [k,v] of Object.entries(obj)){const col=path+'/'+k.replace(/~/g,'~0').replace(/\\//g,'~1');if(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length)walk(v,col,depth+1);else fields.add(col);}}\n    rows.forEach(r=>walk(r,'',0));need(config.columns.every(k=>fields.has(k)),'Missing required CSV column');body={documents:[{id,ndjson:lines?text:rows.map(r=>JSON.stringify(r)).join('\\n')}]};\n    return job(key,body,null,{id,name,fields:[...fields],count:rows.length});\n  }\n  if(k==='image'){\n    need(config.rightsConfirmed===true&&Array.isArray(config.imageHosts)&&config.imageHosts.length>0,'Confirm image rights and permitted hosts during initial setup');\n    const rows=records(text,',').map(r=>({sku:r.sku,position:Number(r.position),url:r.url}));\n    need(rows.length===1&&rows.every(r=>/^[A-Za-z0-9_-]+$/.test(r.sku)&&Number.isInteger(r.position)&&r.position>=1&&/^https:\\/\\//.test(r.url)),'Preview requires one authorized SKU image');\n    need(rows.every(r=>/^https:\\/\\/[a-z0-9.-]+\\/[^\\s#]+$/i.test(r.url)&&config.imageHosts.includes(r.url.split('/')[2].toLowerCase())),'Image origin outside configured catalog');\n    body={mode:'preview',rightsConfirmed:true,catalogId:'catalog-preview',rows};\n    return job(key,body,null,{id,name,sku:rows[0].sku,position:rows[0].position});\n  }\n  return job(key,body,null,{id,name});\n}\nconst job=sourceJob(\"html\",$('Read settings').first().json,$('Journal').first().json.state,$json,new Date());return [{json:{job}}];"
+      }
+    },
+    {
+      "id": "7521eb76-8372-42e7-a147-12c81cf2575c",
+      "name": "New observation?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        390
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "07f8e0c8-4983-49ea-ae9d-d47131a1f8aa",
+              "leftValue": "={{ !!$json.job }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c4d51207-5eda-42a7-aef3-f0a8a4a2c722",
+      "name": "Read published tariff",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        780
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.apify.com/v2/actors/l0FzouietCktp3hSV",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": false
+            }
+          }
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "a7284302-ec77-41a8-a60f-527e21594f7b",
+      "name": "Reserve work",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        780
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction rateCheck(d,c,now){\n  const terms=d?.pricingInfos?.filter(p=>Date.parse(p.startedAt)<=now).sort((a,b)=>Date.parse(b.startedAt)-Date.parse(a.startedAt))[0];\n  const prices=terms?.pricingPerEvent?.actorChargeEvents;\n  need(d?.id===c.actor&&terms?.pricingModel==='PAY_PER_EVENT'&&prices&&prices[c.event]?.eventPriceUsd===c.rate&&(prices['apify-actor-start']?.eventPriceUsd||0)===c.start,'Changed Actor or published rates');\n  need(d.taggedBuilds?.[d.defaultRunOptions?.build]?.buildNumber===c.build,'New default build. Review before changing the pinned build.');\n}\nfunction writeState(prior,state,extra={}){\n  const payload=JSON.stringify(state);need(Buffer.byteLength(payload)<=4500000,'Source and history exceed the private journal limit');\n  return {prior,revision:require('crypto').randomBytes(20).toString('hex'),payload,...extra};\n}\nconst c=$('Read settings').first().json,s=$('Journal').first().json,j=$('Inspect source').first().json.job;rateCheck($json.body?.data,c,Date.now());const {body,...details}=j;const p={...details,runId:null,cap:c.cap};return [{json:writeState(s.prior,{...s.state,binding:c.binding,pending:p},{p})}];"
+      }
+    },
+    {
+      "id": "9791217e-ae09-4872-a205-da4432f548ca",
+      "name": "Claim once",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        780
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Read settings').first().json.tableId }}"
+        },
+        "options": {},
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Read settings').first().json.rowId }}"
+            },
+            {
+              "keyName": "stream",
+              "condition": "eq",
+              "keyValue": "={{ $('Read settings').first().json.scope }}"
+            },
+            {
+              "keyName": "revision",
+              "condition": "eq",
+              "keyValue": "={{ $json.prior }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "revision": "={{ $json.revision }}",
+            "payload": "={{ $json.payload }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "revision",
+              "displayName": "revision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "5f2faef2-65e4-44aa-ab06-c2e91ba195ef",
+      "name": "Confirm Claim once",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        780
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nconst e=$('Reserve work').first().json,c=$('Read settings').first().json;need($input.all().length===1&&$json.id===c.rowId&&$json.stream===c.scope&&$json.revision===e.revision&&$json.payload===e.payload&&(!Object.hasOwn(e,\"report\")||$json.report===e.report),\"Exclusive write not confirmed\");return [{json:e}];"
+      }
+    },
+    {
+      "id": "368c8b82-52f7-4095-a4ad-0faddf784162",
+      "name": "Start capped run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        780
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://api.apify.com/v2/actors/l0FzouietCktp3hSV/runs?build=0.1.1&memory=256&timeout=90&restartOnError=false&forcePermissionLevel=LIMITED_PERMISSIONS&maxTotalChargeUsd='+$('Read settings').first().json.cap }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $('Inspect source').first().json.job.body }}"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "fc9db196-d106-4a43-a5e9-7a82380457ee",
+      "name": "Bind response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        780
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction writeState(prior,state,extra={}){\n  const payload=JSON.stringify(state);need(Buffer.byteLength(payload)<=4500000,'Source and history exceed the private journal limit');\n  return {prior,revision:require('crypto').randomBytes(20).toString('hex'),payload,...extra};\n}\nconst c=$('Read settings').first().json,e=$('Confirm Claim once').first().json,r=$json.body?.data;need($json.statusCode===201&&/^[a-zA-Z0-9]{17}$/.test(r?.id||\"\")&&r.actId===c.actor&&r.userId===c.owner,\"Ambiguous or foreign start\");const p={...e.p,runId:r.id};return [{json:writeState(e.revision,{...JSON.parse(e.payload),pending:p},{p})}];"
+      }
+    },
+    {
+      "id": "7fd7fb3f-4136-4018-aa16-780e0c97a12a",
+      "name": "Save run ID",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        780
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Read settings').first().json.tableId }}"
+        },
+        "options": {},
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Read settings').first().json.rowId }}"
+            },
+            {
+              "keyName": "stream",
+              "condition": "eq",
+              "keyValue": "={{ $('Read settings').first().json.scope }}"
+            },
+            {
+              "keyName": "revision",
+              "condition": "eq",
+              "keyValue": "={{ $json.prior }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "revision": "={{ $json.revision }}",
+            "payload": "={{ $json.payload }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "revision",
+              "displayName": "revision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "f56e5652-f384-43e9-a655-8db58a95d56d",
+      "name": "Confirm Save run ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        780
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nconst e=$('Bind response').first().json,c=$('Read settings').first().json;need($input.all().length===1&&$json.id===c.rowId&&$json.stream===c.scope&&$json.revision===e.revision&&$json.payload===e.payload&&(!Object.hasOwn(e,\"report\")||$json.report===e.report),\"Exclusive write not confirmed\");return [{json:e}];"
+      }
+    },
+    {
+      "id": "9e05141f-37ca-4ba6-aa24-cace3a3ee7d4",
+      "name": "Bound run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1170
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{p:$json.p,revision:$json.revision}}];"
+      }
+    },
+    {
+      "id": "fe6738b9-7e13-4b17-a80a-05d066856a46",
+      "name": "Wait for completion",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        1170
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/actor-runs/'+$('Bound run').first().json.p.runId+'?waitForFinish=60' }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "b65f40a9-1dfb-46e4-a468-b3f95c5d1f7c",
+      "name": "Wait for accounting",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        1170
+      ],
+      "parameters": {
+        "amount": 8,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "165bef7a-0008-4d91-a9ca-75b6a26f0726",
+      "name": "Read settled run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        1170
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/actor-runs/'+$('Bound run').first().json.p.runId }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "e80fadb7-b0a9-4fd8-ac40-c20f6ee3b3ee",
+      "name": "Verified run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        1170
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction validateRun(r,c,p){\n  need(r?.id===p.runId&&r.userId===c.owner&&r.actId===c.actor&&r.buildNumber===c.build&&r.status==='SUCCEEDED'&&r.options?.maxTotalChargeUsd===p.cap,'Run identity, terminal status, build or cap mismatch');\n  need([r.permissionLevel,r.options?.permissionLevel].every(v=>v==null||v==='LIMITED_PERMISSIONS')&&[r.defaultKeyValueStoreId,r.defaultDatasetId].every(v=>/^[a-zA-Z0-9]{17}$/.test(v)),'Unconfirmed storage or permission level');\n}\nconst r=$json.body?.data;validateRun(r,$('Read settings').first().json,$('Bound run').first().json.p);return [{json:r}];"
+      }
+    },
+    {
+      "id": "99e7b773-7fdc-4a64-ac7e-c366b1719b68",
+      "name": "Ownership datasets",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        1560
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/datasets/'+$('Verified run').first().json.defaultDatasetId }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "ca2dd126-b89d-4d40-a7d4-e2fad5d7cde6",
+      "name": "Anonymous check datasets",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        1560
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/datasets/'+$('Verified run').first().json.defaultDatasetId }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": true
+            }
+          }
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "d8e53449-a62c-4c62-aa9a-80ddf9d0a15a",
+      "name": "Confirm private datasets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        1560
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nconst m=$('Ownership datasets').first().json.body?.data;need(m?.id===$('Verified run').first().json.defaultDatasetId&&m?.userId===$('Read settings').first().json.owner&&(m.generalAccess===\"RESTRICTED\"||(m.generalAccess===\"FOLLOW_USER_SETTING\"&&$('Read settings').first().json.defaultStorageRestricted===true))&&[401,403,404].includes($json.statusCode),\"Private storage not confirmed\");return [{json:{verified:true}}];"
+      }
+    },
+    {
+      "id": "75096ffc-c2b1-40d7-af31-3b3af7d739b6",
+      "name": "Ownership key-value-stores",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        1560
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/key-value-stores/'+$('Verified run').first().json.defaultKeyValueStoreId }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "bbe8827f-47dc-47e8-a6f3-cda1f85613e8",
+      "name": "Anonymous check key-value-stores",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        1560
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/key-value-stores/'+$('Verified run').first().json.defaultKeyValueStoreId }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": true
+            }
+          }
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "184e06ee-9213-4a1a-a832-f519c222905d",
+      "name": "Confirm private key-value-stores",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        1560
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nconst m=$('Ownership key-value-stores').first().json.body?.data;need(m?.id===$('Verified run').first().json.defaultKeyValueStoreId&&m?.userId===$('Read settings').first().json.owner&&(m.generalAccess===\"RESTRICTED\"||(m.generalAccess===\"FOLLOW_USER_SETTING\"&&$('Read settings').first().json.defaultStorageRestricted===true))&&[401,403,404].includes($json.statusCode),\"Private storage not confirmed\");return [{json:{verified:true}}];"
+      }
+    },
+    {
+      "id": "4ce5c1f9-e77f-45cb-a2f6-bf1931009ece",
+      "name": "Ownership request-queues",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        1560
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/request-queues/'+$('Verified run').first().json.defaultRequestQueueId }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "7d2e6967-d4df-455a-af7f-7dc3b1fe1b4f",
+      "name": "Anonymous check request-queues",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        1560
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/request-queues/'+$('Verified run').first().json.defaultRequestQueueId }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": true
+            }
+          }
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "ad8c6a95-3925-4b4a-ad93-451d17b5b732",
+      "name": "Confirm private request-queues",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        1560
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nconst m=$('Ownership request-queues').first().json.body?.data;need(m?.id===$('Verified run').first().json.defaultRequestQueueId&&m?.userId===$('Read settings').first().json.owner&&(m.generalAccess===\"RESTRICTED\"||(m.generalAccess===\"FOLLOW_USER_SETTING\"&&$('Read settings').first().json.defaultStorageRestricted===true))&&[401,403,404].includes($json.statusCode),\"Private storage not confirmed\");return [{json:{verified:true}}];"
+      }
+    },
+    {
+      "id": "7a6edcdc-ccc8-4ef6-a779-e4efcd957183",
+      "name": "Actor result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        1950
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/key-value-stores/'+$('Verified run').first().json.defaultKeyValueStoreId+'/records/RUN_SUMMARY' }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "258197b1-fe21-40a9-a3e2-3e62ac87aad0",
+      "name": "Delivered rows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        1950
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/datasets/'+$('Verified run').first().json.defaultDatasetId+'/items?format=json&offset=0&limit=5001' }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "d59ed8be-4cf1-4181-adfe-ef647381b47d",
+      "name": "Prepare artifact",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        1950
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction validateResult(k,p,run,summary,rows,detail,config){\n  const check=(v,m)=>need(v,m+'; preserve the saved run and reconcile');\n  check(Array.isArray(rows)&&summary&&Array.isArray(p.sources||[]),'Invalid result');\n  const ledger=run.chargedEventCounts;\n  check(ledger&&typeof ledger==='object'&&Object.values(ledger).every(x=>Number.isSafeInteger(x)&&x>=0),'Missing accounting');\n  const nonzero=Object.entries(ledger).filter(([,n])=>n);\n  const event=config.event;\n  const n=ledger[event]||0, starts=ledger['apify-actor-start']||0;\n  check(starts<=1&&nonzero.every(([key])=>key===event||key==='apify-actor-start')&&n*config.rate+starts*config.start<=p.cap+1e-8,'Unexpected charge');\n  const out=(decision,body,ext='json',alert=false)=>({decision,body:typeof body==='string'?body:JSON.stringify(body,null,2)+'\\n',ext,alert});\n  if(k==='supplier'||k==='migration'){\n    check(summary.outcome==='complete'&&summary.runtimePlan==='paid'&&summary.outputMode==='audit'&&summary.deliveredReports===1&&summary.chargedEvents===1&&summary.eventName===event&&n===1&&starts===0,'Professional report incomplete');\n    check(rows.length===1&&detail?.schemaVersion===1&&detail.outputMode==='audit'&&detail.kind===(k==='supplier'?'catalog-reconciliation':'migration-redirect-audit')&&hash(canonical(detail))===summary.reportSha256&&rows[0].reportSha256===summary.reportSha256,'Report integrity');\n    const fields=k==='supplier'?['unionSkus','exceptionSkus','counts']:['mappedUrls','flaggedUrls','fullyTracedUrls','findingCounts'];\n    check(fields.every(f=>detail[f]!==undefined&&canonical(detail[f])===canonical(rows[0][f])),'Summary coverage');\n    if(k==='supplier'){\n      check(detail.incoming?.sourceRows===p.baseline.rows.length&&detail.incoming?.uniqueSkus===p.baseline.rows.length&&detail.exceptions?.length===detail.exceptionSkus&&new Set(detail.exceptions.map(e=>e.sku)).size===detail.exceptions.length&&detail.exceptions.every(e=>typeof e.sku==='string'&&Array.isArray(e.reasons)&&e.reasons.length),'Incomplete purchasing exceptions');\n      return out(detail.exceptionSkus?'REVIEW_CATALOG_CHANGES':'CLEAN_CATALOG',detail,'json',detail.exceptionSkus>0);\n    }\n    check(detail.mappedUrls===p.ref.count&&detail.fullyTracedUrls===detail.mappedUrls&&detail.results?.length===detail.mappedUrls&&new Set(detail.results.map(x=>x.source)).size===detail.mappedUrls&&detail.results.every(x=>x.source&&x.expected&&Array.isArray(x.hops)&&Array.isArray(x.findings)&&'finalStatus' in x&&'finalUrl' in x)&&detail.results.filter(x=>x.findings.length).length===detail.flaggedUrls,'Incomplete redirect traces');\n    return out(detail.flaggedUrls?'HOLD_RELEASE':'READY_FOR_SIGN_OFF',detail,'json',detail.flaggedUrls>0);\n  }\n  if(k==='rss'){\n    check(summary.outcome==='complete'&&summary.returned===rows.length&&summary.matched===n&&n===rows.length&&summary.entries===p.baseline.count&&summary.checkpointReady===true&&detail?.version===1&&detail.feedKey===hash(p.baseline.identity)&&Object.keys(detail.entries||{}).length===summary.entries&&summary.unchanged===summary.entries-rows.length,'Incomplete feed comparison');\n    const fields=['content','link','published','title','updated'];\n    check(Object.entries(detail.entries).every(([id,obj])=>/^[a-f0-9]{64}$/.test(id)&&obj&&canonical(Object.keys(obj).sort())===canonical(fields)&&Object.values(obj).every(v=>/^[a-f0-9]{64}$/.test(v))),'Invalid checkpoint fields');\n    check(new Set(rows.map(r=>r.id)).size===rows.length&&rows.every(r=>Object.hasOwn(detail.entries,r.id)&&['new','edited'].includes(r.change)&&Array.isArray(r.changedFields)&&r.changedFields.length&&r.changedFields.every(f=>fields.includes(f))),'Invalid change set');\n    return out(rows.length?'REVIEW_CHANGES':summary.previousOnly?'FEED_WINDOW_CHANGED':'UNCHANGED',{checkedUtc:p.day,entries:summary.entries,previousOnly:summary.previousOnly,changes:rows},'json',!!(rows.length||summary.previousOnly));\n  }\n  if(k==='albo'){\n    check(summary.status==='succeeded'&&summary.stage==='completed'&&summary.query===p.ref.id&&summary.searchMode==='company'&&summary.exactTaxIdSearch===true&&summary.chargeLimitReached===false&&summary.regionsSearched>0&&summary.recordsSaved===rows.length&&rows.length===n,'Verifica incompleta');\n    check(rows.length<=1,'Risultati ambigui');\n    if(!rows.length){check(summary.stopReason==='endOfResults'&&summary.uniqueCandidates===0,'Ricerca incompleta');return out('DA_RIESAMINARE',{azienda:p.ref.name,esito:'Nessuna posizione nella regione verificata',regione:config.region},'json',true);}\n    const r=rows[0];check(summary.exactTaxIdFound===true&&summary.uniqueCandidates===1&&r.taxId===p.ref.id&&r.registrationNumber&&r.registryRegion&&typeof r.hasSuspendedCategory==='boolean','Riscontro incoerente');\n    return out(r.hasSuspendedCategory?'DA_RIESAMINARE':'RISCONTRO_TROVATO',{azienda:p.ref.name,iscrizione:r.registrationNumber,regione:r.registryRegion,categorieSospese:r.hasSuspendedCategory,verificaUTC:p.day},'json',r.hasSuspendedCategory);\n  }\n  if(k==='rui'){\n    check(summary.mode==='verify'&&summary.verificationType==='rui_number'&&canonical(summary.verificationValues)===canonical([p.ref.id])&&rows.length===1&&n===1,'Verifica RUI incompleta');\n    const r=rows[0];check(r.recordType==='verification'&&r.verificationType==='rui_number'&&r.inputValue===p.ref.id&&Array.isArray(r.matches)&&r.matches.length===r.matchCount&&r.source?.provider==='IVASS'&&/^\\d{4}-\\d\\d-\\d\\d$/.test(r.source.snapshotDate),'Fonte o identità incoerente');\n    const simple=s=>String(s||'').normalize('NFKC').toUpperCase().replace(/[\\s.,'-]/g,'');\n    const match=r.matches[0];const unique=r.matchStatus==='exact_unique'&&r.matchCount===1;\n    check(unique||(r.matchStatus==='not_found'&&r.matchCount===0)||(r.matchStatus==='exact_multiple'&&r.matchCount>1),'Esito RUI incoerente');\n    const valid=unique&&match.entityType==='company'&&match.ruiNumber===p.ref.id&&simple(match.displayName)===simple(p.ref.name)&&typeof match.operational==='boolean';\n    const ok=valid&&match.operational;\n    return out(ok?'RISCONTRO_SOCIETARIO':'DA_APPROFONDIRE',{societaRichiesta:p.ref.name,esito:ok?'Riscontro societario operativo':'Verifica umana necessaria',dataFonte:r.source.snapshotDate,fonte:'IVASS – Registro Unico degli Intermediari, CC BY 4.0',licenza:'https://creativecommons.org/licenses/by/4.0/'},'json',!ok);\n  }\n  if(k==='image'){\n    check(summary.outcome==='complete'&&summary.mode==='preview'&&!summary.synthetic&&summary.packed===1&&summary.rows===1&&summary.chargedEvents===0&&n===0&&rows.length===1&&summary.archiveSha256===rows[0].archiveSha256&&detail?.rows?.length===1&&detail.rows[0].sku===p.ref.sku&&detail.rows[0].position===p.ref.position&&detail.rows[0].inArchive,'Preview manifest mismatch');\n    const image=detail.rows[0];check(detail.schemaVersion===1&&detail.catalogId==='catalog-preview'&&/^[a-f0-9]{64}$/.test(image.sha256)&&image.width>0&&image.height>0&&image.bytes>0&&typeof image.fileName==='string'&&!image.fileName.includes('..'),'Invalid catalog manifest');\n    return {decision:'SKU_PREVIEW',archiveSha256:summary.archiveSha256,ext:'zip',alert:false};\n  }\n  check(summary.outcome==='complete'&&summary.requested===1&&summary.completed===1&&summary.failed?.length===0&&summary.returned===rows.length&&rows.length===n&&rows.every(r=>r.id===p.ref.id),'Partial or unrelated document');\n  if(k==='pdf'){\n    check(rows.every((r,i)=>Number.isInteger(r.page)&&r.page>(rows[i-1]?.page||0)&&r.page<=r.documentPages&&r.documentPages===rows[0].documentPages&&typeof r.text==='string'&&r.text.trim()),'Invalid page index');\n    return out(rows.length?'INDEXED':'NO_EXTRACTABLE_TEXT',{document:p.ref.name,pages:rows.map(r=>({page:r.page,text:r.text})),extractablePages:rows.length},'json',!rows.length);\n  }\n  check(rows.length===1,'Expected one delivery');\n  if(k==='html'){check(typeof rows[0].markdown==='string'&&rows[0].markdown.trim(),'Missing Markdown');return out('MARKDOWN_READY',rows[0].markdown,'md');}\n  const r=rows[0],grid=csv(r.csv);\n  check(r.rowCount===p.ref.count&&grid.length===r.rowCount+1&&Array.isArray(r.columns)&&canonical(r.columns)===canonical(grid[0])&&config.columns.every(c=>r.columns.includes(c))&&grid.every(x=>x.length===r.columns.length),'CSV integrity or required columns');\n  return {...out('CSV_READY',r.csv,'csv'),columns:r.columns};\n}\nconst c=$('Read settings').first().json,p=$('Bound run').first().json.p;const a=validateResult(\"html\",p,$('Verified run').first().json,$('Actor result').first().json.body,$('Delivered rows').first().json.body,null,c);const b=Buffer.from(a.body,\"utf8\");delete a.body;const dest=c.outbox+\"/\"+c.scope+\"-\"+p.key+\"-\"+p.runId+\".\"+a.ext;return [{json:{...a,path:dest,size:b.length,box:boxHash(b),sha:hash(b)},binary:{data:await this.helpers.prepareBinaryData(b,\"result.\"+a.ext)}}];"
+      }
+    },
+    {
+      "id": "5add5341-88e0-476b-ab9a-cba21331cf2b",
+      "name": "Create immutable delivery",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        2340
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://content.dropboxapi.com/2/files/upload",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/octet-stream"
+            },
+            {
+              "name": "Dropbox-API-Arg",
+              "value": "={{ JSON.stringify({path:$('Prepare artifact').first().json.path,mode:\"add\",autorename:false,strict_conflict:true,content_hash:$('Prepare artifact').first().json.box}) }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "b484bbb8-8000-4d78-aecc-775e0c2afcbc",
+      "name": "Check write response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        2340
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nneed($json.statusCode===200||($json.statusCode===409&&String($json.body?.error_summary||\"\").startsWith(\"path/conflict/file/\")),\"Could not deliver artifact\");return [{json:{readback:true}}];"
+      }
+    },
+    {
+      "id": "81ca1212-0051-4eac-a9e3-a074a3fb7a0b",
+      "name": "Read delivered metadata",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        2340
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/files/get_metadata",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 65000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json",
+              "neverError": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({path:$('Prepare artifact').first().json.path}) }}"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "3ee2ddf4-22f2-47b5-a76a-95870724a573",
+      "name": "Confirm delivery",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        2340
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction advance(state,p,c,artifact,now){\n  const fin={...state,binding:c.binding,pending:null,lastKey:p.key,baseline:p.baseline??state.baseline??null};\n  if(['albo','rui','pdf','html','json','image'].includes(c.key)){\n    const register=c.key==='albo'||c.key==='rui';fin.seen=register&&state.day!==p.day?[p.key]:[...state.seen,p.key];\n    need(fin.seen.length<=12000,'Archive journal before accepting more document revisions');\n  }\n  fin.day=p.day;const delta=artifact.columns&&state.columns?{added:artifact.columns.filter(k=>!state.columns.includes(k)),removed:state.columns.filter(k=>!artifact.columns.includes(k))}:null;\n  if(artifact.columns)fin.columns=artifact.columns;\n  const receipt={at:now.toISOString(),decision:artifact.decision,run:p.runId,path:artifact.path,sha256:artifact.sha,bytes:artifact.size,source:p.ref?.name||null,columnsChanged:delta};\n  fin.history=[...state.history,receipt].slice(-30);\n  return {fin,receipt,notify:artifact.alert||!!(delta&&(delta.added.length||delta.removed.length))};\n}\nfunction writeState(prior,state,extra={}){\n  const payload=JSON.stringify(state);need(Buffer.byteLength(payload)<=4500000,'Source and history exceed the private journal limit');\n  return {prior,revision:require('crypto').randomBytes(20).toString('hex'),payload,...extra};\n}\nconst a=$('Prepare artifact').first().json,m=$json.body;need(m?.[\".tag\"]===\"file\"&&m.content_hash===a.box&&m.size===a.size&&m.path_lower===a.path.toLowerCase(),\"Dropbox readback mismatch\");const b=$('Bound run').first().json,out=advance($('Journal').first().json.state,b.p,$('Read settings').first().json,a,new Date());return [{json:writeState(b.revision,out.fin,{report:JSON.stringify(out.receipt),notify:out.notify})}];"
+      }
+    },
+    {
+      "id": "c122be38-fa80-40eb-a257-2c9e98898dd8",
+      "name": "Commit delivery",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        2340
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Read settings').first().json.tableId }}"
+        },
+        "options": {},
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Read settings').first().json.rowId }}"
+            },
+            {
+              "keyName": "stream",
+              "condition": "eq",
+              "keyValue": "={{ $('Read settings').first().json.scope }}"
+            },
+            {
+              "keyName": "revision",
+              "condition": "eq",
+              "keyValue": "={{ $json.prior }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "revision": "={{ $json.revision }}",
+            "payload": "={{ $json.payload }}",
+            "report": "={{ $json.report }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "revision",
+              "displayName": "revision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "report",
+              "displayName": "report",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "1bee81f1-c4db-441e-a357-e08329d16172",
+      "name": "Confirm Commit delivery",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        2340
+      ],
+      "parameters": {
+        "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nconst e=$('Confirm delivery').first().json,c=$('Read settings').first().json;need($input.all().length===1&&$json.id===c.rowId&&$json.stream===c.scope&&$json.revision===e.revision&&$json.payload===e.payload&&(!Object.hasOwn(e,\"report\")||$json.report===e.report),\"Exclusive write not confirmed\");return [{json:e}];"
+      }
+    },
+    {
+      "id": "ade69037-61aa-46c9-aa28-7286949c159d",
+      "name": "Notify on action?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        2340
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "07f8e0c8-4983-49ea-ae9d-d47131a1f8aa",
+              "leftValue": "={{ $json.notify && $('Read settings').first().json.sendMail }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "081f3ba8-2352-44a0-a0fc-0c1cae30f7bd",
+      "name": "Notify owner",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1540,
+        2340
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Read settings').first().json.mailFrom }}",
+        "toEmail": "={{ $('Read settings').first().json.mailTo }}",
+        "subject": "Workflow needs attention",
+        "emailFormat": "text",
+        "text": "={{ $('Confirm Commit delivery').first().json.report }}",
+        "options": {}
+      },
+      "retryOnFail": false,
+      "disabled": true
+    },
+    {
+      "id": "da7f0791-b47b-42b9-a5c6-8352f99330b5",
+      "name": "Private report",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        2340
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "913badd2-303d-4a74-a150-4f888c524672",
+      "name": "No new work",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        390
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{status:\"idle\"}}];"
+      }
+    },
+    {
+      "id": "992707bf-a139-4965-a983-84f15eaf2985",
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -70
+      ],
+      "parameters": {
+        "content": "### How it works\nConvert incoming HTML revisions into a private Markdown history. Only a verified delivery advances the private journal. See the matching setup guide for source format, entitlement, output and recovery.\n\n### Setup\nConfigure one private source, the owner-relative identity Task, restricted Apify credential, Dropbox App Folder and one native Data Table row. Enter the per-work cap, then enable your configured copy.",
+        "width": 680,
+        "height": 300,
+        "color": 1
+      }
+    },
+    {
+      "id": "92d1c9a7-378a-407a-a29f-36ea5a1147e4",
+      "name": "Recovery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        710
+      ],
+      "parameters": {
+        "content": "## Recover safely\nOne conditional journal update reserves the work before billing. A known run resumes without another POST. An unknown start stays locked for reconciliation.",
+        "width": 640,
+        "height": 180,
+        "color": 7
+      }
+    },
+    {
+      "id": "8bfe0dcc-250d-4c3f-a273-377b2ef1eff6",
+      "name": "Delivery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        2270
+      ],
+      "parameters": {
+        "content": "## Delivery\nImmutable file upload, independent content hash readback and journal acknowledgment. The latest 30 receipts remain in the native table. Detailed artifacts remain in your private folder.",
+        "width": 640,
+        "height": 180,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Daily check": {
+      "main": [
+        [
+          {
+            "node": "Customer settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer settings": {
+      "main": [
+        [
+          {
+            "node": "Read settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read settings": {
+      "main": [
+        [
+          {
+            "node": "Private Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Private Task": {
+      "main": [
+        [
+          {
+            "node": "Validate Task ownership",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Task ownership": {
+      "main": [
+        [
+          {
+            "node": "Read journal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read journal": {
+      "main": [
+        [
+          {
+            "node": "Journal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Journal": {
+      "main": [
+        [
+          {
+            "node": "Recover saved run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List private inbox": {
+      "main": [
+        [
+          {
+            "node": "Select unseen revision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select unseen revision": {
+      "main": [
+        [
+          {
+            "node": "Unseen file?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read immutable file": {
+      "main": [
+        [
+          {
+            "node": "Read source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read source": {
+      "main": [
+        [
+          {
+            "node": "Inspect source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inspect source": {
+      "main": [
+        [
+          {
+            "node": "New observation?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read published tariff": {
+      "main": [
+        [
+          {
+            "node": "Reserve work",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reserve work": {
+      "main": [
+        [
+          {
+            "node": "Claim once",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim once": {
+      "main": [
+        [
+          {
+            "node": "Confirm Claim once",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm Claim once": {
+      "main": [
+        [
+          {
+            "node": "Start capped run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start capped run": {
+      "main": [
+        [
+          {
+            "node": "Bind response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bind response": {
+      "main": [
+        [
+          {
+            "node": "Save run ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save run ID": {
+      "main": [
+        [
+          {
+            "node": "Confirm Save run ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm Save run ID": {
+      "main": [
+        [
+          {
+            "node": "Bound run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bound run": {
+      "main": [
+        [
+          {
+            "node": "Wait for completion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for completion": {
+      "main": [
+        [
+          {
+            "node": "Wait for accounting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for accounting": {
+      "main": [
+        [
+          {
+            "node": "Read settled run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read settled run": {
+      "main": [
+        [
+          {
+            "node": "Verified run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verified run": {
+      "main": [
+        [
+          {
+            "node": "Ownership datasets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ownership datasets": {
+      "main": [
+        [
+          {
+            "node": "Anonymous check datasets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anonymous check datasets": {
+      "main": [
+        [
+          {
+            "node": "Confirm private datasets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm private datasets": {
+      "main": [
+        [
+          {
+            "node": "Ownership key-value-stores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ownership key-value-stores": {
+      "main": [
+        [
+          {
+            "node": "Anonymous check key-value-stores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anonymous check key-value-stores": {
+      "main": [
+        [
+          {
+            "node": "Confirm private key-value-stores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm private key-value-stores": {
+      "main": [
+        [
+          {
+            "node": "Ownership request-queues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ownership request-queues": {
+      "main": [
+        [
+          {
+            "node": "Anonymous check request-queues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anonymous check request-queues": {
+      "main": [
+        [
+          {
+            "node": "Confirm private request-queues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm private request-queues": {
+      "main": [
+        [
+          {
+            "node": "Actor result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actor result": {
+      "main": [
+        [
+          {
+            "node": "Delivered rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delivered rows": {
+      "main": [
+        [
+          {
+            "node": "Prepare artifact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare artifact": {
+      "main": [
+        [
+          {
+            "node": "Create immutable delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create immutable delivery": {
+      "main": [
+        [
+          {
+            "node": "Check write response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check write response": {
+      "main": [
+        [
+          {
+            "node": "Read delivered metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read delivered metadata": {
+      "main": [
+        [
+          {
+            "node": "Confirm delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm delivery": {
+      "main": [
+        [
+          {
+            "node": "Commit delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Commit delivery": {
+      "main": [
+        [
+          {
+            "node": "Confirm Commit delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm Commit delivery": {
+      "main": [
+        [
+          {
+            "node": "Notify on action?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New observation?": {
+      "main": [
+        [
+          {
+            "node": "Read published tariff",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No new work",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unseen file?": {
+      "main": [
+        [
+          {
+            "node": "Read immutable file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No new work",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recover saved run?": {
+      "main": [
+        [
+          {
+            "node": "Recover",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "List private inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recover": {
+      "main": [
+        [
+          {
+            "node": "Bound run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify on action?": {
+      "main": [
+        [
+          {
+            "node": "Notify owner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Private report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "executionTimeout": 300,
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

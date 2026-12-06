@@ -1,0 +1,1472 @@
+{
+  "name": "Audit a Google Shopping XML feed and track catalog regressions by SKU",
+  "nodes": [
+    {
+      "id": "9e291391-308e-41dc-a470-039bb727efde",
+      "name": "Daily catalog check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        260
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "167d553e-d2e1-4249-a6ea-44ac7147848f",
+      "name": "Set up this catalog",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        260
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a6f9185f-520f-46ba-a18f-09caea0371b7",
+              "name": "enabled",
+              "type": "boolean",
+              "value": false
+            },
+            {
+              "id": "80ec47c1-2fdb-4a6c-ada8-3e1be68f1cbf",
+              "name": "feed",
+              "type": "string",
+              "value": "https://shop.example.invalid/merchant.xml"
+            },
+            {
+              "id": "ce70f22a-146c-4392-aa08-1f229845f519",
+              "name": "owner",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "ab137413-f26f-4475-a460-03430c3eaafa",
+              "name": "taskName",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "9238da3b-eea7-4d34-a92c-7b688b484597",
+              "name": "taskId",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "1746bbc1-c807-43ed-ad55-a0e8296f86b3",
+              "name": "tableId",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "dc2789f4-c0e1-4832-a812-d40413aca04c",
+              "name": "rowId",
+              "type": "number",
+              "value": 1
+            },
+            {
+              "id": "2fa6bf59-e707-49b0-af3f-49255f234251",
+              "name": "scope",
+              "type": "string",
+              "value": "catalog-daily"
+            },
+            {
+              "id": "b02a2edb-e391-4a02-aeec-57803acbeaf0",
+              "name": "profile",
+              "type": "string",
+              "value": "free"
+            },
+            {
+              "id": "9bad98ce-d48f-487b-a698-de49e0158cfb",
+              "name": "maxCents",
+              "type": "number",
+              "value": 3
+            },
+            {
+              "id": "cc58aa24-c716-451c-af71-97bc32b78938",
+              "name": "sendMail",
+              "type": "boolean",
+              "value": false
+            },
+            {
+              "id": "b538ba5a-bb66-4ec3-ac9f-6617d4bcaab7",
+              "name": "mailFrom",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "c081f959-37e9-4003-adba-ba122e93fe57",
+              "name": "mailTo",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "69ce894b-ef3b-4fad-ac82-05889db5433f",
+      "name": "Validate catalog setup",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        360,
+        450
+      ],
+      "parameters": {
+        "jsCode": "const c=$json;\nif (!c.enabled || !/^[a-zA-Z0-9]{17}$/.test(c.owner) || !/^[a-zA-Z0-9]{17}$/.test(c.taskId) || !/^[a-z0-9-]{1,60}$/.test(c.taskName) || !/^[a-zA-Z0-9_-]{1,64}$/.test(c.tableId) || !Number.isSafeInteger(c.rowId) || c.rowId<1 || !/^[a-z0-9-]{1,60}$/.test(c.scope)) throw new Error('Complete the one-time setup in a private project.');\nif (!/^https:\\/\\/(?:[a-z0-9-]+\\.)+[a-z]{2,63}\\/[a-zA-Z0-9_./%~-]+$/.test(c.feed) || c.feed.includes('.invalid/') || !['free','paid'].includes(c.profile) || !Number.isSafeInteger(c.maxCents) || c.maxCents<1 || c.maxCents>1000) throw new Error('Set an approved public HTTPS feed and spending limit');\nif(c.sendMail && ![c.mailFrom,c.mailTo].every(v=>/^[^\\s,;<>@]+@[^\\s,;<>@]+\\.[^\\s,;<>@]+$/.test(v))) throw new Error('Set one authorized mail destination and sender');\nconst streamKey=require('crypto').createHash('sha256').update(JSON.stringify([c.owner,c.taskId,c.feed,c.scope])).digest('hex');return [{json:{...c,streamKey,actor:'kiyhZwamPiGAxKkcw',maxUsd:c.maxCents/100,day:new Date().toISOString().slice(0,10)}}];"
+      }
+    },
+    {
+      "id": "e2a52a16-cb5f-41e5-ac0e-d45135def707",
+      "name": "Identify private customer Task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        260
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/actor-tasks/~'+$('Validate catalog setup').first().json.taskName }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 65000
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "ff561854-06ec-4386-a1d4-6c7914996675",
+      "name": "Check caller binding",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        260
+      ],
+      "parameters": {
+        "jsCode": "function check(test, message) {\n  if (!test) throw new Error(message);\n}\nconst c=$('Validate catalog setup').first().json, t=$json.body?.data; check($json.statusCode===200 && t?.id===c.taskId && t?.userId===c.owner && t?.actId===c.actor && t?.name===c.taskName && t?.isPublic===false,'Private Task does not match the authorized caller');return [{json:c}];"
+      }
+    },
+    {
+      "id": "3c9e36dd-89c6-45cb-a795-1adde973c056",
+      "name": "Read catalog journal",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        260
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Validate catalog setup').first().json.tableId }}"
+        },
+        "options": {},
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "stream",
+              "condition": "eq",
+              "keyValue": "={{ $('Validate catalog setup').first().json.scope }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 2
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "6ca8f3f9-20f2-4cea-abbf-307c06fe94a7",
+      "name": "Choose next action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        260
+      ],
+      "parameters": {
+        "jsCode": "function check(test, message) {\n  if (!test) throw new Error(message);\n}\nfunction decide(row, cfg, day) {\n  check(row.id === cfg.rowId && row.stream === cfg.scope && /^[a-f0-9]{40}$/.test(row.revision), 'Private journal mismatch');\n  const state = JSON.parse(row.payload);\n  check(state.v === 2 && Array.isArray(state.history) && state.history.length <= 14, 'Invalid journal version or history');\n  check(/^[a-f0-9]{64}$/.test(cfg.streamKey), 'Missing catalog configuration fingerprint');\n  if(state.last) check(state.streamKey===cfg.streamKey,'Catalog source, owner or private Task changed; use a new stream');\n  check(state.last === null || (state.last && /^\\d{4}-\\d{2}-\\d{2}$/.test(state.last.day) && Array.isArray(state.last.rows)), 'Invalid baseline');\n  check(/^\\d{4}-\\d{2}-\\d{2}$/.test(day), 'Invalid UTC observation date');\n  if (state.pending !== null) {\n    const p = state.pending;\n    check(p && /^[a-zA-Z0-9]{17}$/.test(p.runId || ''), 'Unconfirmed start. Hold this stream and reconcile before any POST.');\n    check(p.streamKey===cfg.streamKey && p.owner === cfg.owner && p.actor === cfg.actor && p.cap === cfg.maxUsd && Array.isArray(p.ids), 'Recovery configuration differs from reservation');\n    return {action:'resume', state, pending:p, sha:row.revision};\n  }\n  check(!state.last || state.last.day <= day, 'Clock moved before the committed observation');\n  return {action:state.last?.day === day ? 'duplicate' : 'start', state, sha:row.revision, day};\n}\nconst c=$('Validate catalog setup').first().json;check($input.all().length===1,'Expected one journal row');return [{json:decide($json,c,c.day)}];"
+      }
+    },
+    {
+      "id": "d6f8d434-bfee-47f9-accb-2863a257ab00",
+      "name": "Already delivered today?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "07f8e0c8-4983-49ea-ae9d-d47131a1f8aa",
+              "leftValue": "={{ $json.action==='duplicate' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "192037af-f734-47cc-abde-5dbb4475a76d",
+      "name": "Keep confirmed report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        20
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{status:'already delivered',receipt:$('Choose next action').first().json.state.last.runId}}];"
+      }
+    },
+    {
+      "id": "080ca095-b7ce-4da1-a63c-6fd170d9ee4a",
+      "name": "Has a known run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a102898c-382c-4937-a4fd-678d0f40e3d1",
+              "leftValue": "={{ $json.action==='resume' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b1a945ed-399a-46e1-a1a6-d030af4ff2af",
+      "name": "Recover existing binding",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        140
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{p:$('Choose next action').first().json.pending,revision:$('Choose next action').first().json.sha}}];"
+      }
+    },
+    {
+      "id": "2ec78fc8-4de5-412a-ad7f-5611e1e805ee",
+      "name": "Get authorized XML without credentials",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        480
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Validate catalog setup').first().json.feed }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 12000
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "fb079f0a-9960-478f-a375-2b74bd20ef78",
+      "name": "Reject invalid feed response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        480
+      ],
+      "parameters": {
+        "jsCode": "function check(test, message) {\n  if (!test) throw new Error(message);\n}\nfunction validateXmlResponse(response) {\n  const xml = response.data ?? response.body;\n  check(response.data == null || response.body == null || response.data === response.body, 'Conflicting feed response properties');\n  check(response.statusCode === 200 && typeof xml === 'string', 'Feed did not return a successful text response');\n  check(xml.length > 0 && Buffer.byteLength(xml, 'utf8') <= 3000000, 'Feed exceeds the supported download size');\n  check(!/<!\\s*(DOCTYPE|ENTITY)\\b/i.test(xml), 'XML declarations for external entities or DTDs are unsupported');\n  check(/^\\s*(?:<\\?xml[^?]*\\?>\\s*)?<rss\\b/.test(xml), 'Expected an RSS product feed');\n  return xml;\n}\nreturn [{json:{xml:validateXmlResponse($json)}}];"
+      }
+    },
+    {
+      "id": "fb397a55-9d95-4efc-aa49-fbfa869decb7",
+      "name": "Parse product XML",
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        480
+      ],
+      "parameters": {
+        "mode": "xmlToJson",
+        "dataPropertyName": "xml",
+        "options": {
+          "explicitArray": true,
+          "explicitRoot": true,
+          "mergeAttrs": false,
+          "trim": false
+        }
+      }
+    },
+    {
+      "id": "9f20f649-6745-4d07-aa35-4e6b22553991",
+      "name": "Count SKUs and reserve budget",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        480
+      ],
+      "parameters": {
+        "jsCode": "function check(test, message) {\n  if (!test) throw new Error(message);\n}\nfunction manifest(parsed, cfg) {\n  const rss = parsed.rss;\n  check(rss && rss.$?.version === '2.0' && Array.isArray(rss.channel) && rss.channel.length === 1, 'Expected one RSS 2.0 channel');\n  const channel = rss.channel[0];\n  check(Array.isArray(channel.title) && channel.title.length === 1 && typeof channel.title[0] === 'string' && channel.title[0].trim(), 'Missing channel title');\n  const entries = channel.item;\n  check(Array.isArray(entries) && entries.length > 0, 'Hold an empty or unrecognized export before billing');\n  const limit = cfg.profile === 'free' ? 25 : 5000;\n  check(entries.length <= limit, 'Catalog exceeds the selected entitlement. No partial sampling.');\n  check(Number.isSafeInteger(cfg.maxCents) && cfg.maxCents > 0 && cfg.maxCents <= 1000 && cfg.maxCents * 1000 >= 5 + 90 * entries.length, 'Cap cannot cover this catalog');\n  const ids = entries.map(item => {\n    const fields = item['g:id'] || item.id;\n    if (item['g:id']) check(rss.$['xmlns:g'] === 'http://base.google.com/ns/1.0' && !item.id, 'Ambiguous SKU namespace');\n    check(Array.isArray(fields) && fields.length === 1 && typeof fields[0] === 'string' && fields[0].length <= 180, 'Missing or repeated SKU');\n    const id = fields[0].trim();\n    check(id && !/[\\u0000-\\u001f\\u007f]/.test(id), 'Invalid SKU');\n    return 'id:' + id;\n  }).sort();\n  check(new Set(ids).size === ids.length, 'Duplicate SKU in source; reconcile upstream');\n  return ids;\n}\nconst c=$('Validate catalog setup').first().json, xml=$('Reject invalid feed response').first().json.xml, ids=manifest($json,c), sha256=require('crypto').createHash('sha256').update(xml,'utf8').digest('hex');const p={runId:null,day:c.day,actor:c.actor,owner:c.owner,cap:c.maxUsd,streamKey:c.streamKey,sourceSha256:sha256,ids};return [{json:{p,prior:$('Choose next action').first().json.sha,revision:require('crypto').randomBytes(20).toString('hex'),payload:JSON.stringify({...$('Choose next action').first().json.state,pending:p})}}];"
+      }
+    },
+    {
+      "id": "2a859fb7-c7e0-4278-aba6-f3d2fd7bfe91",
+      "name": "Claim this catalog day",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        480
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Validate catalog setup').first().json.tableId }}"
+        },
+        "options": {},
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Validate catalog setup').first().json.rowId }}"
+            },
+            {
+              "keyName": "stream",
+              "condition": "eq",
+              "keyValue": "={{ $('Validate catalog setup').first().json.scope }}"
+            },
+            {
+              "keyName": "revision",
+              "condition": "eq",
+              "keyValue": "={{ $json.prior }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "revision": "={{ $json.revision }}",
+            "payload": "={{ $json.payload }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "revision",
+              "displayName": "revision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "a3f0b89e-0f8d-4789-a508-f01a4de2a52e",
+      "name": "Require exclusive claim",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        480
+      ],
+      "parameters": {
+        "jsCode": "function check(test, message) {\n  if (!test) throw new Error(message);\n}\nconst want=$('Count SKUs and reserve budget').first().json,c=$('Validate catalog setup').first().json;check($input.all().length===1 && $json.id===c.rowId && $json.stream===c.scope && $json.revision===want.revision && $json.payload===want.payload && (want.report===undefined || $json.report===want.report),'Concurrent or unconfirmed journal update. Hold.');return [{json:want}];"
+      }
+    },
+    {
+      "id": "e916a9c1-2bba-46f0-ae6e-8d4e77994c69",
+      "name": "Start one capped audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3080,
+        480
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://api.apify.com/v2/actors/kiyhZwamPiGAxKkcw/runs?build=0.3.1&memory=256&timeout=90&restartOnError=false&forcePermissionLevel=LIMITED_PERMISSIONS&maxTotalChargeUsd='+$('Validate catalog setup').first().json.maxUsd }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 65000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({feedXml:$('Reject invalid feed response').first().json.xml,maxResults:$('Count SKUs and reserve budget').first().json.p.ids.length}) }}"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "8a315b51-4417-4429-adf6-a874ca6d9134",
+      "name": "Bind the acknowledged run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        480
+      ],
+      "parameters": {
+        "jsCode": "function check(test, message) {\n  if (!test) throw new Error(message);\n}\nconst claim=$('Require exclusive claim').first().json, r=$json.body?.data, p={...claim.p,runId:r?.id};check($json.statusCode===201 && /^[a-zA-Z0-9]{17}$/.test(p.runId||'') && r.userId===p.owner && r.actId===p.actor,'Unknown or foreign start. Preserve claim.');return [{json:{p,prior:claim.revision,revision:require('crypto').randomBytes(20).toString('hex'),payload:JSON.stringify({...$('Choose next action').first().json.state,pending:p})}}];"
+      }
+    },
+    {
+      "id": "afb18588-e2c5-43a1-aa5c-ef88db530df3",
+      "name": "Save known run",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3520,
+        480
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Validate catalog setup').first().json.tableId }}"
+        },
+        "options": {},
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Validate catalog setup').first().json.rowId }}"
+            },
+            {
+              "keyName": "stream",
+              "condition": "eq",
+              "keyValue": "={{ $('Validate catalog setup').first().json.scope }}"
+            },
+            {
+              "keyName": "revision",
+              "condition": "eq",
+              "keyValue": "={{ $json.prior }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "revision": "={{ $json.revision }}",
+            "payload": "={{ $json.payload }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "revision",
+              "displayName": "revision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "ea10f21f-daa0-4b96-ab25-3c64e7357eab",
+      "name": "Confirm saved binding",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3740,
+        480
+      ],
+      "parameters": {
+        "jsCode": "function check(test, message) {\n  if (!test) throw new Error(message);\n}\nconst want=$('Bind the acknowledged run').first().json,c=$('Validate catalog setup').first().json;check($input.all().length===1 && $json.id===c.rowId && $json.stream===c.scope && $json.revision===want.revision && $json.payload===want.payload && (want.report===undefined || $json.report===want.report),'Concurrent or unconfirmed journal update. Hold.');return [{json:want}];"
+      }
+    },
+    {
+      "id": "081d1533-c922-4d54-a4e5-b47a9079ac90",
+      "name": "Read only this bound run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3960,
+        260
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{p:$json.p,revision:$json.revision}}];"
+      }
+    },
+    {
+      "id": "c8a1a043-09c7-437e-a12f-7e730d30a2f9",
+      "name": "Wait for the bound run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4180,
+        260
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/actor-runs/'+$('Read only this bound run').first().json.p.runId+'?waitForFinish=60' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 65000
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "06c79ac3-6db0-4fc6-a308-befb7a6ccdd3",
+      "name": "Check terminal identity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4400,
+        260
+      ],
+      "parameters": {
+        "jsCode": "function check(test, message) {\n  if (!test) throw new Error(message);\n}\nfunction validateRun(run, p) {\n  check(run && run.id === p.runId && run.userId === p.owner && run.actId === p.actor, 'Unexpected run or caller');\n  check(run.options?.maxTotalChargeUsd === p.cap && [run.permissionLevel,run.options?.permissionLevel].every(v => v == null || v === 'LIMITED_PERMISSIONS'), 'Run spending limit or access differs');\n  check(run.buildNumber === '0.3.1', 'Unexpected Merchant build');\n  check(run.status === 'SUCCEEDED', 'Bound run '+p.runId+' returned '+String(run.status)+'. The previous report remains available. Check the bound run before another audit.');\n  check([run.defaultDatasetId,run.defaultKeyValueStoreId].every(v => /^[a-zA-Z0-9]{17}$/.test(v)), 'Bound run storage identifiers missing');\n}\nvalidateRun($json.body?.data,$('Read only this bound run').first().json.p);return [{json:{ready:true}}];"
+      }
+    },
+    {
+      "id": "45e10e9e-cb89-4b03-a18c-a10cb2322159",
+      "name": "Allow counters to settle",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4620,
+        260
+      ],
+      "parameters": {
+        "amount": 10,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "ce909709-7f3a-4097-a86a-22fb0de8d841",
+      "name": "Reread PPE accounting",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4840,
+        260
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/actor-runs/'+$('Read only this bound run').first().json.p.runId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 65000
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "0e1df3dc-e8af-4952-a147-1810af91d91e",
+      "name": "Verify storage binding",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5060,
+        260
+      ],
+      "parameters": {
+        "jsCode": "function check(test, message) {\n  if (!test) throw new Error(message);\n}\nfunction validateRun(run, p) {\n  check(run && run.id === p.runId && run.userId === p.owner && run.actId === p.actor, 'Unexpected run or caller');\n  check(run.options?.maxTotalChargeUsd === p.cap && [run.permissionLevel,run.options?.permissionLevel].every(v => v == null || v === 'LIMITED_PERMISSIONS'), 'Run spending limit or access differs');\n  check(run.buildNumber === '0.3.1', 'Unexpected Merchant build');\n  check(run.status === 'SUCCEEDED', 'Bound run '+p.runId+' returned '+String(run.status)+'. The previous report remains available. Check the bound run before another audit.');\n  check([run.defaultDatasetId,run.defaultKeyValueStoreId].every(v => /^[a-zA-Z0-9]{17}$/.test(v)), 'Bound run storage identifiers missing');\n}\nconst r=$json.body?.data;validateRun(r,$('Read only this bound run').first().json.p);return [{json:r}];"
+      }
+    },
+    {
+      "id": "4333eaa2-a837-4d6b-a8b7-dc8661fc7df0",
+      "name": "Get completion summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5280,
+        260
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/key-value-stores/'+$('Verify storage binding').first().json.defaultKeyValueStoreId+'/records/RUN_SUMMARY' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 65000
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "9fdbd426-955e-4a89-a670-7abc32c0eea6",
+      "name": "Get audited SKUs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5500,
+        260
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/datasets/'+$('Verify storage binding').first().json.defaultDatasetId+'/items?format=json&offset=0&limit=5001' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 65000
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "cdd4ae59-a225-4bb9-ab8a-e302b596375c",
+      "name": "Compare findings and compose report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5720,
+        260
+      ],
+      "parameters": {
+        "jsCode": "function check(test, message) {\n  if (!test) throw new Error(message);\n}\nfunction validateRun(run, p) {\n  check(run && run.id === p.runId && run.userId === p.owner && run.actId === p.actor, 'Unexpected run or caller');\n  check(run.options?.maxTotalChargeUsd === p.cap && [run.permissionLevel,run.options?.permissionLevel].every(v => v == null || v === 'LIMITED_PERMISSIONS'), 'Run spending limit or access differs');\n  check(run.buildNumber === '0.3.1', 'Unexpected Merchant build');\n  check(run.status === 'SUCCEEDED', 'Bound run '+p.runId+' returned '+String(run.status)+'. The previous report remains available. Check the bound run before another audit.');\n  check([run.defaultDatasetId,run.defaultKeyValueStoreId].every(v => /^[a-zA-Z0-9]{17}$/.test(v)), 'Bound run storage identifiers missing');\n}\nfunction auditRows(rows, summary, run, pending) {\n  validateRun(run, pending);\n  check(Array.isArray(rows) && summary?.outcome === 'complete' && summary.event === 'offer-audited', 'Missing complete delivery');\n  check(['matched','returned','uniqueOffers','inputOffers'].every(k => summary[k] === pending.ids.length) && rows.length === pending.ids.length, 'SKU coverage differs');\n  const counts = run.chargedEventCounts;\n  check(counts && counts['offer-audited'] === rows.length && Object.entries(counts).every(([k,n]) =>\n    Number.isSafeInteger(n) && n >= 0 && (!n || k === 'offer-audited' || (k === 'apify-actor-start' && n === 1))), 'Unreconciled PPE ledger');\n  const result = rows.map(r => {\n    check(typeof r.offerId === 'string' && r.id === 'id:'+r.offerId && Array.isArray(r.findings), 'Unbound finding');\n    check(r.status === (r.findings.length ? 'review' : 'passed_checks'), 'Unexpected audit status');\n    const codes = r.findings.map(f => {\n      check(/^[A-Z][A-Z_0-9]{0,63}$/.test(f?.code) && typeof f.action === 'string' && f.action.trim(), 'Unrecognized finding format');\n      return f.code;\n    }).sort();\n    check(new Set(codes).size === codes.length,'Repeated finding');\n    return [r.id, codes];\n  }).sort((a,b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);\n  check(result.every(([id],i) => id === pending.ids[i]), 'Missing, duplicate or substituted SKU');\n  return result;\n}\nfunction compare(previous, current) {\n  const before = new Map(previous || []), after = new Map(current);\n  const delta = {introduced:[], fixed:[], withdrawn:[], unchanged:0};\n  for (const [sku,codes] of after) {\n    const old = before.get(sku) || [];\n    for (const code of codes) {\n      if (old.includes(code)) delta.unchanged++;\n      else delta.introduced.push([sku,code]);\n    }\n    for (const code of old) if (!codes.includes(code)) delta.fixed.push([sku,code]);\n  }\n  for (const [sku] of before) if (!after.has(sku)) delta.withdrawn.push(sku);\n  return delta;\n}\nfunction completion(state, pending, rows, datasetId) {\n  const baseline = state.last === null;\n  const delta = compare(state.last?.rows,rows);\n  const affected = rows.filter(([,codes]) => codes.length).length;\n  const counts = {audited:rows.length,affected,opened:delta.introduced.length,fixed:delta.fixed.length,withdrawn:delta.withdrawn.length};\n  const headline = baseline ? 'First catalog audit' : 'Catalog audit';\n  const samples = pairs => pairs.slice(0,8).map(([id,c]) => id.slice(3)+' ('+c+')').join(', ');\n  const report = [headline+' '+pending.day+' UTC',affected+' of '+rows.length+' SKUs need attention.',\n    (baseline?'Findings at baseline: ':'New findings: ')+counts.opened+' '+samples(delta.introduced),\n    'Resolved on retained SKUs: '+counts.fixed+' '+samples(delta.fixed),\n    'Removed from catalog: '+counts.withdrawn+' '+delta.withdrawn.slice(0,8).map(id=>id.slice(3)).join(', '),\n    'Run '+pending.runId+' | Dataset '+datasetId].join('\\n');\n  const last = {day:pending.day,runId:pending.runId,datasetId,sourceSha256:pending.sourceSha256,rows,delta,counts};\n  const history = [...state.history,{day:last.day,runId:last.runId,datasetId,sourceSha256:pending.sourceSha256,...counts}].slice(-14);\n  return {state:{v:2,streamKey:pending.streamKey,last,history,pending:null},report,notify:Boolean(counts.opened || counts.fixed || counts.withdrawn)};\n}\nconst b=$('Read only this bound run').first().json,r=$('Verify storage binding').first().json, rows=auditRows($json.body,$('Get completion summary').first().json.body,r,b.p);const out=completion($('Choose next action').first().json.state,b.p,rows,r.defaultDatasetId);return [{json:{prior:b.revision,revision:require('crypto').randomBytes(20).toString('hex'),payload:JSON.stringify(out.state),report:out.report,notify:out.notify}}];"
+      }
+    },
+    {
+      "id": "9440ffaf-81f3-4608-a72a-9b2c6be8c086",
+      "name": "Deliver report and advance history",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        5940,
+        260
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Validate catalog setup').first().json.tableId }}"
+        },
+        "options": {},
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Validate catalog setup').first().json.rowId }}"
+            },
+            {
+              "keyName": "stream",
+              "condition": "eq",
+              "keyValue": "={{ $('Validate catalog setup').first().json.scope }}"
+            },
+            {
+              "keyName": "revision",
+              "condition": "eq",
+              "keyValue": "={{ $json.prior }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "revision": "={{ $json.revision }}",
+            "payload": "={{ $json.payload }}",
+            "report": "={{ $json.report }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "revision",
+              "displayName": "revision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "report",
+              "displayName": "report",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "49266689-55ad-4d47-a3e3-fdfa5065e311",
+      "name": "Confirm report receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6160,
+        260
+      ],
+      "parameters": {
+        "jsCode": "function check(test, message) {\n  if (!test) throw new Error(message);\n}\nconst want=$('Compare findings and compose report').first().json,c=$('Validate catalog setup').first().json;check($input.all().length===1 && $json.id===c.rowId && $json.stream===c.scope && $json.revision===want.revision && $json.payload===want.payload && (want.report===undefined || $json.report===want.report),'Concurrent or unconfirmed journal update. Hold.');return [{json:want}];"
+      }
+    },
+    {
+      "id": "db384e87-3c27-4a36-a27d-21b8ec8de366",
+      "name": "Send a change alert?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6380,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7b4faecd-2f05-4d02-a0a7-d2f90ffbd65a",
+              "leftValue": "={{ $json.notify && $('Validate catalog setup').first().json.sendMail }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e6507181-3e7b-4358-a6e7-3777327f96dd",
+      "name": "Notify catalog owner",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        6600,
+        140
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Validate catalog setup').first().json.mailFrom }}",
+        "toEmail": "={{ $('Validate catalog setup').first().json.mailTo }}",
+        "subject": "Catalog audit changes",
+        "emailFormat": "text",
+        "text": "={{ $('Confirm report receipt').first().json.report }}",
+        "options": {}
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "ae0239e4-2e17-4d32-ab3d-40347f418990",
+      "name": "Report available in journal",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        6600,
+        380
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "23cd1e96-c2f5-423f-a54d-f89d31fc6357",
+      "name": "Check published Merchant rates",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1620,
+        730
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.apify.com/v2/actors/kiyhZwamPiGAxKkcw",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 12000
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "4f765075-05f9-47a2-a597-1d0e98d8ce57",
+      "name": "Accept current rates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1850,
+        730
+      ],
+      "parameters": {
+        "jsCode": "function check(test, message) {\n  if (!test) throw new Error(message);\n}\nfunction priceGate(actor, now) {\n  check(actor?.id === 'kiyhZwamPiGAxKkcw' && actor.isPublic === true && actor.taggedBuilds?.latest?.buildNumber === '0.3.1', 'Recheck the current Merchant build');\n  check(Array.isArray(actor.pricingInfos) && actor.pricingInfos.every(p=>Number.isFinite(Date.parse(p.startedAt))), 'Missing effective rate dates');\n  const active = actor.pricingInfos.filter(p=>Date.parse(p.startedAt)<=now).sort((a,b)=>Date.parse(b.startedAt)-Date.parse(a.startedAt))[0];\n  const events = active?.pricingPerEvent?.actorChargeEvents;\n  check(active?.pricingModel === 'PAY_PER_EVENT' && events && Object.keys(events).length === 2 &&\n    events['offer-audited']?.eventPriceUsd===.0009 && events['apify-actor-start']?.eventPriceUsd===.00005, 'Merchant rates changed. Hold before the start.');\n}\npriceGate($json.body?.data,Date.now());return [{json:{confirmed:true}}];"
+      }
+    },
+    {
+      "id": "3d1beac7-0b22-43f8-accd-43824a00bbe1",
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        -510
+      ],
+      "parameters": {
+        "color": 1,
+        "width": 650,
+        "height": 640,
+        "content": "### How it works\n\nCheck your shop’s Google Shopping XML feed each morning. The catalog team receives a private report listing new findings, issues fixed on products still listed, and SKUs removed from the export. An optional email highlights changes. A journal reserves each daily audit before it starts and recovers a known run after an interruption.\n\n### Setup\n\nCreate a private Data Table with string columns named stream, revision, payload and report. Seed one row with stream catalog-daily, 40 zeroes for revision and the initial payload shown on the next note. Enter the table and row IDs, shop-owned HTTPS feed, private Merchant Task name and ID, owner ID and cap in **Set up this catalog**. Bind your restricted Apify Header Auth credential only to Apify nodes. Allow crypto on the JavaScript runner. Optionally connect SMTP. The workflow imports inactive. Apify charges $0.0009 per audited offer plus $0.00005 per default-memory start. Free accounts can audit up to 25 inline offers; paying accounts up to 5,000.\n\nReference engine: self-hosted n8n Community 2.49.7 with SQLite. Use a private project and a dedicated row for each catalog."
+      }
+    },
+    {
+      "id": "88e43889-04ae-4aa8-a819-20a03b888950",
+      "name": "Configure once",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        -180
+      ],
+      "parameters": {
+        "content": "## Initialize the private row\nSet payload to `{\"v\":2,\"last\":null,\"pending\":null,\"history\":[]}` and leave report blank. Use one row per catalog. Bind your customer-owned private Task and enable the configured copy.",
+        "width": 660,
+        "height": 165,
+        "color": 7
+      }
+    },
+    {
+      "id": "69051eb7-4bd7-4a6e-ad8d-02034d2c6f19",
+      "name": "Avoid duplicate charges",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        170
+      ],
+      "parameters": {
+        "content": "## Reserve before billing\nOne writer claims the day. A saved run ID is recovered automatically. An unknown start stays locked. Check Apify before considering another run.",
+        "width": 560,
+        "height": 160,
+        "color": 7
+      }
+    },
+    {
+      "id": "5f61c6b5-998f-4ace-a056-85a7dc94aab5",
+      "name": "Act on findings",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5520,
+        -60
+      ],
+      "parameters": {
+        "content": "## Triage the catalog\nSee new findings, fixes on retained SKUs and removals separately. The report and history commit together before any email. The table keeps the latest report even when mail is unavailable.",
+        "width": 560,
+        "height": 160,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Daily catalog check": {
+      "main": [
+        [
+          {
+            "node": "Set up this catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set up this catalog": {
+      "main": [
+        [
+          {
+            "node": "Validate catalog setup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate catalog setup": {
+      "main": [
+        [
+          {
+            "node": "Identify private customer Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify private customer Task": {
+      "main": [
+        [
+          {
+            "node": "Check caller binding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check caller binding": {
+      "main": [
+        [
+          {
+            "node": "Read catalog journal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read catalog journal": {
+      "main": [
+        [
+          {
+            "node": "Choose next action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose next action": {
+      "main": [
+        [
+          {
+            "node": "Already delivered today?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already delivered today?": {
+      "main": [
+        [
+          {
+            "node": "Keep confirmed report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Has a known run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has a known run?": {
+      "main": [
+        [
+          {
+            "node": "Recover existing binding",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check published Merchant rates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check published Merchant rates": {
+      "main": [
+        [
+          {
+            "node": "Accept current rates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accept current rates": {
+      "main": [
+        [
+          {
+            "node": "Get authorized XML without credentials",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recover existing binding": {
+      "main": [
+        [
+          {
+            "node": "Read only this bound run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get authorized XML without credentials": {
+      "main": [
+        [
+          {
+            "node": "Reject invalid feed response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reject invalid feed response": {
+      "main": [
+        [
+          {
+            "node": "Parse product XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse product XML": {
+      "main": [
+        [
+          {
+            "node": "Count SKUs and reserve budget",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count SKUs and reserve budget": {
+      "main": [
+        [
+          {
+            "node": "Claim this catalog day",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim this catalog day": {
+      "main": [
+        [
+          {
+            "node": "Require exclusive claim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Require exclusive claim": {
+      "main": [
+        [
+          {
+            "node": "Start one capped audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start one capped audit": {
+      "main": [
+        [
+          {
+            "node": "Bind the acknowledged run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bind the acknowledged run": {
+      "main": [
+        [
+          {
+            "node": "Save known run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save known run": {
+      "main": [
+        [
+          {
+            "node": "Confirm saved binding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm saved binding": {
+      "main": [
+        [
+          {
+            "node": "Read only this bound run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read only this bound run": {
+      "main": [
+        [
+          {
+            "node": "Wait for the bound run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for the bound run": {
+      "main": [
+        [
+          {
+            "node": "Check terminal identity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check terminal identity": {
+      "main": [
+        [
+          {
+            "node": "Allow counters to settle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Allow counters to settle": {
+      "main": [
+        [
+          {
+            "node": "Reread PPE accounting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reread PPE accounting": {
+      "main": [
+        [
+          {
+            "node": "Verify storage binding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify storage binding": {
+      "main": [
+        [
+          {
+            "node": "Get completion summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get completion summary": {
+      "main": [
+        [
+          {
+            "node": "Get audited SKUs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get audited SKUs": {
+      "main": [
+        [
+          {
+            "node": "Compare findings and compose report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare findings and compose report": {
+      "main": [
+        [
+          {
+            "node": "Deliver report and advance history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deliver report and advance history": {
+      "main": [
+        [
+          {
+            "node": "Confirm report receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm report receipt": {
+      "main": [
+        [
+          {
+            "node": "Send a change alert?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a change alert?": {
+      "main": [
+        [
+          {
+            "node": "Notify catalog owner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report available in journal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "executionTimeout": 220,
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

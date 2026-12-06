@@ -1,0 +1,3 @@
+Address,Status Code,Redirect URL
+https://old.example.org/help,302,https://new.example.org/support
+https://new.example.org/support,200,

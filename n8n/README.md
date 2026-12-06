@@ -18,3 +18,5 @@ python tests/exercise_n8n.py --node <node-executable> --n8n-entry <installed-n8n
 ```
 
 The engine harness imports the four templates using n8n's Server CLI. It executes configured copies against a temporary HTTP fixture on loopback and generates its own test credentials. To test the automated entry point, run the same command again with `--caller-only` and a different evidence filename. A synthetic parent calls the locally published Merchant child and checks both the hold and approval decisions. No external account or Actor charge is involved. Keep local reports and working directories outside version control. The example repository's MIT license covers the integration materials it distributes. The Actors are separately hosted services.
+
+[Scheduled portfolio workflows and setup guides](portfolio/README.md)
