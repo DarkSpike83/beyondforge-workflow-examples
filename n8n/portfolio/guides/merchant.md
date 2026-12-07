@@ -20,3 +20,5 @@ One conditional update claims the UTC day before an Actor start. A competing wri
 
 
 [Import the Merchant workflow](../workflows/merchant.json).
+
+In Community 2.49.7, if you skip email, turn off the **Notify catalog owner** node in the editor as well as leaving notifications off. If you want alerts, bind your SMTP credential to that node before publishing your private copy. Import the JSON from the workflow menu under **Import → From file**.

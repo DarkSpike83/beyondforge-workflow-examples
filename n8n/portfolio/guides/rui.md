@@ -9,3 +9,5 @@ Il profilo Free del modello accetta un solo soggetto. La verifica usa il percors
 [Workflow da importare](../workflows/rui.json) · [Configurazione e recupero](../CONFIGURAZIONE.md) · [Actor su Apify](https://apify.com/beyondforge/rui-ivass-insurance-intermediaries) · [Struttura CSV di esempio](../examples/rui-societa.csv).
 
 I dati di esempio sono inventati. Sostituiscili con identificativi societari autorizzati prima di attivare il monitoraggio.
+
+Se la fonte impiega più della finestra di attesa, il registro conserva la run già avviata. Lascia attiva la cadenza normale: il controllo successivo rilegge quella stessa run. L’esito societario arriva dopo la verifica della fonte, dei dati di iscrizione e degli addebiti.

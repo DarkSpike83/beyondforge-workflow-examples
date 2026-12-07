@@ -9,3 +9,5 @@ Il modello Free limita l’elenco a una società. Per gli elenchi professionali 
 [Workflow da importare](../workflows/albo.json) · [Configurazione e recupero](../CONFIGURAZIONE.md) · [Actor su Apify](https://apify.com/beyondforge/albo-gestori-ambientali) · [Struttura CSV di esempio](../examples/albo-societa.csv).
 
 I dati di esempio sono inventati. Sostituiscili con identificativi societari autorizzati prima di attivare il monitoraggio.
+
+Quando l’Actor raggiunge il massimo di un risultato, il rapporto accetta il riscontro soltanto con identificativo fiscale esatto, candidato unico, riga restituita e addebitata, scrittura confermata e limite economico rispettato. Un risultato parziale o incerto resta da verificare.
