@@ -1,0 +1,9 @@
+{
+  "mode": "preview",
+  "rightsConfirmed": false,
+  "acceptCharge": false,
+  "catalogId": "winter-catalog",
+  "rows": [
+    {"sku": "LAMP-210", "position": 1, "url": "https://images.example.com/products/lamp-210.png"}
+  ]
+}

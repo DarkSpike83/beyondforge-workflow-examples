@@ -1,5 +1,7 @@
 # Google Merchant feed validator for Make
 
+For catalog photography, the [SKU image preview workflow](product-image-preview/README.md) delivers one authorized product image, a ZIP, a manifest and a verified receipt to a private Dropbox App Folder.
+
 Use this integration when your shop or agency exports an updated catalog before sending it to Google Merchant Center. It checks a fixed snapshot, compares the returned product IDs with the export and sends Make a small receipt. A price error on one product can hold the entire export for review. Your team decides whether to upload it.
 
 The Python client runs on **your own persistent runner** and starts [Merchant Feed Preflight](https://apify.com/beyondforge/merchant-feed-preflight). Make receives and stores its verified decision. The catalog remains in the systems that perform the audit. The Make receipt contains hashed identifiers, counts and a decision. Keep the working directory and the hosted Actor’s dataset private. Run one journal per organization on durable local storage and restrict access to its service account. Back it up consistently, including any SQLite sidecar files. Restoring an old journal may forget a previously billed run. Reconcile recent runs before enabling the restored launcher.

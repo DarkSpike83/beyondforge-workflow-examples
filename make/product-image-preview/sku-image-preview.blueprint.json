@@ -1,0 +1,1866 @@
+{
+  "name": "Deliver a verified SKU image preview ZIP and manifest to Dropbox",
+  "flow": [
+    {
+      "id": 100,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "json": "{\"enable\": false, \"allowNewJobs\": false, \"ownerId\": \"\", \"verificationType\": \"actor-tasks\", \"verificationId\": \"\", \"sourceFile\": \"/catalog-preview.json\"}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Installation settings"
+        }
+      }
+    },
+    {
+      "id": 101,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "tlsType": "",
+        "authenticationType": "apiKey"
+      },
+      "mapper": {
+        "url": "https://api.apify.com/v2/{{100.verificationType}}/{{100.verificationId}}",
+        "method": "get",
+        "parseResponse": true,
+        "stopOnHttpError": true,
+        "timeout": "35",
+        "allowRedirects": false,
+        "shareCookies": false,
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 260,
+          "y": 0,
+          "name": "Read the private resource selected at installation"
+        }
+      },
+      "filter": {
+        "name": "Read the private resource selected at installation",
+        "conditions": [
+          [
+            {
+              "a": "{{100.enable}}",
+              "o": "boolean:equal",
+              "b": true
+            },
+            {
+              "a": "{{length(100.ownerId)}}",
+              "o": "number:equal",
+              "b": "17"
+            },
+            {
+              "a": "{{length(100.verificationId)}}",
+              "o": "number:equal",
+              "b": "17"
+            },
+            {
+              "a": "{{replace(100.verificationId; \"/[^a-zA-Z0-9]/g\"; emptystring)}}",
+              "o": "text:equal",
+              "b": "{{100.verificationId}}"
+            },
+            {
+              "a": "{{replace(100.ownerId; \"/[^a-zA-Z0-9]/g\"; emptystring)}}",
+              "o": "text:equal",
+              "b": "{{100.ownerId}}"
+            },
+            {
+              "a": "{{100.verificationType}}",
+              "o": "text:equal",
+              "b": "actor-tasks"
+            }
+          ],
+          [
+            {
+              "a": "{{100.enable}}",
+              "o": "boolean:equal",
+              "b": true
+            },
+            {
+              "a": "{{length(100.ownerId)}}",
+              "o": "number:equal",
+              "b": "17"
+            },
+            {
+              "a": "{{length(100.verificationId)}}",
+              "o": "number:equal",
+              "b": "17"
+            },
+            {
+              "a": "{{replace(100.verificationId; \"/[^a-zA-Z0-9]/g\"; emptystring)}}",
+              "o": "text:equal",
+              "b": "{{100.verificationId}}"
+            },
+            {
+              "a": "{{replace(100.ownerId; \"/[^a-zA-Z0-9]/g\"; emptystring)}}",
+              "o": "text:equal",
+              "b": "{{100.ownerId}}"
+            },
+            {
+              "a": "{{100.verificationType}}",
+              "o": "text:equal",
+              "b": "key-value-stores"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 1,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "tlsType": "",
+        "authenticationType": "oAuth"
+      },
+      "mapper": {
+        "url": "https://content.dropboxapi.com/2/files/download",
+        "method": "post",
+        "parseResponse": false,
+        "stopOnHttpError": true,
+        "timeout": "35",
+        "allowRedirects": false,
+        "shareCookies": false,
+        "requestCompressedContent": true,
+        "headers": [
+          {
+            "name": "Dropbox-API-Arg",
+            "value": "{\"path\": \"{{100.sourceFile}}\"}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 520,
+          "y": 0,
+          "name": "Read the current authorized catalogue"
+        }
+      },
+      "filter": {
+        "name": "Read the current authorized catalogue",
+        "conditions": [
+          [
+            {
+              "a": "{{101.data.data.id}}",
+              "o": "text:equal",
+              "b": "{{100.verificationId}}"
+            },
+            {
+              "a": "{{101.data.data.userId}}",
+              "o": "text:equal",
+              "b": "{{100.ownerId}}"
+            },
+            {
+              "a": "{{100.verificationType}}",
+              "o": "text:equal",
+              "b": "actor-tasks"
+            },
+            {
+              "a": "{{101.data.data.actId}}",
+              "o": "text:equal",
+              "b": "3tkfgBQFtAupWefGT"
+            },
+            {
+              "a": "{{101.data.data.isPublic}}",
+              "o": "boolean:equal",
+              "b": false
+            },
+            {
+              "a": "{{101.data.data.isPublic}}",
+              "o": "exist"
+            }
+          ],
+          [
+            {
+              "a": "{{101.data.data.id}}",
+              "o": "text:equal",
+              "b": "{{100.verificationId}}"
+            },
+            {
+              "a": "{{101.data.data.userId}}",
+              "o": "text:equal",
+              "b": "{{100.ownerId}}"
+            },
+            {
+              "a": "{{100.verificationType}}",
+              "o": "text:equal",
+              "b": "key-value-stores"
+            },
+            {
+              "a": "{{101.data.data.generalAccess}}",
+              "o": "text:equal",
+              "b": "RESTRICTED"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 102,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "json": "{{toString(1.data)}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 780,
+          "y": 0,
+          "name": "Check preview mode and the product image"
+        }
+      },
+      "filter": {
+        "name": "Check preview mode and the product image",
+        "conditions": [
+          [
+            {
+              "a": "{{length(1.data)}}",
+              "o": "number:lessorequal",
+              "b": "65536"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 103,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "tlsType": "",
+        "authenticationType": "oAuth"
+      },
+      "mapper": {
+        "url": "https://api.dropboxapi.com/2/files/get_metadata",
+        "method": "post",
+        "parseResponse": true,
+        "stopOnHttpError": false,
+        "timeout": "35",
+        "allowRedirects": false,
+        "shareCookies": false,
+        "requestCompressedContent": true,
+        "contentType": "custom",
+        "contentTypeValue": "application/json",
+        "rawBodyContent": "{\"path\": \"/bf-image-{{100.ownerId}}-{{sha256(1.data)}}-receipt.json\"}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1040,
+          "y": 0,
+          "name": "Find a completed handoff"
+        }
+      },
+      "filter": {
+        "name": "Find a completed handoff",
+        "conditions": [
+          [
+            {
+              "a": "{{102.mode}}",
+              "o": "text:equal",
+              "b": "preview"
+            },
+            {
+              "a": "{{102.rightsConfirmed}}",
+              "o": "boolean:equal",
+              "b": true
+            },
+            {
+              "a": "{{102.acceptCharge}}",
+              "o": "exist"
+            },
+            {
+              "a": "{{102.acceptCharge}}",
+              "o": "boolean:equal",
+              "b": false
+            },
+            {
+              "a": "{{length(102.rows)}}",
+              "o": "number:equal",
+              "b": "1"
+            },
+            {
+              "a": "{{102.catalogId}}",
+              "o": "exist"
+            },
+            {
+              "a": "{{get(102.rows; \"1.sku\")}}",
+              "o": "exist"
+            },
+            {
+              "a": "{{get(102.rows; \"1.url\")}}",
+              "o": "text:startwith",
+              "b": "https://"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 104,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "tlsType": "",
+        "authenticationType": "oAuth"
+      },
+      "mapper": {
+        "url": "https://api.dropboxapi.com/2/files/get_metadata",
+        "method": "post",
+        "parseResponse": true,
+        "stopOnHttpError": false,
+        "timeout": "35",
+        "allowRedirects": false,
+        "shareCookies": false,
+        "requestCompressedContent": true,
+        "contentType": "custom",
+        "contentTypeValue": "application/json",
+        "rawBodyContent": "{\"path\": \"/bf-image-{{100.ownerId}}-{{sha256(1.data)}}-binding.txt\"}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1300,
+          "y": 0,
+          "name": "Find the run already bound to this catalogue"
+        }
+      }
+    },
+    {
+      "id": 105,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "tlsType": "",
+        "authenticationType": "oAuth"
+      },
+      "mapper": {
+        "url": "https://api.dropboxapi.com/2/files/get_metadata",
+        "method": "post",
+        "parseResponse": true,
+        "stopOnHttpError": false,
+        "timeout": "35",
+        "allowRedirects": false,
+        "shareCookies": false,
+        "requestCompressedContent": true,
+        "contentType": "custom",
+        "contentTypeValue": "application/json",
+        "rawBodyContent": "{\"path\": \"/bf-image-{{100.ownerId}}-{{sha256(1.data)}}-reserve.json\"}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1560,
+          "y": 0,
+          "name": "Check for a pending start"
+        }
+      }
+    },
+    {
+      "id": 106,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "name": "Launch, deliver or verify",
+          "x": 1820,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 2,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/actors/3tkfgBQFtAupWefGT",
+                "method": "get",
+                "parseResponse": true,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2080,
+                  "y": -300,
+                  "name": "Verify published image Actor and build"
+                }
+              },
+              "filter": {
+                "name": "Verify published image Actor and build",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{100.allowNewJobs}}",
+                      "o": "boolean:equal",
+                      "b": true
+                    },
+                    {
+                      "a": "{{103.statusCode}}",
+                      "o": "number:equal",
+                      "b": "409"
+                    },
+                    {
+                      "a": "{{103.data.error_summary}}",
+                      "o": "text:startwith",
+                      "b": "path/not_found"
+                    },
+                    {
+                      "a": "{{104.statusCode}}",
+                      "o": "number:equal",
+                      "b": "409"
+                    },
+                    {
+                      "a": "{{104.data.error_summary}}",
+                      "o": "text:startwith",
+                      "b": "path/not_found"
+                    },
+                    {
+                      "a": "{{105.statusCode}}",
+                      "o": "number:equal",
+                      "b": "409"
+                    },
+                    {
+                      "a": "{{105.data.error_summary}}",
+                      "o": "text:startwith",
+                      "b": "path/not_found"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 3,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/actors/3tkfgBQFtAupWefGT/validate-input?build=0.1.1",
+                "method": "post",
+                "parseResponse": true,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "contentType": "json",
+                "inputMethod": "jsonString",
+                "jsonStringBodyContent": "{{toString(1.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2340,
+                  "y": -300,
+                  "name": "Validate the acquired input"
+                }
+              },
+              "filter": {
+                "name": "Validate the acquired input",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.data.data.id}}",
+                      "o": "text:equal",
+                      "b": "3tkfgBQFtAupWefGT"
+                    },
+                    {
+                      "a": "{{2.data.data.taggedBuilds.latest.buildId}}",
+                      "o": "text:equal",
+                      "b": "LCTnqnL9dVo3nYcpm"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 4,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/upload",
+                "method": "post",
+                "parseResponse": true,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/bf-image-{{100.ownerId}}-{{sha256(1.data)}}-reserve.json\",\"mode\":\"add\",\"autorename\":false,\"strict_conflict\":true,\"mute\":true}"
+                  }
+                ],
+                "contentType": "custom",
+                "contentTypeValue": "application/octet-stream",
+                "rawBodyContent": "{\"actor\": \"3tkfgBQFtAupWefGT\", \"inputSha256\": \"{{sha256(1.data)}}\", \"state\": \"START_UNKNOWN\", \"capUsd\": 0.79}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2600,
+                  "y": -300,
+                  "name": "Reserve distinct diagnostic job atomically"
+                }
+              },
+              "filter": {
+                "name": "Reserve distinct diagnostic job atomically",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{3.data.valid}}",
+                      "o": "boolean:equal",
+                      "b": true
+                    },
+                    {
+                      "a": "{{3.statusCode}}",
+                      "o": "number:equal",
+                      "b": "200"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 5,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/actors/3tkfgBQFtAupWefGT/runs",
+                "method": "post",
+                "parseResponse": true,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "contentType": "custom",
+                "queryParameters": [
+                  {
+                    "name": "build",
+                    "value": "0.1.1"
+                  },
+                  {
+                    "name": "memory",
+                    "value": "512"
+                  },
+                  {
+                    "name": "timeout",
+                    "value": "180"
+                  },
+                  {
+                    "name": "waitForFinish",
+                    "value": "0"
+                  },
+                  {
+                    "name": "restartOnError",
+                    "value": "false"
+                  },
+                  {
+                    "name": "forcePermissionLevel",
+                    "value": "LIMITED_PERMISSIONS"
+                  },
+                  {
+                    "name": "maxTotalChargeUsd",
+                    "value": "0.79"
+                  }
+                ],
+                "contentTypeValue": "application/json",
+                "rawBodyContent": "{{toString(1.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2860,
+                  "y": -300,
+                  "name": "Launch one Free preview"
+                }
+              },
+              "filter": {
+                "name": "Launch one Free preview",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{4.statusCode}}",
+                      "o": "number:equal",
+                      "b": "200"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 6,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/upload",
+                "method": "post",
+                "parseResponse": true,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/bf-image-{{100.ownerId}}-{{sha256(1.data)}}-binding.txt\",\"mode\":\"add\",\"autorename\":false,\"strict_conflict\":true,\"mute\":true}"
+                  }
+                ],
+                "contentType": "custom",
+                "contentTypeValue": "application/octet-stream",
+                "rawBodyContent": "{{5.data.data.id}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3120,
+                  "y": -300,
+                  "name": "Bind the new run"
+                }
+              },
+              "filter": {
+                "name": "Bind the new run",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.data.data.userId}}",
+                      "o": "text:equal",
+                      "b": "{{100.ownerId}}"
+                    },
+                    {
+                      "a": "{{5.data.data.actId}}",
+                      "o": "text:equal",
+                      "b": "3tkfgBQFtAupWefGT"
+                    },
+                    {
+                      "a": "{{length(5.data.data.id)}}",
+                      "o": "number:equal",
+                      "b": "17"
+                    },
+                    {
+                      "a": "{{5.statusCode}}",
+                      "o": "number:equal",
+                      "b": "201"
+                    }
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 107,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://api.dropboxapi.com/2/files/get_metadata",
+                "method": "post",
+                "parseResponse": true,
+                "stopOnHttpError": false,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "contentType": "custom",
+                "contentTypeValue": "application/json",
+                "rawBodyContent": "{\"path\": \"/bf-image-{{100.ownerId}}-{{sha256(1.data)}}-binding.txt\"}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2080,
+                  "y": 0,
+                  "name": "Check the durable binding before delivery"
+                }
+              },
+              "filter": {
+                "name": "Check the durable binding before delivery",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{103.statusCode}}",
+                      "o": "number:equal",
+                      "b": "409"
+                    },
+                    {
+                      "a": "{{103.data.error_summary}}",
+                      "o": "text:startwith",
+                      "b": "path/not_found"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 7,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "parseResponse": false,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/bf-image-{{100.ownerId}}-{{sha256(1.data)}}-binding.txt\"}"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2340,
+                  "y": 0,
+                  "name": "Read back binding"
+                }
+              },
+              "filter": {
+                "name": "Read back binding",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{107.statusCode}}",
+                      "o": "number:equal",
+                      "b": "200"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 8,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/actor-runs/{{toString(7.data)}}?waitForFinish=60",
+                "method": "get",
+                "parseResponse": true,
+                "stopOnHttpError": true,
+                "timeout": "75",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2600,
+                  "y": 0,
+                  "name": "Wait for the bound preview"
+                }
+              },
+              "filter": {
+                "name": "Wait for the bound preview",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{length(toString(7.data))}}",
+                      "o": "number:equal",
+                      "b": "17"
+                    },
+                    {
+                      "a": "{{length(replace(toString(7.data); \"/[^a-zA-Z0-9]/g\"; emptystring))}}",
+                      "o": "number:equal",
+                      "b": "17"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 21,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "authenticationType": "noAuth",
+                "tlsType": ""
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/datasets/{{8.data.data.defaultDatasetId}}",
+                "method": "get",
+                "parseResponse": true,
+                "stopOnHttpError": false,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2860,
+                  "y": 0,
+                  "name": "Verify anonymous denial datasets"
+                }
+              },
+              "filter": {
+                "name": "Verify anonymous denial datasets",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{8.data.data.id}}",
+                      "o": "text:equal",
+                      "b": "{{toString(7.data)}}"
+                    },
+                    {
+                      "a": "{{8.data.data.status}}",
+                      "o": "text:equal",
+                      "b": "SUCCEEDED"
+                    },
+                    {
+                      "a": "{{8.data.data.userId}}",
+                      "o": "text:equal",
+                      "b": "{{100.ownerId}}"
+                    },
+                    {
+                      "a": "{{8.data.data.actId}}",
+                      "o": "text:equal",
+                      "b": "3tkfgBQFtAupWefGT"
+                    },
+                    {
+                      "a": "{{8.data.data.buildId}}",
+                      "o": "text:equal",
+                      "b": "LCTnqnL9dVo3nYcpm"
+                    },
+                    {
+                      "a": "{{8.data.data.options.maxTotalChargeUsd}}",
+                      "o": "number:equal",
+                      "b": "0.79"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 24,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/datasets/{{8.data.data.defaultDatasetId}}",
+                "method": "get",
+                "parseResponse": true,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3120,
+                  "y": 0,
+                  "name": "Verify QA ownership datasets"
+                }
+              }
+            },
+            {
+              "id": 22,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "authenticationType": "noAuth",
+                "tlsType": ""
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/key-value-stores/{{8.data.data.defaultKeyValueStoreId}}",
+                "method": "get",
+                "parseResponse": true,
+                "stopOnHttpError": false,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3380,
+                  "y": 0,
+                  "name": "Verify anonymous denial key-value-stores"
+                }
+              }
+            },
+            {
+              "id": 25,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/key-value-stores/{{8.data.data.defaultKeyValueStoreId}}",
+                "method": "get",
+                "parseResponse": true,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3640,
+                  "y": 0,
+                  "name": "Verify QA ownership key-value-stores"
+                }
+              }
+            },
+            {
+              "id": 23,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "authenticationType": "noAuth",
+                "tlsType": ""
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/request-queues/{{8.data.data.defaultRequestQueueId}}",
+                "method": "get",
+                "parseResponse": true,
+                "stopOnHttpError": false,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3900,
+                  "y": 0,
+                  "name": "Verify anonymous denial request-queues"
+                }
+              }
+            },
+            {
+              "id": 26,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/request-queues/{{8.data.data.defaultRequestQueueId}}",
+                "method": "get",
+                "parseResponse": true,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 4160,
+                  "y": 0,
+                  "name": "Verify QA ownership request-queues"
+                }
+              }
+            },
+            {
+              "id": 9,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/key-value-stores/{{8.data.data.defaultKeyValueStoreId}}/records/RUN_SUMMARY",
+                "method": "get",
+                "parseResponse": true,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 4420,
+                  "y": 0,
+                  "name": "Read completed preview receipt"
+                }
+              },
+              "filter": {
+                "name": "Read completed preview receipt",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{21.statusCode}}",
+                      "o": "number:equal",
+                      "b": "403"
+                    },
+                    {
+                      "a": "{{24.data.data.userId}}",
+                      "o": "text:equal",
+                      "b": "{{100.ownerId}}"
+                    },
+                    {
+                      "a": "{{24.data.data.generalAccess}}",
+                      "o": "text:equal",
+                      "b": "RESTRICTED"
+                    },
+                    {
+                      "a": "{{22.statusCode}}",
+                      "o": "number:equal",
+                      "b": "403"
+                    },
+                    {
+                      "a": "{{25.data.data.userId}}",
+                      "o": "text:equal",
+                      "b": "{{100.ownerId}}"
+                    },
+                    {
+                      "a": "{{25.data.data.generalAccess}}",
+                      "o": "text:equal",
+                      "b": "RESTRICTED"
+                    },
+                    {
+                      "a": "{{23.statusCode}}",
+                      "o": "number:equal",
+                      "b": "403"
+                    },
+                    {
+                      "a": "{{26.data.data.userId}}",
+                      "o": "text:equal",
+                      "b": "{{100.ownerId}}"
+                    },
+                    {
+                      "a": "{{26.data.data.generalAccess}}",
+                      "o": "text:equal",
+                      "b": "RESTRICTED"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 10,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/key-value-stores/{{8.data.data.defaultKeyValueStoreId}}/records/MANIFEST",
+                "method": "get",
+                "parseResponse": false,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 4680,
+                  "y": 0,
+                  "name": "Read image manifest"
+                }
+              },
+              "filter": {
+                "name": "Read image manifest",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{9.data.outcome}}",
+                      "o": "text:equal",
+                      "b": "complete"
+                    },
+                    {
+                      "a": "{{9.data.mode}}",
+                      "o": "text:equal",
+                      "b": "preview"
+                    },
+                    {
+                      "a": "{{9.data.rows}}",
+                      "o": "number:equal",
+                      "b": "1"
+                    },
+                    {
+                      "a": "{{9.data.packed}}",
+                      "o": "number:equal",
+                      "b": "1"
+                    },
+                    {
+                      "a": "{{9.data.chargedEvents}}",
+                      "o": "number:equal",
+                      "b": "0"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 11,
+              "module": "json:ParseJSON",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "json": "{{toString(10.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 4940,
+                  "y": 0,
+                  "name": "Inspect SKU and position"
+                }
+              }
+            },
+            {
+              "id": 12,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/key-value-stores/{{8.data.data.defaultKeyValueStoreId}}/records/HANDOFF.zip",
+                "method": "get",
+                "parseResponse": false,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 5200,
+                  "y": 0,
+                  "name": "Read original ZIP bytes"
+                }
+              },
+              "filter": {
+                "name": "Read original ZIP bytes",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{11.catalogId}}",
+                      "o": "text:equal",
+                      "b": "{{102.catalogId}}"
+                    },
+                    {
+                      "a": "{{length(11.rows)}}",
+                      "o": "number:equal",
+                      "b": "1"
+                    },
+                    {
+                      "a": "{{get(11.rows; \"1.sku\")}}",
+                      "o": "text:equal",
+                      "b": "{{get(102.rows; \"1.sku\")}}"
+                    },
+                    {
+                      "a": "{{get(11.rows; \"1.position\")}}",
+                      "o": "number:equal",
+                      "b": "{{get(102.rows; \"1.position\")}}"
+                    },
+                    {
+                      "a": "{{get(11.rows; \"1.inArchive\")}}",
+                      "o": "boolean:equal",
+                      "b": true
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 13,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/upload",
+                "method": "post",
+                "parseResponse": true,
+                "stopOnHttpError": false,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/bf-image-{{100.ownerId}}-{{sha256(1.data)}}-handoff.zip\",\"mode\":\"add\",\"autorename\":false,\"strict_conflict\":true,\"mute\":true}"
+                  }
+                ],
+                "contentType": "custom",
+                "contentTypeValue": "application/octet-stream",
+                "rawBodyContent": "{{toBinary(12.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 5460,
+                  "y": 0,
+                  "name": "Deliver the image pack"
+                }
+              },
+              "filter": {
+                "name": "Deliver the image pack",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{sha256(12.data)}}",
+                      "o": "text:equal",
+                      "b": "{{9.data.archiveSha256}}"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 14,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/upload",
+                "method": "post",
+                "parseResponse": true,
+                "stopOnHttpError": false,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/bf-image-{{100.ownerId}}-{{sha256(1.data)}}-manifest.json\",\"mode\":\"add\",\"autorename\":false,\"strict_conflict\":true,\"mute\":true}"
+                  }
+                ],
+                "contentType": "custom",
+                "contentTypeValue": "application/octet-stream",
+                "rawBodyContent": "{{toBinary(10.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 5720,
+                  "y": 0,
+                  "name": "Deliver manifest"
+                }
+              }
+            },
+            {
+              "id": 108,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://api.dropboxapi.com/2/files/get_metadata",
+                "method": "post",
+                "parseResponse": true,
+                "stopOnHttpError": false,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "contentType": "custom",
+                "contentTypeValue": "application/json",
+                "rawBodyContent": "{\"path\": \"/bf-image-{{100.ownerId}}-{{sha256(1.data)}}-handoff.zip\"}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 5980,
+                  "y": 0,
+                  "name": "Locate the ZIP revision"
+                }
+              },
+              "filter": {
+                "name": "New file or existing file conflict",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{13.statusCode}}",
+                      "o": "number:equal",
+                      "b": "200"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{13.statusCode}}",
+                      "o": "number:equal",
+                      "b": "409"
+                    },
+                    {
+                      "a": "{{13.data.error_summary}}",
+                      "o": "text:startwith",
+                      "b": "path/conflict/file"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 109,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://api.dropboxapi.com/2/files/get_metadata",
+                "method": "post",
+                "parseResponse": true,
+                "stopOnHttpError": false,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "contentType": "custom",
+                "contentTypeValue": "application/json",
+                "rawBodyContent": "{\"path\": \"/bf-image-{{100.ownerId}}-{{sha256(1.data)}}-manifest.json\"}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 6240,
+                  "y": 0,
+                  "name": "Locate the manifest revision"
+                }
+              },
+              "filter": {
+                "name": "New file or existing file conflict",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{14.statusCode}}",
+                      "o": "number:equal",
+                      "b": "200"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{14.statusCode}}",
+                      "o": "number:equal",
+                      "b": "409"
+                    },
+                    {
+                      "a": "{{14.data.error_summary}}",
+                      "o": "text:startwith",
+                      "b": "path/conflict/file"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 15,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "parseResponse": false,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\": \"rev:{{108.data.rev}}\"}"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 6500,
+                  "y": 0,
+                  "name": "Reread delivered ZIP revision"
+                }
+              },
+              "filter": {
+                "name": "Reread delivered ZIP revision",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{108.statusCode}}",
+                      "o": "number:equal",
+                      "b": "200"
+                    },
+                    {
+                      "a": "{{109.statusCode}}",
+                      "o": "number:equal",
+                      "b": "200"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 16,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "parseResponse": false,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\": \"rev:{{109.data.rev}}\"}"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 6760,
+                  "y": 0,
+                  "name": "Reread delivered manifest revision"
+                }
+              }
+            },
+            {
+              "id": 17,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/upload",
+                "method": "post",
+                "parseResponse": true,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/bf-image-{{100.ownerId}}-{{sha256(1.data)}}-receipt.json\",\"mode\":\"add\",\"autorename\":false,\"strict_conflict\":true,\"mute\":true}"
+                  }
+                ],
+                "contentType": "custom",
+                "contentTypeValue": "application/octet-stream",
+                "rawBodyContent": "{\"run\": \"{{8.data.data.id}}\", \"inputSha256\": \"{{sha256(1.data)}}\", \"archiveSha256\": \"{{sha256(15.data)}}\", \"manifestSha256\": \"{{sha256(16.data)}}\", \"archiveRevision\": \"{{108.data.rev}}\", \"manifestRevision\": \"{{109.data.rev}}\", \"chargedEvents\": 0}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 7020,
+                  "y": 0,
+                  "name": "Record verified delivery"
+                }
+              },
+              "filter": {
+                "name": "Record verified delivery",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{sha256(15.data)}}",
+                      "o": "text:equal",
+                      "b": "{{9.data.archiveSha256}}"
+                    },
+                    {
+                      "a": "{{sha256(16.data)}}",
+                      "o": "text:equal",
+                      "b": "{{sha256(10.data)}}"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 18,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "parseResponse": false,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"rev:{{17.data.rev}}\"}"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 7280,
+                  "y": 0,
+                  "name": "Reread receipt revision"
+                }
+              }
+            },
+            {
+              "id": 19,
+              "module": "json:ParseJSON",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "json": "{{toString(18.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 7540,
+                  "y": 0,
+                  "name": "Inspect delivered receipt"
+                }
+              }
+            },
+            {
+              "id": 20,
+              "module": "util:SetVariable2",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "name": "verified",
+                "scope": "roundtrip",
+                "value": "{{19.archiveSha256}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 7800,
+                  "y": 0,
+                  "name": "Confirm the complete private handoff"
+                }
+              },
+              "filter": {
+                "name": "Confirm the complete private handoff",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{19.run}}",
+                      "o": "text:equal",
+                      "b": "{{8.data.data.id}}"
+                    },
+                    {
+                      "a": "{{19.archiveSha256}}",
+                      "o": "text:equal",
+                      "b": "{{sha256(15.data)}}"
+                    },
+                    {
+                      "a": "{{19.manifestSha256}}",
+                      "o": "text:equal",
+                      "b": "{{sha256(16.data)}}"
+                    }
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 110,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "parseResponse": false,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\": \"/bf-image-{{100.ownerId}}-{{sha256(1.data)}}-receipt.json\"}"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2080,
+                  "y": 300,
+                  "name": "Read existing receipt"
+                }
+              },
+              "filter": {
+                "name": "Read existing receipt",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{103.statusCode}}",
+                      "o": "number:equal",
+                      "b": "200"
+                    },
+                    {
+                      "a": "{{104.statusCode}}",
+                      "o": "number:equal",
+                      "b": "200"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 111,
+              "module": "json:ParseJSON",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "json": "{{toString(110.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2340,
+                  "y": 300,
+                  "name": "Inspect completed delivery"
+                }
+              }
+            },
+            {
+              "id": 112,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "parseResponse": false,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\": \"rev:{{111.archiveRevision}}\"}"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2600,
+                  "y": 300,
+                  "name": "Read delivered ZIP revision"
+                }
+              },
+              "filter": {
+                "name": "Read delivered ZIP revision",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{111.inputSha256}}",
+                      "o": "text:equal",
+                      "b": "{{sha256(1.data)}}"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 113,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "parseResponse": false,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\": \"rev:{{111.manifestRevision}}\"}"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2860,
+                  "y": 300,
+                  "name": "Read delivered manifest revision"
+                }
+              }
+            },
+            {
+              "id": 114,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "parseResponse": false,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\": \"/bf-image-{{100.ownerId}}-{{sha256(1.data)}}-binding.txt\"}"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3120,
+                  "y": 300,
+                  "name": "Read the original run ID"
+                }
+              }
+            },
+            {
+              "id": 115,
+              "module": "util:SetVariable2",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "name": "verified",
+                "scope": "roundtrip",
+                "value": "{{111.run}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3380,
+                  "y": 300,
+                  "name": "Confirm existing handoff without writing"
+                }
+              },
+              "filter": {
+                "name": "Confirm existing handoff without writing",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{111.run}}",
+                      "o": "text:equal",
+                      "b": "{{toString(114.data)}}"
+                    },
+                    {
+                      "a": "{{111.archiveSha256}}",
+                      "o": "text:equal",
+                      "b": "{{sha256(112.data)}}"
+                    },
+                    {
+                      "a": "{{111.manifestSha256}}",
+                      "o": "text:equal",
+                      "b": "{{sha256(113.data)}}"
+                    }
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 1,
+      "autoCommit": true,
+      "autoCommitTriggerLast": false,
+      "sequential": true,
+      "confidential": true,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}
