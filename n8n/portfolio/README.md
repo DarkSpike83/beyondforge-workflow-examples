@@ -1,5 +1,7 @@
 # BeyondForge scheduled workflows for n8n
 
+Generate a workflow for a [private Google Drive input](NATIVE-DRIVE.md) using the native n8n nodes.
+
 Choose the work you want to automate. Each guide includes the source to connect, the delivered result and the limits that matter before turning on the schedule.
 
 | Workflow | What arrives |

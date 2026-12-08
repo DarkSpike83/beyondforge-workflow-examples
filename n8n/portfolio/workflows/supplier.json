@@ -7,8 +7,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        0,
-        0
+        55,
+        138
       ],
       "parameters": {
         "rule": {
@@ -28,8 +28,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        220,
-        0
+        265,
+        138
       ],
       "parameters": {
         "mode": "raw",
@@ -43,8 +43,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        440,
-        0
+        475,
+        138
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction boundedHttps(s){\n  return typeof s==='string'&&/^https:\\/\\/(?:[a-z0-9-]+\\.)+[a-z]{2,63}\\/[A-Za-z0-9._~%/+-]+$/i.test(s)&&!s.includes('.invalid/')&&!s.includes('..')&&!s.includes('.local/');\n}\nfunction settings(k,product,customer){\n  const c={...customer,...product};\n  need(c.enabled===true&&/^[A-Za-z0-9]{17}$/.test(c.owner)&&/^[A-Za-z0-9]{17}$/.test(c.taskId)&&/^[a-z0-9-]{1,60}$/.test(c.taskName)&&/^[a-zA-Z0-9_-]{1,64}$/.test(c.tableId)&&Number.isSafeInteger(c.rowId)&&c.rowId>0&&/^[a-z0-9-]{1,60}$/.test(c.scope),'Complete one-time private setup');\n  need(['free','paid'].includes(c.profile)&&c.cap>0&&Number.isFinite(c.cap)&&c.cap<=10&&(k==='image'?c.cap<c.rate:c.cap>=c.rate+c.start-1e-8),'Invalid economic limit');\n  need(!['supplier','migration'].includes(k)||c.profile==='paid','Professional subscription required for customer data');\n  need(!c.sendMail||[c.mailFrom,c.mailTo].every(v=>/^[^\\s,;<>@]+@[^\\s,;<>@]+\\.[^\\s,;<>@]+$/.test(v)),'Configure one authorized notification recipient');\n  need(!c.url||boundedHttps(c.url),'Use a fixed HTTPS source you control');\n  need(!c.mapUrl||boundedHttps(c.mapUrl),'Use a fixed authorized HTTPS mapping');\n  need(/^\\/[A-Za-z0-9_-]+(?:\\/[A-Za-z0-9_-]+)*$/.test(c.outbox)&&/^\\/[A-Za-z0-9_-]+(?:\\/[A-Za-z0-9_-]+)*$/.test(c.inbox)&&c.inbox.toLowerCase()!==c.outbox.toLowerCase(),'Use distinct private input and output folders');\n  need(k!=='albo'||/^(?:ALL|\\d{1,2})$/.test(c.region),'Configurare la regione');\n  if(k==='supplier')need(Number.isInteger(c.minRows)&&c.minRows>=1&&c.minRows<=5000&&Number.isFinite(c.maxRemovalPercent)&&c.maxRemovalPercent>=0&&c.maxRemovalPercent<=100,'Check minimum rows and removal threshold');\n  need(!['albo','rui'].includes(k)||Number.isSafeInteger(c.maxCompanies)&&c.maxCompanies>=1&&c.maxCompanies<=(c.profile==='free'?1:12),'Lotto societario oltre il limite');\n  c.binding=hash(canonical([k,c.owner,c.taskId,c.scope,c.inbox,c.outbox,c.url,c.mapUrl,c.region,c.hosts,c.mapping,c.columns,c.profile,c.cap]));return c;\n}\nreturn [{json:settings(\"supplier\",{\"key\":\"supplier\",\"actor\":\"6LdV9Lku6qZCYYF5f\",\"build\":\"0.1.1\",\"event\":\"catalog-reconciled\",\"rate\":0.85,\"start\":0,\"memory\":256},{inbox:\"/inbox\",url:\"\",mapUrl:\"\",columns:[],hosts:[],mapping:{},...$json})}];"
@@ -56,8 +56,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        660,
-        0
+        685,
+        138
       ],
       "parameters": {
         "method": "GET",
@@ -88,8 +88,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        880,
-        0
+        55,
+        318
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nconst c=$('Read settings').first().json,t=$json.body?.data;need($json.statusCode===200&&t?.id===c.taskId&&t.userId===c.owner&&t.actId===c.actor&&t.name===c.taskName&&t.isPublic===false,\"Private Task identity mismatch\");return [{json:c}];"
@@ -101,8 +101,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1100,
-        0
+        1165,
+        138
       ],
       "parameters": {
         "resource": "row",
@@ -134,8 +134,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1320,
-        0
+        1375,
+        138
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction inspect(row,c){\n  need(row.id===c.rowId&&row.stream===c.scope&&/^[a-f0-9]{40}$/.test(row.revision),'Journal row mismatch');\n  const state=JSON.parse(row.payload);\n  need(state.v===3&&Array.isArray(state.seen)&&Array.isArray(state.history)&&(!state.binding||state.binding===c.binding),'Journal identity or schema mismatch');\n  need(state.binding||(!state.pending&&!state.lastKey&&!state.history.length&&!state.seen.length),'Unbound nonempty journal');\n  if(state.pending)need(/^[a-zA-Z0-9]{17}$/.test(state.pending.runId||''),'Unacknowledged start. Inspect the reservation; never resubmit automatically.');\n  return {state,prior:row.revision};\n}\nneed($input.all().length===1,\"One isolated journal row required\");return [{json:inspect($json,$('Read settings').first().json)}];"
@@ -147,8 +147,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1540,
-        0
+        1585,
+        138
       ],
       "parameters": {
         "conditions": {
@@ -181,8 +181,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1760,
-        0
+        1795,
+        138
       ],
       "parameters": {
         "jsCode": "return [{json:{p:$('Journal').first().json.state.pending,revision:$('Journal').first().json.prior}}];"
@@ -194,8 +194,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        0,
-        390
+        2275,
+        138
       ],
       "parameters": {
         "method": "GET",
@@ -226,8 +226,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        220,
-        390
+        2485,
+        138
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction readText(response){\n  const text=response.data??response.body;\n  need(response.statusCode===200&&typeof text==='string'&&text.length>0&&Buffer.byteLength(text)<=2500000,'Source too large or unreadable');\n  need(response.body==null||response.data==null||response.body===response.data,'Conflicting source responses');return text;\n}\nconst text=readText($json);return [{json:{text}}];"
@@ -239,8 +239,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        440,
-        390
+        2695,
+        138
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction sourceJob(k,config,state,input,now){\n  const day=now.toISOString().slice(0,10), profile=config.profile;\n  const job=(key,body,baseline=null,ref=null)=>({key,body,baseline,ref,day});\n  const distinct=(rows,field)=>need(new Set(rows.map(r=>r[field])).size===rows.length,'Keys must be unique');\n  if(k==='supplier'){\n    const {sku,price,stock,currency}=config.mapping;\n    const rows=records(input.text,config.delimiter).map(r=>{\n      need(r[sku]?.trim()===r[sku]&&r[sku]?.length>0&&/^\\d{1,12}(?:\\.\\d{1,4})?$/.test(r[price])&&/^\\d{1,12}$/.test(r[stock])&&/^[A-Z]{3}$/.test(r[currency]),'Check SKU, decimal price, integer stock and ISO currency');\n      const item={sku:r[sku],price:r[price],stock:Number(r[stock]),currency:r[currency]};\n      if(config.mapping.unit){need(r[config.mapping.unit]?.trim(),'Missing purchasing unit');item.unit=r[config.mapping.unit];}\n      if(config.mapping.packSize){need(/^[1-9]\\d{0,6}$/.test(r[config.mapping.packSize]),'Missing or invalid pack size');item.packSize=Number(r[config.mapping.packSize]);}\n      return item;\n    }).sort((a,b)=>a.sku.localeCompare(b.sku));\n    need(rows.length<=5000 && rows.every(r=>Number.isSafeInteger(r.stock)),'Supplier snapshot outside limits');distinct(rows,'sku');\n    need(rows.length>=(config.minRows||1),'Supplier snapshot below the agreed minimum');\n    if(state.baseline?.rows?.length){\n      const current=new Set(rows.map(r=>r.sku)),prior=state.baseline.rows;\n      const removed=prior.filter(r=>!current.has(r.sku)).length;\n      need(removed*100<=prior.length*(config.maxRemovalPercent??100),'Unexpected mass removal. Confirm the upstream export before dispatch.');\n    }\n    const capture={rows};const key=hash(canonical(capture));\n    if(state.lastKey===key)return null;\n    return job(key,state.baseline?{baseline:state.baseline,incoming:capture}:null,capture);\n  }\n  if(k==='migration'){\n    const map=records(input.map,config.delimiter).map(r=>({source:r[config.mapping.source],expected:r[config.mapping.expected]}));\n    distinct(map,'source');const urls=new Set(config.hosts.map(x=>x.toLowerCase()));\n    const valid=v=>typeof v==='string' && /^https:\\/\\/[a-z0-9.-]+(?:\\/[^#\\s]*)?$/i.test(v)&&urls.has(v.split('/')[2].toLowerCase());\n    need(map.length<=5000&&map.every(r=>valid(r.source)&&valid(r.expected)),'Unapproved migration URL or mapping');\n    const rows=records(input.text,config.delimiter).map(r=>({url:r[config.mapping.address],status:Number(r[config.mapping.status]),...(r[config.mapping.location]?{location:r[config.mapping.location]}:{})}));\n    need(rows.every(r=>valid(r.url)&&Number.isInteger(r.status)&&r.status>=100&&r.status<=599),'Invalid observation or status');distinct(rows,'url');\n    const observed=new Map(rows.map(r=>[r.url,r]));\n    for(const pair of map){\n      let url=pair.source;const visited=new Set();\n      while(!visited.has(url)&&visited.size<=20){\n        visited.add(url);const row=observed.get(url);need(row,'Mapped URL or redirect target missing from crawl');\n        if(![301,302,303,307,308].includes(row.status))break;\n        need(typeof row.location==='string'&&row.location.length,'Missing redirect destination');\n        const absolute=row.location.startsWith('/')&&!row.location.startsWith('//')?'https://'+url.split('/')[2]+row.location:row.location;\n        need(valid(absolute),'Supply absolute or root-relative observed redirects on approved hosts');\n        url=absolute;\n      }\n    }\n    const current={rows},body={redirectMap:{rows:map},observations:current};if(state.baseline)body.previousObservations=state.baseline;\n    const key=hash(canonical([map,rows]));return key===state.lastKey?null:job(key,body,current,{count:map.length});\n  }\n  if(k==='rss'){\n    const parsed=input.parsed, text=input.text;\n    need(typeof text==='string'&&Buffer.byteLength(text)<=1000000&&!/<!\\s*(DOCTYPE|ENTITY)\\b/i.test(text),'Invalid feed size or DTD');\n    const channel=parsed?.rss?.channel?.[0], atom=parsed?.feed;\n    const identity=channel?.link?.[0]??atom?.id?.[0];\n    need(typeof identity==='string'&&identity.trim()&&(channel?parsed.rss.$?.version==='2.0'&&typeof channel.title?.[0]==='string'&&channel.title[0].trim():atom?.$?.xmlns==='http://www.w3.org/2005/Atom'),'Missing feed identity or RSS channel title');\n    const entries=channel?(channel.item||[]):atom.entry||[];need(entries.length>0&&entries.length<=(profile==='free'?25:5000),'Empty or oversized snapshot; retaining baseline');\n    const ids=entries.map(e=>{const val=(channel?e.guid?.[0]??e.link?.[0]:e.id?.[0]??e.link?.[0]?.$?.href);return typeof val==='string'?val:val?._;});\n    need(ids.every(x=>typeof x==='string'&&x.trim())&&new Set(ids).size===ids.length,'Missing or ambiguous entry IDs');\n    if(state.baseline){need(state.baseline.identity===identity&&state.baseline.day<=day,'Changed feed identity or clock');if(state.baseline.day===day)return null;}\n    return job(day,state.baseline?{feedXml:text,previousXml:state.baseline.text,maxResults:entries.length}:null,{text,identity,day,count:entries.length});\n  }\n  if(k==='albo'||k==='rui'){\n    const companies=records(input.text,config.delimiter);need(companies.length<=config.maxCompanies,'Elenco oltre il lotto configurato');distinct(companies,'numero');\n    need(companies.every(r=>r.tipo==='societa'&&r.ragioneSociale?.trim()&&(k==='rui'?/^[A-Z]\\d{9}$/:/^\\d{11}$/).test(r.numero)),'Usare soltanto identificativi societari verificati e ragioni sociali');\n    const company=companies.find(r=>!state.seen.includes(hash(day+':'+r.numero)));\n    if(!company)return null;\n    if(k==='rui')need(/\\b(?:s\\.?\\s*r\\.?\\s*l|s\\.?\\s*p\\.?\\s*a|s\\.?\\s*a\\.?\\s*s|s\\.?\\s*n\\.?\\s*c|societ[àa]|cooperativa)\\b/i.test(company.ragioneSociale),'Confermare la forma societaria del soggetto');\n    const body=k==='albo'?{searchMode:'company',query:company.numero,maxResults:1,region:config.region}:{mode:'verify',verificationType:'rui_number',verificationValues:[company.numero],includeSourceMetadata:true};\n    return job(hash(day+':'+company.numero),body,null,{id:company.numero,name:company.ragioneSociale});\n  }\n  const bytes=Buffer.from(input.base64,'base64'),name=input.name;\n  need(bytes.length>0&&input.rev&&boxHash(bytes)===input.contentHash,'Source revision failed Dropbox integrity check');\n  const key=hash(canonical([name,input.rev,input.contentHash]));if(state.seen.includes(key))return null;\n  const id='doc-'+key.slice(0,24),text=bytes.toString('utf8');\n  if(k!=='pdf')need(Buffer.from(text).equals(bytes),'Source must be valid UTF-8');\n  let body;\n  if(k==='pdf'){need(bytes.length<=(profile==='free'?120000:2000000)&&bytes.subarray(0,5).toString()==='%PDF-','PDF size or signature');body={documents:[{id,pdfBase64:input.base64}]};}\n  if(k==='html'){need(bytes.length<=(profile==='free'?8000:160000)&&/<[a-z][\\s\\S]*>/i.test(text),'HTML size or format');body={documents:[{id,html:text}]};}\n  if(k==='json'){\n    const lines=/\\.ndjson$/i.test(name)?text.trim().split(/\\r?\\n/):null,rows=lines?lines.map(x=>JSON.parse(x)):JSON.parse(text);\n    need(Array.isArray(rows)&&rows.length>0&&rows.length<=(profile==='free'?15:1000)&&rows.every(r=>r&&typeof r==='object'&&!Array.isArray(r)),'JSON must contain supported records');\n    const fields=new Set();function walk(obj,path,depth){need(depth<=24,'JSON depth');for(const [k,v] of Object.entries(obj)){const col=path+'/'+k.replace(/~/g,'~0').replace(/\\//g,'~1');if(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length)walk(v,col,depth+1);else fields.add(col);}}\n    rows.forEach(r=>walk(r,'',0));need(config.columns.every(k=>fields.has(k)),'Missing required CSV column');body={documents:[{id,ndjson:lines?text:rows.map(r=>JSON.stringify(r)).join('\\n')}]};\n    return job(key,body,null,{id,name,fields:[...fields],count:rows.length});\n  }\n  if(k==='image'){\n    need(config.rightsConfirmed===true&&Array.isArray(config.imageHosts)&&config.imageHosts.length>0,'Confirm image rights and permitted hosts during initial setup');\n    const rows=records(text,',').map(r=>({sku:r.sku,position:Number(r.position),url:r.url}));\n    need(rows.length===1&&rows.every(r=>/^[A-Za-z0-9_-]+$/.test(r.sku)&&Number.isInteger(r.position)&&r.position>=1&&/^https:\\/\\//.test(r.url)),'Preview requires one authorized SKU image');\n    need(rows.every(r=>/^https:\\/\\/[a-z0-9.-]+\\/[^\\s#]+$/i.test(r.url)&&config.imageHosts.includes(r.url.split('/')[2].toLowerCase())),'Image origin outside configured catalog');\n    body={mode:'preview',rightsConfirmed:true,catalogId:'catalog-preview',rows};\n    return job(key,body,null,{id,name,sku:rows[0].sku,position:rows[0].position});\n  }\n  return job(key,body,null,{id,name});\n}\nconst job=sourceJob(\"supplier\",$('Read settings').first().json,$('Journal').first().json.state,$json,new Date());return [{json:{job}}];"
@@ -252,8 +252,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        660,
-        390
+        2905,
+        138
       ],
       "parameters": {
         "conditions": {
@@ -286,8 +286,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        880,
-        390
+        2275,
+        318
       ],
       "parameters": {
         "conditions": {
@@ -320,8 +320,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1100,
-        390
+        2485,
+        318
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction writeState(prior,state,extra={}){\n  const payload=JSON.stringify(state);need(Buffer.byteLength(payload)<=4500000,'Source and history exceed the private journal limit');\n  return {prior,revision:require('crypto').randomBytes(20).toString('hex'),payload,...extra};\n}\nconst j=$('Inspect source').first().json.job,s=$('Journal').first().json;return [{json:writeState(s.prior,{...s.state,binding:$('Read settings').first().json.binding,lastKey:j.key,baseline:j.baseline})}];"
@@ -333,8 +333,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1320,
-        390
+        2695,
+        318
       ],
       "parameters": {
         "resource": "row",
@@ -404,8 +404,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1540,
-        390
+        2905,
+        318
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nconst e=$('Prepare seed').first().json,c=$('Read settings').first().json;need($input.all().length===1&&$json.id===c.rowId&&$json.stream===c.scope&&$json.revision===e.revision&&$json.payload===e.payload&&(!Object.hasOwn(e,\"report\")||$json.report===e.report),\"Exclusive write not confirmed\");return [{json:e}];"
@@ -417,8 +417,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        0,
-        780
+        55,
+        898
       ],
       "parameters": {
         "method": "GET",
@@ -447,8 +447,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        220,
-        780
+        265,
+        898
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction rateCheck(d,c,now){\n  const terms=d?.pricingInfos?.filter(p=>Date.parse(p.startedAt)<=now).sort((a,b)=>Date.parse(b.startedAt)-Date.parse(a.startedAt))[0];\n  const prices=terms?.pricingPerEvent?.actorChargeEvents;\n  need(d?.id===c.actor&&terms?.pricingModel==='PAY_PER_EVENT'&&prices&&prices[c.event]?.eventPriceUsd===c.rate&&(prices['apify-actor-start']?.eventPriceUsd||0)===c.start,'Changed Actor or published rates');\n  need(d.taggedBuilds?.[d.defaultRunOptions?.build]?.buildNumber===c.build,'New default build. Review before changing the pinned build.');\n}\nfunction writeState(prior,state,extra={}){\n  const payload=JSON.stringify(state);need(Buffer.byteLength(payload)<=4500000,'Source and history exceed the private journal limit');\n  return {prior,revision:require('crypto').randomBytes(20).toString('hex'),payload,...extra};\n}\nconst c=$('Read settings').first().json,s=$('Journal').first().json,j=$('Inspect source').first().json.job;rateCheck($json.body?.data,c,Date.now());const {body,...details}=j;const p={...details,runId:null,cap:c.cap};return [{json:writeState(s.prior,{...s.state,binding:c.binding,pending:p},{p})}];"
@@ -460,8 +460,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        440,
-        780
+        475,
+        898
       ],
       "parameters": {
         "resource": "row",
@@ -531,8 +531,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
-        780
+        685,
+        898
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nconst e=$('Reserve work').first().json,c=$('Read settings').first().json;need($input.all().length===1&&$json.id===c.rowId&&$json.stream===c.scope&&$json.revision===e.revision&&$json.payload===e.payload&&(!Object.hasOwn(e,\"report\")||$json.report===e.report),\"Exclusive write not confirmed\");return [{json:e}];"
@@ -544,8 +544,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        880,
-        780
+        1165,
+        898
       ],
       "parameters": {
         "method": "POST",
@@ -579,8 +579,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1100,
-        780
+        1375,
+        898
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction writeState(prior,state,extra={}){\n  const payload=JSON.stringify(state);need(Buffer.byteLength(payload)<=4500000,'Source and history exceed the private journal limit');\n  return {prior,revision:require('crypto').randomBytes(20).toString('hex'),payload,...extra};\n}\nconst c=$('Read settings').first().json,e=$('Confirm Claim once').first().json,r=$json.body?.data;need($json.statusCode===201&&/^[a-zA-Z0-9]{17}$/.test(r?.id||\"\")&&r.actId===c.actor&&r.userId===c.owner,\"Ambiguous or foreign start\");const p={...e.p,runId:r.id};return [{json:writeState(e.revision,{...JSON.parse(e.payload),pending:p},{p})}];"
@@ -592,8 +592,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1320,
-        780
+        1585,
+        898
       ],
       "parameters": {
         "resource": "row",
@@ -663,8 +663,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1540,
-        780
+        1795,
+        898
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nconst e=$('Bind response').first().json,c=$('Read settings').first().json;need($input.all().length===1&&$json.id===c.rowId&&$json.stream===c.scope&&$json.revision===e.revision&&$json.payload===e.payload&&(!Object.hasOwn(e,\"report\")||$json.report===e.report),\"Exclusive write not confirmed\");return [{json:e}];"
@@ -676,8 +676,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        0,
-        1170
+        2275,
+        898
       ],
       "parameters": {
         "jsCode": "return [{json:{p:$json.p,revision:$json.revision}}];"
@@ -689,8 +689,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        220,
-        1170
+        2485,
+        898
       ],
       "parameters": {
         "method": "GET",
@@ -721,8 +721,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        440,
-        1170
+        2695,
+        898
       ],
       "parameters": {
         "amount": 8,
@@ -735,8 +735,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        660,
-        1170
+        2905,
+        898
       ],
       "parameters": {
         "method": "GET",
@@ -767,8 +767,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        880,
-        1170
+        2275,
+        1078
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction validateRun(r,c,p){\n  need(r?.id===p.runId&&r.userId===c.owner&&r.actId===c.actor&&r.buildNumber===c.build&&r.status==='SUCCEEDED'&&r.options?.maxTotalChargeUsd===p.cap,'Run identity, terminal status, build or cap mismatch');\n  need([r.permissionLevel,r.options?.permissionLevel].every(v=>v==null||v==='LIMITED_PERMISSIONS')&&[r.defaultKeyValueStoreId,r.defaultDatasetId].every(v=>/^[a-zA-Z0-9]{17}$/.test(v)),'Unconfirmed storage or permission level');\n}\nconst r=$json.body?.data;validateRun(r,$('Read settings').first().json,$('Bound run').first().json.p);return [{json:r}];"
@@ -780,8 +780,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        0,
-        1560
+        55,
+        1658
       ],
       "parameters": {
         "method": "GET",
@@ -812,8 +812,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        220,
-        1560
+        265,
+        1658
       ],
       "parameters": {
         "method": "GET",
@@ -842,8 +842,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        440,
-        1560
+        475,
+        1658
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nconst m=$('Ownership datasets').first().json.body?.data;need(m?.id===$('Verified run').first().json.defaultDatasetId&&m?.userId===$('Read settings').first().json.owner&&(m.generalAccess===\"RESTRICTED\"||(m.generalAccess===\"FOLLOW_USER_SETTING\"&&$('Read settings').first().json.defaultStorageRestricted===true))&&[401,403,404].includes($json.statusCode),\"Private storage not confirmed\");return [{json:{verified:true}}];"
@@ -855,8 +855,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        660,
-        1560
+        685,
+        1658
       ],
       "parameters": {
         "method": "GET",
@@ -887,8 +887,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        880,
-        1560
+        55,
+        1838
       ],
       "parameters": {
         "method": "GET",
@@ -917,8 +917,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1100,
-        1560
+        265,
+        1838
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nconst m=$('Ownership key-value-stores').first().json.body?.data;need(m?.id===$('Verified run').first().json.defaultKeyValueStoreId&&m?.userId===$('Read settings').first().json.owner&&(m.generalAccess===\"RESTRICTED\"||(m.generalAccess===\"FOLLOW_USER_SETTING\"&&$('Read settings').first().json.defaultStorageRestricted===true))&&[401,403,404].includes($json.statusCode),\"Private storage not confirmed\");return [{json:{verified:true}}];"
@@ -930,8 +930,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1320,
-        1560
+        475,
+        1838
       ],
       "parameters": {
         "method": "GET",
@@ -962,8 +962,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1540,
-        1560
+        685,
+        1838
       ],
       "parameters": {
         "method": "GET",
@@ -992,8 +992,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1760,
-        1560
+        55,
+        2018
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nconst m=$('Ownership request-queues').first().json.body?.data;need(m?.id===$('Verified run').first().json.defaultRequestQueueId&&m?.userId===$('Read settings').first().json.owner&&(m.generalAccess===\"RESTRICTED\"||(m.generalAccess===\"FOLLOW_USER_SETTING\"&&$('Read settings').first().json.defaultStorageRestricted===true))&&[401,403,404].includes($json.statusCode),\"Private storage not confirmed\");return [{json:{verified:true}}];"
@@ -1005,8 +1005,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        0,
-        1950
+        1165,
+        1658
       ],
       "parameters": {
         "method": "GET",
@@ -1037,8 +1037,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        220,
-        1950
+        1375,
+        1658
       ],
       "parameters": {
         "method": "GET",
@@ -1069,8 +1069,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        440,
-        1950
+        1585,
+        1658
       ],
       "parameters": {
         "method": "GET",
@@ -1101,8 +1101,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
-        1950
+        1795,
+        1658
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction validateResult(k,p,run,summary,rows,detail,config){\n  const check=(v,m)=>need(v,m+'; preserve the saved run and reconcile');\n  check(Array.isArray(rows)&&summary&&Array.isArray(p.sources||[]),'Invalid result');\n  const ledger=run.chargedEventCounts;\n  check(ledger&&typeof ledger==='object'&&Object.values(ledger).every(x=>Number.isSafeInteger(x)&&x>=0),'Missing accounting');\n  const nonzero=Object.entries(ledger).filter(([,n])=>n);\n  const event=config.event;\n  const n=ledger[event]||0, starts=ledger['apify-actor-start']||0;\n  check(starts<=1&&nonzero.every(([key])=>key===event||key==='apify-actor-start')&&n*config.rate+starts*config.start<=p.cap+1e-8,'Unexpected charge');\n  const out=(decision,body,ext='json',alert=false)=>({decision,body:typeof body==='string'?body:JSON.stringify(body,null,2)+'\\n',ext,alert});\n  if(k==='supplier'||k==='migration'){\n    check(summary.outcome==='complete'&&summary.runtimePlan==='paid'&&summary.outputMode==='audit'&&summary.deliveredReports===1&&summary.chargedEvents===1&&summary.eventName===event&&n===1&&starts===0,'Professional report incomplete');\n    check(rows.length===1&&detail?.schemaVersion===1&&detail.outputMode==='audit'&&detail.kind===(k==='supplier'?'catalog-reconciliation':'migration-redirect-audit')&&hash(canonical(detail))===summary.reportSha256&&rows[0].reportSha256===summary.reportSha256,'Report integrity');\n    const fields=k==='supplier'?['unionSkus','exceptionSkus','counts']:['mappedUrls','flaggedUrls','fullyTracedUrls','findingCounts'];\n    check(fields.every(f=>detail[f]!==undefined&&canonical(detail[f])===canonical(rows[0][f])),'Summary coverage');\n    if(k==='supplier'){\n      check(detail.incoming?.sourceRows===p.baseline.rows.length&&detail.incoming?.uniqueSkus===p.baseline.rows.length&&detail.exceptions?.length===detail.exceptionSkus&&new Set(detail.exceptions.map(e=>e.sku)).size===detail.exceptions.length&&detail.exceptions.every(e=>typeof e.sku==='string'&&Array.isArray(e.reasons)&&e.reasons.length),'Incomplete purchasing exceptions');\n      return out(detail.exceptionSkus?'REVIEW_CATALOG_CHANGES':'CLEAN_CATALOG',detail,'json',detail.exceptionSkus>0);\n    }\n    check(detail.mappedUrls===p.ref.count&&detail.fullyTracedUrls===detail.mappedUrls&&detail.results?.length===detail.mappedUrls&&new Set(detail.results.map(x=>x.source)).size===detail.mappedUrls&&detail.results.every(x=>x.source&&x.expected&&Array.isArray(x.hops)&&Array.isArray(x.findings)&&'finalStatus' in x&&'finalUrl' in x)&&detail.results.filter(x=>x.findings.length).length===detail.flaggedUrls,'Incomplete redirect traces');\n    return out(detail.flaggedUrls?'HOLD_RELEASE':'READY_FOR_SIGN_OFF',detail,'json',detail.flaggedUrls>0);\n  }\n  if(k==='rss'){\n    check(summary.outcome==='complete'&&summary.returned===rows.length&&summary.matched===n&&n===rows.length&&summary.entries===p.baseline.count&&summary.checkpointReady===true&&detail?.version===1&&detail.feedKey===hash(p.baseline.identity)&&Object.keys(detail.entries||{}).length===summary.entries&&summary.unchanged===summary.entries-rows.length,'Incomplete feed comparison');\n    const fields=['content','link','published','title','updated'];\n    check(Object.entries(detail.entries).every(([id,obj])=>/^[a-f0-9]{64}$/.test(id)&&obj&&canonical(Object.keys(obj).sort())===canonical(fields)&&Object.values(obj).every(v=>/^[a-f0-9]{64}$/.test(v))),'Invalid checkpoint fields');\n    check(new Set(rows.map(r=>r.id)).size===rows.length&&rows.every(r=>Object.hasOwn(detail.entries,r.id)&&['new','edited'].includes(r.change)&&Array.isArray(r.changedFields)&&r.changedFields.length&&r.changedFields.every(f=>fields.includes(f))),'Invalid change set');\n    return out(rows.length?'REVIEW_CHANGES':summary.previousOnly?'FEED_WINDOW_CHANGED':'UNCHANGED',{checkedUtc:p.day,entries:summary.entries,previousOnly:summary.previousOnly,changes:rows},'json',!!(rows.length||summary.previousOnly));\n  }\n  if(k==='albo'){\n    check(summary.status==='succeeded'&&summary.stage==='completed'&&summary.query===p.ref.id&&summary.searchMode==='company'&&summary.exactTaxIdSearch===true&&summary.chargeLimitReached===false&&summary.regionsSearched>0&&summary.recordsSaved===rows.length&&rows.length===n,'Verifica incompleta');\n    check(rows.length<=1,'Risultati ambigui');\n    if(!rows.length){check(summary.stopReason==='endOfResults'&&summary.uniqueCandidates===0,'Ricerca incompleta');return out('DA_RIESAMINARE',{azienda:p.ref.name,esito:'Nessuna posizione nella regione verificata',regione:config.region},'json',true);}\n    const r=rows[0];check(summary.exactTaxIdFound===true&&summary.uniqueCandidates===1&&r.taxId===p.ref.id&&r.registrationNumber&&r.registryRegion&&typeof r.hasSuspendedCategory==='boolean','Riscontro incoerente');\n    return out(r.hasSuspendedCategory?'DA_RIESAMINARE':'RISCONTRO_TROVATO',{azienda:p.ref.name,iscrizione:r.registrationNumber,regione:r.registryRegion,categorieSospese:r.hasSuspendedCategory,verificaUTC:p.day},'json',r.hasSuspendedCategory);\n  }\n  if(k==='rui'){\n    check(summary.mode==='verify'&&summary.verificationType==='rui_number'&&canonical(summary.verificationValues)===canonical([p.ref.id])&&rows.length===1&&n===1,'Verifica RUI incompleta');\n    const r=rows[0];check(r.recordType==='verification'&&r.verificationType==='rui_number'&&r.inputValue===p.ref.id&&Array.isArray(r.matches)&&r.matches.length===r.matchCount&&r.source?.provider==='IVASS'&&/^\\d{4}-\\d\\d-\\d\\d$/.test(r.source.snapshotDate),'Fonte o identità incoerente');\n    const simple=s=>String(s||'').normalize('NFKC').toUpperCase().replace(/[\\s.,'-]/g,'');\n    const match=r.matches[0];const unique=r.matchStatus==='exact_unique'&&r.matchCount===1;\n    check(unique||(r.matchStatus==='not_found'&&r.matchCount===0)||(r.matchStatus==='exact_multiple'&&r.matchCount>1),'Esito RUI incoerente');\n    const valid=unique&&match.entityType==='company'&&match.ruiNumber===p.ref.id&&simple(match.displayName)===simple(p.ref.name)&&typeof match.operational==='boolean';\n    const ok=valid&&match.operational;\n    return out(ok?'RISCONTRO_SOCIETARIO':'DA_APPROFONDIRE',{societaRichiesta:p.ref.name,esito:ok?'Riscontro societario operativo':'Verifica umana necessaria',dataFonte:r.source.snapshotDate,fonte:'IVASS – Registro Unico degli Intermediari, CC BY 4.0',licenza:'https://creativecommons.org/licenses/by/4.0/'},'json',!ok);\n  }\n  if(k==='image'){\n    check(summary.outcome==='complete'&&summary.mode==='preview'&&!summary.synthetic&&summary.packed===1&&summary.rows===1&&summary.chargedEvents===0&&n===0&&rows.length===1&&summary.archiveSha256===rows[0].archiveSha256&&detail?.rows?.length===1&&detail.rows[0].sku===p.ref.sku&&detail.rows[0].position===p.ref.position&&detail.rows[0].inArchive,'Preview manifest mismatch');\n    const image=detail.rows[0];check(detail.schemaVersion===1&&detail.catalogId==='catalog-preview'&&/^[a-f0-9]{64}$/.test(image.sha256)&&image.width>0&&image.height>0&&image.bytes>0&&typeof image.fileName==='string'&&!image.fileName.includes('..'),'Invalid catalog manifest');\n    return {decision:'SKU_PREVIEW',archiveSha256:summary.archiveSha256,ext:'zip',alert:false};\n  }\n  check(summary.outcome==='complete'&&summary.requested===1&&summary.completed===1&&summary.failed?.length===0&&summary.returned===rows.length&&rows.length===n&&rows.every(r=>r.id===p.ref.id),'Partial or unrelated document');\n  if(k==='pdf'){\n    check(rows.every((r,i)=>Number.isInteger(r.page)&&r.page>(rows[i-1]?.page||0)&&r.page<=r.documentPages&&r.documentPages===rows[0].documentPages&&typeof r.text==='string'&&r.text.trim()),'Invalid page index');\n    return out(rows.length?'INDEXED':'NO_EXTRACTABLE_TEXT',{document:p.ref.name,pages:rows.map(r=>({page:r.page,text:r.text})),extractablePages:rows.length},'json',!rows.length);\n  }\n  check(rows.length===1,'Expected one delivery');\n  if(k==='html'){check(typeof rows[0].markdown==='string'&&rows[0].markdown.trim(),'Missing Markdown');return out('MARKDOWN_READY',rows[0].markdown,'md');}\n  const r=rows[0],grid=csv(r.csv);\n  check(r.rowCount===p.ref.count&&grid.length===r.rowCount+1&&Array.isArray(r.columns)&&canonical(r.columns)===canonical(grid[0])&&config.columns.every(c=>r.columns.includes(c))&&grid.every(x=>x.length===r.columns.length),'CSV integrity or required columns');\n  return {...out('CSV_READY',r.csv,'csv'),columns:r.columns};\n}\nconst c=$('Read settings').first().json,p=$('Bound run').first().json.p;const a=validateResult(\"supplier\",p,$('Verified run').first().json,$('Actor result').first().json.body,$('Delivered rows').first().json.body,$('Detailed report').first().json.body,c);const b=Buffer.from(a.body,\"utf8\");delete a.body;const dest=c.outbox+\"/\"+c.scope+\"-\"+p.key+\"-\"+p.runId+\".\"+a.ext;return [{json:{...a,path:dest,size:b.length,box:boxHash(b),sha:hash(b)},binary:{data:await this.helpers.prepareBinaryData(b,\"result.\"+a.ext)}}];"
@@ -1114,8 +1114,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        0,
-        2340
+        2275,
+        1658
       ],
       "parameters": {
         "method": "POST",
@@ -1162,8 +1162,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        220,
-        2340
+        2485,
+        1658
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nneed($json.statusCode===200||($json.statusCode===409&&String($json.body?.error_summary||\"\").startsWith(\"path/conflict/file/\")),\"Could not deliver artifact\");return [{json:{readback:true}}];"
@@ -1175,8 +1175,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        440,
-        2340
+        2695,
+        1658
       ],
       "parameters": {
         "method": "POST",
@@ -1210,8 +1210,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
-        2340
+        2905,
+        1658
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nfunction advance(state,p,c,artifact,now){\n  const fin={...state,binding:c.binding,pending:null,lastKey:p.key,baseline:p.baseline??state.baseline??null};\n  if(['albo','rui','pdf','html','json','image'].includes(c.key)){\n    const register=c.key==='albo'||c.key==='rui';fin.seen=register&&state.day!==p.day?[p.key]:[...state.seen,p.key];\n    need(fin.seen.length<=12000,'Archive journal before accepting more document revisions');\n  }\n  fin.day=p.day;const delta=artifact.columns&&state.columns?{added:artifact.columns.filter(k=>!state.columns.includes(k)),removed:state.columns.filter(k=>!artifact.columns.includes(k))}:null;\n  if(artifact.columns)fin.columns=artifact.columns;\n  const receipt={at:now.toISOString(),decision:artifact.decision,run:p.runId,path:artifact.path,sha256:artifact.sha,bytes:artifact.size,source:p.ref?.name||null,columnsChanged:delta};\n  fin.history=[...state.history,receipt].slice(-30);\n  return {fin,receipt,notify:artifact.alert||!!(delta&&(delta.added.length||delta.removed.length))};\n}\nfunction writeState(prior,state,extra={}){\n  const payload=JSON.stringify(state);need(Buffer.byteLength(payload)<=4500000,'Source and history exceed the private journal limit');\n  return {prior,revision:require('crypto').randomBytes(20).toString('hex'),payload,...extra};\n}\nconst a=$('Prepare artifact').first().json,m=$json.body;need(m?.[\".tag\"]===\"file\"&&m.content_hash===a.box&&m.size===a.size&&m.path_lower===a.path.toLowerCase(),\"Dropbox readback mismatch\");const b=$('Bound run').first().json,out=advance($('Journal').first().json.state,b.p,$('Read settings').first().json,a,new Date());return [{json:writeState(b.revision,out.fin,{report:JSON.stringify(out.receipt),notify:out.notify})}];"
@@ -1223,8 +1223,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        880,
-        2340
+        2275,
+        1838
       ],
       "parameters": {
         "resource": "row",
@@ -1304,8 +1304,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1100,
-        2340
+        2485,
+        1838
       ],
       "parameters": {
         "jsCode": "function need(condition,message){if(!condition)throw new Error(message);}\nfunction canonical(value){\n  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';\n  if(value!==null && typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';\n  return JSON.stringify(value);\n}\nfunction hash(bytes){return require('crypto').createHash('sha256').update(bytes).digest('hex');}\nfunction boxHash(bytes){\n  const blocks=[];for(let i=0;i<bytes.length;i+=4194304)blocks.push(Buffer.from(hash(bytes.subarray(i,i+4194304)),'hex'));\n  return hash(Buffer.concat(blocks));\n}\nfunction csv(text,sep=','){\n  need(typeof text==='string' && Buffer.byteLength(text)<=2500000,'Invalid or oversized CSV');\n  text=text.replace(/^\\uFEFF/,'');let rows=[],row=[],field='',quoted=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(quoted){if(c!=='\"')field+=c;else if(text[i+1]==='\"'){field+='\"';i++;}else{quoted=false;closed=true;}continue;}\n    if(c===sep){row.push(field);field='';closed=false;}\n    else if(c==='\\r'||c==='\\n'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);rows.push(row);row=[];field='';closed=false;}\n    else if(c==='\"'&&!field&&!closed)quoted=true;\n    else{need(c!=='\"'&&!closed,'Malformed CSV quoting');field+=c;}\n  }\n  need(!quoted,'Truncated quoted CSV');if(field||row.length||closed){row.push(field);rows.push(row);}\n  return rows;\n}\nfunction records(text,sep){\n  const [cols,...rows]=csv(text,sep);need(cols?.length&&new Set(cols).size===cols.length&&cols.every(k=>k.trim()===k&&k.length>0),'Invalid CSV headers');\n  need(rows.length>0&&rows.length<=10000&&rows.every(r=>r.length===cols.length),'Missing, uneven or oversized CSV rows');\n  return rows.map(r=>Object.fromEntries(cols.map((k,i)=>[k,r[i]])));\n}\nconst e=$('Confirm delivery').first().json,c=$('Read settings').first().json;need($input.all().length===1&&$json.id===c.rowId&&$json.stream===c.scope&&$json.revision===e.revision&&$json.payload===e.payload&&(!Object.hasOwn(e,\"report\")||$json.report===e.report),\"Exclusive write not confirmed\");return [{json:e}];"
@@ -1317,8 +1317,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1320,
-        2340
+        55,
+        2418
       ],
       "parameters": {
         "conditions": {
@@ -1351,8 +1351,8 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        1540,
-        2340
+        265,
+        2418
       ],
       "parameters": {
         "fromEmail": "={{ $('Read settings').first().json.mailFrom }}",
@@ -1371,8 +1371,8 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        1760,
-        2340
+        475,
+        2418
       ],
       "parameters": {}
     },
@@ -1382,58 +1382,186 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1760,
-        390
+        685,
+        2418
       ],
       "parameters": {
         "jsCode": "return [{json:{status:\"idle\"}}];"
       }
     },
     {
-      "id": "6d3f4924-4142-4678-a26f-7b41eadf3dad",
-      "name": "Start here",
+      "id": "4dd17ec0-1e87-553e-8ee8-23b9ec050fc0",
+      "name": "Workflow guide",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -760,
-        -70
+        -720,
+        -80
       ],
       "parameters": {
-        "content": "### How it works\nCompare supplier price lists and deliver purchasing exceptions. Only a verified delivery advances the private journal. See the matching setup guide for source format, entitlement, output and recovery.\n\n### Setup\nConfigure one private source, the owner-relative identity Task, restricted Apify credential, Dropbox App Folder and one native Data Table row. Enter the per-work cap, then enable your configured copy.",
-        "width": 680,
-        "height": 300,
+        "content": "## Compare supplier catalog revisions\n\n### How it works\nPurchasing teams receive price, stock and assortment changes between successive supplier exports. The first valid list establishes the baseline. Verify the exceptions report before acting on removed products. The schedule checks for work every six hours. The private journal records completed deliveries and any run already acknowledged by Apify.\n\n### Setup\n1. Set the authorized current CSV URL, column mapping, delimiter, minimum row count and removal threshold. Connect a customer-owned Dropbox App Folder for the private files. Use the private output folder configured in **Customer settings**.\n2. Create a private Data Table with string columns stream, revision, payload and report. Seed one row with the configured stream, 40 zeroes for revision and `{\"v\":3,\"seen\":[],\"history\":[]}` for payload. Leave report blank.\n3. Enter the table and row IDs, Apify owner, private Task name and ID, profile and charge cap. Set the private storage default in Apify and confirm it in the settings. Bind restricted Header Auth only to authenticated Apify nodes. Allow crypto on the JavaScript runner. SMTP and authorized addresses are required only for optional email alerts.\n4. Test with one representative input while the schedule is inactive. Compare the delivered file with the receipt. Activate after verification. Reconcile an unknown start in Apify before considering another job.",
+        "width": 660,
+        "height": 770,
         "color": 1
       }
     },
     {
-      "id": "8cd7d797-72f3-410b-a002-a5ad3cb20429",
-      "name": "Recovery",
+      "id": "4aea8353-eddd-502b-a89f-538514370a72",
+      "name": "Bind the customer Task",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -760,
-        710
+        0,
+        0
       ],
       "parameters": {
-        "content": "## Recover safely\nOne conditional journal update reserves the work before billing. A known run resumes without another POST. An unknown start stays locked for reconciliation.",
-        "width": 640,
-        "height": 180,
+        "content": "## Bind the customer Task\nBind the private Task, owner and settings for one customer stream.",
+        "width": 936,
+        "height": 510,
         "color": 7
       }
     },
     {
-      "id": "b2818d6a-ea2a-4348-aaf2-d373a8021703",
-      "name": "Delivery",
+      "id": "d330d59c-f85d-583a-ac94-ce7cc5bd8bd2",
+      "name": "Resume an existing job",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -760,
-        2270
+        1110,
+        0
       ],
       "parameters": {
-        "content": "## Delivery\nImmutable file upload, independent content hash readback and journal acknowledgment. The latest 30 receipts remain in the native table. Detailed artifacts remain in your private folder.",
-        "width": 640,
-        "height": 180,
+        "content": "## Resume an existing job\nResume the previously acknowledged run when the journal contains a pending job.",
+        "width": 936,
+        "height": 330,
+        "color": 7
+      }
+    },
+    {
+      "id": "45b295f9-a2b0-5345-a11b-1e8736a06308",
+      "name": "Acquire the business input",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2220,
+        0
+      ],
+      "parameters": {
+        "content": "## Acquire the business input\nMap the supplier columns and guard against incomplete lists before comparing revisions.",
+        "width": 936,
+        "height": 510,
+        "color": 7
+      }
+    },
+    {
+      "id": "a6061113-d8a3-5b8f-81fd-03535be0e5d9",
+      "name": "Reserve the charge",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        760
+      ],
+      "parameters": {
+        "content": "## Reserve the charge\nVerify the tariff and reserve a unique job before a possible charge.",
+        "width": 936,
+        "height": 330,
+        "color": 7
+      }
+    },
+    {
+      "id": "6e0417ee-7cc0-5562-b661-cdb0b2e60308",
+      "name": "Keep the run identity",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1110,
+        760
+      ],
+      "parameters": {
+        "content": "## Keep the run identity\nKeep the original run ID for safe recovery.",
+        "width": 936,
+        "height": 330,
+        "color": 7
+      }
+    },
+    {
+      "id": "75c4219a-87d5-5e97-a3a6-2bf19ead9a7d",
+      "name": "Reconcile usage",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2220,
+        760
+      ],
+      "parameters": {
+        "content": "## Reconcile usage\nWait for the result and compare the settled counters with the approved cap.",
+        "width": 936,
+        "height": 510,
+        "color": 7
+      }
+    },
+    {
+      "id": "8f7ec212-22cb-5cd2-9ee9-a0a8e6f8038c",
+      "name": "Verify storage privacy",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        1520
+      ],
+      "parameters": {
+        "content": "## Verify storage privacy\nCheck ownership and deny anonymous access to the three bound storage resources.",
+        "width": 936,
+        "height": 690,
+        "color": 7
+      }
+    },
+    {
+      "id": "a7a72a62-68da-5e93-8023-bcf9a51639f9",
+      "name": "Prepare the result",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1110,
+        1520
+      ],
+      "parameters": {
+        "content": "## Prepare the result\nRead only the outputs of the verified run and prepare the business artifact.",
+        "width": 936,
+        "height": 330,
+        "color": 7
+      }
+    },
+    {
+      "id": "75ec8ac7-fd78-5d0a-a2c2-37cfdfc30b1d",
+      "name": "Confirm file delivery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2220,
+        1520
+      ],
+      "parameters": {
+        "content": "## Confirm file delivery\nVerify the private file and record its receipt before advancing the journal.",
+        "width": 936,
+        "height": 510,
+        "color": 7
+      }
+    },
+    {
+      "id": "e238a099-f418-5734-be61-7f32d925ab64",
+      "name": "Notify the operator",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        2280
+      ],
+      "parameters": {
+        "content": "## Notify the operator\nSend optional alerts only when action is needed.",
+        "width": 936,
+        "height": 330,
         "color": 7
       }
     }

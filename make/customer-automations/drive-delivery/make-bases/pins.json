@@ -1,0 +1,70 @@
+{
+  "albo-gestori-ambientali": {
+    "cap": 0.01,
+    "buildNumber": "1.3.1",
+    "publicPin": "e26d0414dc5347d3c8af8dbd047caa3afb6e525f5e4ab4355dd22d299c2f2506",
+    "eventMicros": {
+      "apify-actor-start": 50,
+      "apify-default-dataset-item": 5000
+    }
+  },
+  "rui-ivass-insurance-intermediaries": {
+    "cap": 0.04,
+    "buildNumber": "0.3.1",
+    "publicPin": "97e41198ac8cbec01b4c738750ecc1af9b0c2e28d9c776665e21cf57a0595bd6",
+    "eventMicros": {
+      "apify-actor-start": 30000,
+      "search-result": 500,
+      "verification-result": 1000,
+      "full-profile": 10000,
+      "relationship-result": 500,
+      "change-result": 2000
+    }
+  },
+  "merchant-feed-preflight": {
+    "cap": 0.01,
+    "buildNumber": "0.3.1",
+    "publicPin": "c576ddf6fd914314088558e5f8d16ca0fca61e27ad0760326f0f1b78baa15a5d",
+    "eventMicros": {
+      "apify-actor-start": 50,
+      "offer-audited": 900
+    }
+  },
+  "pdf-text-pages": {
+    "cap": 0.01,
+    "buildNumber": "0.1.1",
+    "publicPin": "2e666d2f898105d85794258e4dd8a30b8d6a2a3167f66fb227bef7e5eccee411",
+    "eventMicros": {
+      "apify-actor-start": 50,
+      "page-extracted": 1500
+    }
+  },
+  "html-markdown-batch": {
+    "cap": 0.01,
+    "buildNumber": "0.1.1",
+    "publicPin": "5a20a85d6c2fd87e51a795b64ab999481430531aef4db196594b3e676429b9c1",
+    "eventMicros": {
+      "apify-actor-start": 50,
+      "document-converted": 4000
+    }
+  },
+  "json-csv-export": {
+    "cap": 0.01,
+    "buildNumber": "0.1.1",
+    "publicPin": "8940ae89a22aa5b4952a86d5014d0a29b6b2fdafc510271b37c6fd0976253493",
+    "eventMicros": {
+      "apify-actor-start": 50,
+      "table-exported": 6000
+    }
+  },
+  "rss-revision-ledger": {
+    "cap": 0.01,
+    "buildNumber": "0.3.1",
+    "publicPin": "fd84d5031414cd0093dea5d277230f8f09e3530f35f01a827a16384d4653b42d",
+    "eventMicros": {
+      "apify-actor-start": 50,
+      "feed-change": 1000,
+      "comparison-receipt": 1000
+    }
+  }
+}

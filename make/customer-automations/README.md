@@ -1,5 +1,7 @@
 # Make automations for BeyondForge Actors
 
+Use the [Google Drive installer](drive-delivery/README.md) for private delivery of Supplier, Migration, RSS, PDF, HTML and JSON results.
+
 For your own Google Drive folder, follow the [Merchant report delivery guide](merchant-google-drive.md) and download the [private-copy installer](merchant-google-drive.html).
 
 For custom supplier catalogs and website migration crawl exports, see the [professional audits with Dropbox delivery](../professional-audits/README.md).

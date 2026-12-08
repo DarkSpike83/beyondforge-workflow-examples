@@ -1,0 +1,101 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.apify.com; base-uri 'none'; form-action 'none'">
+<title>BeyondForge · Configura il workflow Make</title>
+<style>body{font:16px/1.5 system-ui;color:#192f34;background:#f5f8f6;max-width:48rem;margin:auto;padding:2rem}form{background:white;border:1px solid #d2dfdb;border-radius:.75rem;padding:1.5rem}label{display:block;font-weight:600;margin:.9rem 0}input,select,button{box-sizing:border-box;font:inherit;padding:.45rem;width:100%}input[type=checkbox]{width:auto}button{background:#145951;color:white;border:0;border-radius:.35rem;margin-top:1rem}a{display:block;margin:.5rem 0}small{font-weight:normal;display:block}fieldset{border:0;padding:0}output{display:block;margin:1rem 0}</style>
+<main><h1>Configura il workflow Make</h1><p>Prepara una copia per il tuo team. Il configuratore consulta soltanto i metadati pubblici dell’Actor. Le credenziali si associano in Make.</p>
+<form id="form"><label>Actor<select id="product"></select></label>
+<label>ID del tuo account o della tua organizzazione Apify<input id="owner" required pattern="[a-zA-Z0-9]{17}"></label>
+<label>Nome breve della tua Task privata per questo Actor<input id="task" required pattern="[a-z0-9][a-z0-9-]{0,62}"><small>Usa il nome presente nell’URL, senza il nome dell’account.</small></label>
+<label>ID della stessa Task<input id="tid" required pattern="[a-zA-Z0-9]{17}"></label>
+<label>Identificativo di questa installazione<input id="inst" required pattern="[a-f0-9]{32}"><small>Conserva lo stesso valore per avvio, consegna e recupero dei lavori.</small></label>
+<fieldset id="registry"><label>Numero della società da verificare<input id="reference"></label>
+<label>Prima data UTC<input type="date" id="day"></label>
+<label>Frequenza<select id="interval"><option value="7">Settimanale</option><option value="1">Giornaliera</option></select></label>
+<label>Numero di rapporti autorizzati<input type="number" id="jobs" min="1" max="366" value="4"></label></fieldset>
+<fieldset id="feedFields"><label>URL HTTPS pubblico del feed autorizzato<input type="url" id="feed"><small>URL stabile senza credenziali, query o frammenti. Il download avviene senza redirect.</small></label></fieldset>
+<label id="cols">Colonne CSV, una per riga in formato JSON Pointer<textarea id="columns" rows="3" style="width:100%">/sku
+/stock/available</textarea></label>
+<label><input id="confirmed" type="checkbox" required> Uso dati autorizzati, un registro privato del mio team e storage Apify con accesso predefinito Restricted.</label>
+<p id="cost"></p><button>Prepara i blueprint per Make</button></form>
+<output id="result" aria-live="polite"></output><section id="files"></section></main>
+<script>
+"use strict";
+const catalogue=__CATALOGUE__;
+const el=id=>document.getElementById(id);
+const reg=slug=>slug.startsWith("albo-")||slug.startsWith("rui-");
+const feedProduct=slug=>slug.startsWith("merchant-")||slug.startsWith("rss-");
+function check(ok,message){if(!ok)throw new Error(message)}
+const publicDigest=async text=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,"0")).join("");
+function configured(graph,values){
+  function render(value){
+    if(Array.isArray(value))return value.map(render);
+    if(value&&typeof value==="object")return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,render(v)]));
+    if(typeof value!=="string")return value;
+    if(value.startsWith("{")&&value.includes("__")&&!value.startsWith("{{")){
+      // Some module fields intentionally contain plain JSON with Make formulas as unquoted values.
+      let obj;try{obj=JSON.parse(value)}catch{}
+      if(obj){return JSON.stringify(render(obj))}
+    }
+    return value.replace(/__[A-Z_]+__/g,key=>{check(Object.hasOwn(values,key),"Configurazione mancante "+key);return values[key]});
+  }
+  const copy=structuredClone(graph);
+  const cfg=JSON.parse(copy.flow[0].mapper.json);
+  if(Array.isArray(cfg.dates))cfg.dates=values.dates;
+  if(Array.isArray(cfg.columns))cfg.columns=values.columns;
+  copy.flow[0].mapper.json=JSON.stringify(cfg);
+  return render(copy);
+}
+const links=[];
+function reset(){el("files").replaceChildren();links.splice(0).forEach(URL.revokeObjectURL);el("result").textContent=""}
+function show(){
+  reset();const s=el("product").value;
+  el("registry").hidden=!reg(s);el("registry").disabled=!reg(s);el("feedFields").hidden=!feedProduct(s);el("feedFields").disabled=!feedProduct(s);el("cols").hidden=!s.startsWith("json-");
+  el("cost").textContent="Cap PPE per singolo avvio: "+catalogue[s].cap.toFixed(2)+" USD. Anche i controlli Make senza lavoro consumano crediti. I timer si impostano separatamente dopo l’importazione.";
+}
+Object.keys(catalogue).forEach(slug=>el("product").add(new Option(slug,slug)));
+el("inst").value=crypto.randomUUID().replaceAll("-","");el("product").onchange=show;show();
+el("form").onsubmit=async ev=>{
+  ev.preventDefault();reset();
+  try{
+    const slug=el("product").value, release=catalogue[slug], id=el("owner").value.trim(), tid=el("tid").value.trim(), task=el("task").value.trim(), inst=el("inst").value.trim();
+    check(el("confirmed").checked,"Conferma i dati autorizzati e le destinazioni private.");
+    check(/^[A-Za-z0-9]{17}$/.test(id)&&/^[A-Za-z0-9]{17}$/.test(tid)&&/^[a-z0-9][a-z0-9-]{0,62}$/.test(task)&&/^[a-f0-9]{32}$/.test(inst),"Controlla gli identificativi della tua installazione.");
+    const dates=[], cols=el("columns").value.trim().split(/\r?\n/);let url="";
+    if(reg(slug)){
+      const start=Date.parse(el("day").value+"T00:00:00Z"), count=Number(el("jobs").value);
+      check(Number.isFinite(start)&&Number.isInteger(count)&&count>=1&&count<=366,"Scegli data e numero di rapporti.");
+      check((slug.startsWith("albo")?/^\d{11}$/:/^[A-Z]\d{9}$/).test(el("reference").value),"Numero societario non valido.");
+      for(let i=0;i<count;i++)dates.push(new Date(start+i*Number(el("interval").value)*86400000).toISOString().slice(0,10));
+    }
+    if(feedProduct(slug)){
+      const u=new URL(el("feed").value);
+      check(u.protocol==="https:"&&!u.username&&!u.password&&!u.search&&!u.hash&&!u.port&&/^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(u.hostname)&&!/(^|\.)(localhost|local|internal|test|invalid)$/.test(u.hostname)&&!/[{}]/.test(decodeURIComponent(u.href)),"Inserisci un feed HTTPS pubblico autorizzato con un hostname valido.");url=u.href;
+    }
+    if(slug.startsWith("json-"))check(cols.length>0&&cols.length<=100&&new Set(cols).size===cols.length&&cols.every(c=>c.startsWith("/")&&!/[{}\x00-\x1f]/.test(c)&&!/__\w+__/.test(c)),"Controlla le colonne CSV.");
+    el("result").textContent="Verifica della build pubblica in corso…";
+    const res=await fetch("https://api.apify.com/v2/actors/beyondforge~"+slug,{credentials:"omit",redirect:"error",cache:"no-store"});
+    check(res.ok,"Metadati pubblici Apify indisponibili.");const actor=(await res.json()).data;
+    const build=actor.taggedBuilds?.[actor.defaultRunOptions?.build];
+    check(actor.username==="beyondforge"&&actor.name===slug&&actor.isPublic===true&&build?.buildNumber===release.buildNumber&&await publicDigest(actor.id+"|"+build.buildId)===release.publicPin,"La build o l’identità dell’Actor è cambiata. Riesamina il prezzo e la compatibilità.");
+    const active=(actor.pricingInfos||[]).filter(p=>Date.parse(p.startedAt)<=Date.now()).sort((a,b)=>Date.parse(b.startedAt)-Date.parse(a.startedAt))[0];
+    const events=active?.pricingPerEvent?.actorChargeEvents||{};
+    check(active?.pricingModel==="PAY_PER_EVENT"&&(active.minimalMaxTotalChargeUsd||0)<=release.cap&&Object.keys(events).length===Object.keys(release.eventMicros).length&&Object.entries(release.eventMicros).every(([k,v])=>Number.isFinite(events[k]?.eventPriceUsd)&&Math.abs(events[k].eventPriceUsd*1000000-v)<0.000001&&!events[k].eventTieredPricingUsd),"Il listino attivo è cambiato. Controlla gli eventi e il cap prima dell’installazione.");
+    const values={__OWNER__:id,__TASK_ID__:tid,__TASK_NAME__:task,__INSTALL__:inst,__ACTOR_ID__:actor.id,__BUILD_ID__:build.buildId,
+      __REFERENCE__:el("reference").value,__DATE_COUNT__:dates.length,__FEED__:url,dates,columns:cols};
+    const roles={setup:"SETUP",avvio:"START",lettore:"READ",workflow:"ARMED",seed:"SEED_ONCE"};
+    for(const [role,graph] of Object.entries(release.graphs)){
+      const bp=configured(graph,{...values,__MODE__:roles[role]});
+      const contents=JSON.stringify(bp,null,2);check(!/__(OWNER|TASK_ID|TASK_NAME|INSTALL|ACTOR_ID|BUILD_ID|DATE_COUNT|FEED|MODE|REFERENCE|DATES|COLUMNS)__/.test(contents),"Parametro irrisolto.");
+      const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([contents],{type:"application/json"}));links.push(a.href);
+      a.download=slug+"-"+role+".json";a.textContent="Scarica "+a.download;el("files").append(a);
+      const settings = {...JSON.parse(bp.flow[0].mapper.json), taskName:task, taskId:tid, authorizedDateCount:dates.length};
+      const label=document.createElement("label");
+      label.textContent="Make template · "+role+" · first module settings / impostazioni primo modulo";
+      const box=document.createElement("textarea");
+      box.readOnly=true;box.rows=4;box.style.width="100%";box.value=JSON.stringify(settings,null,2);
+      label.append(box);el("files").append(label);
+    }
+    el("result").textContent="Importa i file in scenari inattivi del tuo team. Associa le connessioni, il registro e le strutture JSON una sola volta. Vedi la guida di installazione.";
+  }catch(e){reset();el("result").textContent=e.message}
+};
+</script></html>
