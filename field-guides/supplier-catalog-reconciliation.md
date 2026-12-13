@@ -4,6 +4,19 @@ Compare the last accepted supplier catalog against its replacement by SKU, so a 
 
 ![Supplier Catalog Reconciliation — worked example](figures/supplier-catalog-reconciliation.png)
 
+## Choose a comparison for your purchasing team
+
+| What you have | Where to start | When a report is charged |
+|---|---|---|
+| No files yet | [Try the built-in price example](https://apify.com/beyondforge/supplier-catalog-reconciliation/examples/supplier-price-comparison-by-sku) | No report event for the demo |
+| Two private CSV samples | [Check column mapping locally](../supplier-workbench/own-data-preview.html) before paying for a comparison | No Actor call in the local check |
+| One full CSV updated at a stable HTTPS address | [Connect the recurring n8n workflow](../n8n/portfolio/guides/supplier.md) | The first accepted file sets the baseline. A changed list triggers a USD 0.85 professional comparison. |
+| Two snapshots in a single JSON file | [Configure the Make workflow](../make/professional-audits/README.md) using your private Dropbox app folder | USD 0.85 for a completed professional report, including one with no differences |
+
+**What should a buyer do first?** For a price moving from USD 10 to USD 12.50, compare the units in each pack before treating the increase as 25%. At the same pack size, buying 80 packs would cost USD 200 more. If the pack changed, compare the cost per unit first. Check that the replacement list is complete before treating missing SKUs as discontinued.
+
+Four completed reports cost USD 3.40 in Actor events. Budget separately for automation and storage. Choose one route per supplier and keep its last accepted list separate from every other supplier's catalog.
+
 ## Try the example
 
 1. Choose one supplier. The baseline is the last catalog you accepted from that supplier. The incoming file is the new catalog the same supplier sent to your shop.

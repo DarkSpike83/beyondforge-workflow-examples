@@ -4,6 +4,16 @@ Catch a sale price higher than the regular price in a Google Merchant Center XML
 
 ![Merchant Feed Preflight — worked example](figures/merchant-feed-preflight.png)
 
+## Choose a check for your shop
+
+| When | What to do | What to keep |
+|---|---|---|
+| Before connecting a live feed | Open the [one-off XML example](https://apify.com/beyondforge/merchant-feed-preflight/examples/validate-google-merchant-xml-feed) and inspect the synthetic lamp below. The preview can incur a small event charge. | The offer ID and the reason to hold the upload |
+| Every morning | [Set up the scheduled n8n check](../n8n/portfolio/guides/merchant.md) for your shop's authorized XML. It sends offers inline. Start with one catalog and its own private table. | A daily record of new findings, fixes and withdrawals |
+| When the team needs a file in Drive | [Configure the Make delivery](../make/customer-automations/merchant-google-drive.md) with a private folder and the approved feed address. | A JSON report linked to the job receipt |
+
+**What counts as a fix?** A lamp with a corrected price should still appear in the next export. If the lamp disappears, check whether the shop withdrew it. A missing item cannot confirm a correction. For a daily check, count every offer in every new audit in your budget, even when the catalog is unchanged. Choose one automation per catalog to avoid paying twice.
+
 ## Try the example
 
 1. Inspect the synthetic XML fixture. SKU `DESK-LAMP-01` has a regular price of 30 USD and a sale price of 35 USD.
