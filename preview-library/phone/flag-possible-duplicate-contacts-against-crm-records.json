@@ -1,0 +1,23 @@
+{
+  "mode": "preview",
+  "data": {
+    "rows": [
+      {
+        "id": "ref1",
+        "phone": "+12025550144",
+        "role": "existing"
+      },
+      {
+        "id": "add1",
+        "phone": "202-555-0144",
+        "country": "US"
+      },
+      {
+        "id": "add2",
+        "phone": "+12025550155"
+      }
+    ],
+    "rightsConfirmed": true
+  },
+  "acceptCharge": false
+}

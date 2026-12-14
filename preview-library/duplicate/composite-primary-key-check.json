@@ -1,0 +1,35 @@
+{
+  "mode": "preview",
+  "keyFields": [
+    "warehouse",
+    "bin"
+  ],
+  "sources": [
+    {
+      "label": "stock",
+      "rows": [
+        {
+          "warehouse": "N",
+          "bin": 2,
+          "lots": [
+            "X",
+            "Y"
+          ]
+        },
+        {
+          "warehouse": "N",
+          "bin": 2,
+          "lots": [
+            "Z"
+          ]
+        },
+        {
+          "warehouse": "S",
+          "bin": 2,
+          "lots": []
+        }
+      ]
+    }
+  ],
+  "rightsConfirmed": true
+}

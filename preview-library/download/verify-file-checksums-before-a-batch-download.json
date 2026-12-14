@@ -1,0 +1,21 @@
+{
+  "mode": "preview",
+  "data": {
+    "site": "demo.invalid",
+    "files": [
+      {
+        "id": "data",
+        "url": "https://demo.invalid/data.json",
+        "expectedSha256": "3b23faf0f40b160965c92927d2c09de991a25486c3d3d27063cd72874c158027"
+      },
+      {
+        "id": "stock",
+        "url": "https://demo.invalid/stock.csv",
+        "expectedSha256": "36307f39058a38ddb50398eaa60d1cb68c538f74a1ca3ec05250cfa9088637d1"
+      }
+    ],
+    "sample": true,
+    "rightsConfirmed": true
+  },
+  "acceptCharge": false
+}

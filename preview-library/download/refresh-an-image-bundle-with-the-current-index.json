@@ -1,0 +1,37 @@
+{
+  "mode": "preview",
+  "data": {
+    "site": "demo.invalid",
+    "files": [
+      {
+        "id": "poster",
+        "url": "https://demo.invalid/poster.png"
+      },
+      {
+        "id": "data",
+        "url": "https://demo.invalid/data.json"
+      }
+    ],
+    "sample": true,
+    "rightsConfirmed": true,
+    "previous": {
+      "version": 1,
+      "host": "demo.invalid",
+      "items": {
+        "poster": {
+          "ext": "png",
+          "url": "https://demo.invalid/poster.png",
+          "sha256": "da925a30e31f7fdaa7044e3e5ba4ae17670de82d677b0e7adf5700428a137a36"
+        },
+        "data": {
+          "ext": "json",
+          "url": "https://demo.invalid/data.json",
+          "sha256": "3b23faf0f40b160965c92927d2c09de991a25486c3d3d27063cd72874c158027"
+        }
+      },
+      "digest": "bfb5fa9cb8ef8bcd1b86ddd00128644871331d67a7efa759c143834245edd024"
+    },
+    "changesOnly": false
+  },
+  "acceptCharge": false
+}

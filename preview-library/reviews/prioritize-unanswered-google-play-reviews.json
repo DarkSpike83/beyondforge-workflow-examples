@@ -1,0 +1,87 @@
+{
+  "mode": "preview",
+  "data": {
+    "package": "com.example.reader",
+    "current": [
+      {
+        "version": "205",
+        "key": "5feceb66ffc86f38d952786c6d696c79",
+        "answered": false,
+        "stars": 1,
+        "updated": 1796100000000
+      },
+      {
+        "version": "205",
+        "key": "6b86b273ff34fce19d6b804eff5a3f57",
+        "answered": false,
+        "stars": 1,
+        "updated": 1796100000001
+      },
+      {
+        "version": "205",
+        "key": "d4735e3a265e16eee03f59718b9b5d03",
+        "answered": false,
+        "stars": 5,
+        "updated": 1796100000002
+      },
+      {
+        "version": "205",
+        "key": "4e07408562bedb8b60ce05c1decfe3ad",
+        "answered": false,
+        "stars": 5,
+        "updated": 1796100000003
+      },
+      {
+        "version": "205",
+        "key": "4b227777d4dd1fc61c6f884f48641d02",
+        "answered": false,
+        "stars": 5,
+        "updated": 1796100000004
+      },
+      {
+        "version": "204",
+        "key": "ef2d127de37b942baad06145e54b0c61",
+        "answered": false,
+        "stars": 5,
+        "updated": 1796100000005
+      },
+      {
+        "version": "204",
+        "key": "e7f6c011776e8db7cd330b54174fd76f",
+        "answered": false,
+        "stars": 5,
+        "updated": 1796100000006
+      },
+      {
+        "version": "204",
+        "key": "7902699be42c8a8e46fbbb4501726517",
+        "answered": false,
+        "stars": 5,
+        "updated": 1796100000007
+      },
+      {
+        "version": "204",
+        "key": "2c624232cdd221771294dfbb310aca00",
+        "answered": false,
+        "stars": 5,
+        "updated": 1796100000008
+      },
+      {
+        "version": "204",
+        "key": "19581e27de7ced00ff1ce50b2047e7a5",
+        "answered": false,
+        "stars": 5,
+        "updated": 1796100000009
+      },
+      {
+        "version": "205",
+        "key": "5feceb66ffc86f38d952786c6d696c79",
+        "answered": true,
+        "stars": 1,
+        "updated": 1796110000000
+      }
+    ],
+    "rightsConfirmed": true
+  },
+  "acceptCharge": false
+}

@@ -1,0 +1,46 @@
+{
+  "example": "Synthetic illustration using the built-in price sample. No cloud run.",
+  "RUN_SUMMARY": {
+    "mode": "preview",
+    "units": 2,
+    "findings": 2,
+    "decision": "REVIEW",
+    "replay": false,
+    "manifestSha256": "e4b178e029e2f42f306a8863749b3aaf865bdead262f41082ede142783c3205b",
+    "runId": "Synthetic12345678",
+    "events": 0
+  },
+  "DELIVERY_STATE": {
+    "stage": "complete",
+    "run": "Synthetic12345678",
+    "receipt": {
+      "mode": "preview",
+      "units": 2,
+      "findings": 2,
+      "decision": "REVIEW",
+      "replay": false,
+      "manifestSha256": "e4b178e029e2f42f306a8863749b3aaf865bdead262f41082ede142783c3205b",
+      "runId": "Synthetic12345678",
+      "events": 0
+    }
+  },
+  "MANIFEST": {
+    "product": "product-price-tracker-and-stock-monitor",
+    "runId": "Synthetic12345678",
+    "mode": "preview",
+    "files": {
+      "offers.json": {
+        "size": 413,
+        "sha256": "d33e6394eb127735c9ae23ed45a8803c3c780014678033c0060d9a8241365a28"
+      },
+      "buyers.csv": {
+        "size": 242,
+        "sha256": "2db3749f9b90d668296ec953fc2b147e70526ac372cfc415bc9f8ac948dd1651"
+      },
+      "baseline.json": {
+        "size": 340,
+        "sha256": "a2be9a4700d00de1231dee63dbfca32e8143b7e8bde414803aee0d128ba30fd3"
+      }
+    }
+  }
+}

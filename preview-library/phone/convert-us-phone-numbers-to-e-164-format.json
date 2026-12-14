@@ -1,0 +1,9 @@
+{
+  "mode": "preview",
+  "data": {
+    "csv": "id,phone\nA-1,(202) 555-0101\nA-2,202.555.0190",
+    "defaultCountry": "US",
+    "rightsConfirmed": true
+  },
+  "acceptCharge": false
+}

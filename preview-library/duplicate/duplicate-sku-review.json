@@ -1,0 +1,26 @@
+{
+  "mode": "preview",
+  "keyFields": [
+    "sku"
+  ],
+  "sources": [
+    {
+      "label": "catalog",
+      "rows": [
+        {
+          "sku": "BF-1",
+          "price": "14.00"
+        },
+        {
+          "sku": "BF-1",
+          "price": "17.00"
+        },
+        {
+          "sku": "BF-2",
+          "price": "11.00"
+        }
+      ]
+    }
+  ],
+  "rightsConfirmed": true
+}

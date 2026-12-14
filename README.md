@@ -2,6 +2,10 @@
 
 Start with a catalog export, two lists from one supplier, a corrected feed entry or a migration crawl. Choose Python or an importable n8n template, review the sample output and connect the matching BeyondForge Actor.
 
+**Try two pages** · [Check a product price or decide which pages to reindex](monitor-starter/README.md). Prepare a preview offline and verify the downloaded files. No API key is needed for the starter.
+
+**Need sample data?** [Pick one of 33 preview inputs](preview-library/README.md) for duplicate rows, invoices, app reviews, downloads, responsive images or CRM imports.
+
 **New to BeyondForge?** [Explore the Actor field guides](field-guides/README.md) for examples, sample inputs and prices. For Italian insurance intermediaries, open the [guida alla verifica dell’iscrizione RUI di una società](field-guides/rui-ivass/guida-italiana.md).
 
 **Looking for a scheduled Make workflow?** [Set up a private Make automation](make/customer-automations/README.md) for a shop feed, digital PDF, HTML article, JSON export, company register check or RSS comparison. The guide links the configurator, synthetic samples and limits for each pilot.

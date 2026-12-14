@@ -1,0 +1,17 @@
+{
+  "mode": "preview",
+  "keyFields": [
+    "product"
+  ],
+  "sources": [
+    {
+      "label": "north",
+      "csv": "product,name\nP1,Desk\nP2,Chair\n"
+    },
+    {
+      "label": "south",
+      "csv": "product,name\nP1,Desk\nP2,Stool\nP3,Lamp\n"
+    }
+  ],
+  "rightsConfirmed": true
+}

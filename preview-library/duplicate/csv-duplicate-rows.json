@@ -1,0 +1,14 @@
+{
+  "mode": "preview",
+  "keyFields": [
+    "order",
+    "line"
+  ],
+  "sources": [
+    {
+      "label": "erp",
+      "csv": "order,line,item\nO-1,01,Box\nO-1,01,Box\nO-1,02,Tape\n"
+    }
+  ],
+  "rightsConfirmed": true
+}

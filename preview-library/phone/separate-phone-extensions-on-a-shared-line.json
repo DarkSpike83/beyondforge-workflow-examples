@@ -1,0 +1,18 @@
+{
+  "mode": "preview",
+  "data": {
+    "rows": [
+      {
+        "id": "desk-a",
+        "phone": "+1 202 555 0111 ext. 004"
+      },
+      {
+        "id": "desk-b",
+        "phone": "+1 202 555 0111",
+        "extension": "005"
+      }
+    ],
+    "rightsConfirmed": true
+  },
+  "acceptCharge": false
+}

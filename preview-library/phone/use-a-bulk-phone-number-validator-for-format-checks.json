@@ -1,0 +1,22 @@
+{
+  "mode": "preview",
+  "data": {
+    "defaultCountry": "US",
+    "rows": [
+      {
+        "id": "A",
+        "phone": ""
+      },
+      {
+        "id": "B",
+        "phone": "12345"
+      },
+      {
+        "id": "C",
+        "phone": "+12025550166"
+      }
+    ],
+    "rightsConfirmed": true
+  },
+  "acceptCharge": false
+}

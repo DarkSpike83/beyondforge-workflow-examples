@@ -1,0 +1,13 @@
+{
+  "mode": "preview",
+  "data": {
+    "example": "5",
+    "rightsConfirmed": true,
+    "targetKB": 5,
+    "widths": [
+      360,
+      720
+    ]
+  },
+  "acceptCharge": false
+}

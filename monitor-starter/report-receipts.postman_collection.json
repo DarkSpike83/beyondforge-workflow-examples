@@ -1,0 +1,115 @@
+{
+  "info": {
+    "name": "BeyondForge | Check a completed price or website report",
+    "description": "Three read-only requests. Set a single store ID in your private copy and add restricted read authorization there. Never share credentials. No automatic starts.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "resultStore",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Read the original receipt",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://api.apify.com/v2/key-value-stores/{{resultStore}}/records/RUN_SUMMARY",
+        "description": "Use the default result store of an existing authorized run. Read only."
+      },
+      "response": [
+        {
+          "name": "Synthetic price preview · RUN_SUMMARY",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/key-value-stores/{{resultStore}}/records/RUN_SUMMARY",
+            "description": "Use the default result store of an existing authorized run. Read only."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"decision\":\"REVIEW\",\"events\":0,\"findings\":2,\"manifestSha256\":\"e4b178e029e2f42f306a8863749b3aaf865bdead262f41082ede142783c3205b\",\"mode\":\"preview\",\"replay\":false,\"runId\":\"Synthetic12345678\",\"units\":2}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "Confirm a completed delivery",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://api.apify.com/v2/key-value-stores/{{resultStore}}/records/DELIVERY_STATE",
+        "description": "Use the default result store of an existing authorized run. Read only."
+      },
+      "response": [
+        {
+          "name": "Synthetic price preview · DELIVERY_STATE",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/key-value-stores/{{resultStore}}/records/DELIVERY_STATE",
+            "description": "Use the default result store of an existing authorized run. Read only."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"receipt\":{\"decision\":\"REVIEW\",\"events\":0,\"findings\":2,\"manifestSha256\":\"e4b178e029e2f42f306a8863749b3aaf865bdead262f41082ede142783c3205b\",\"mode\":\"preview\",\"replay\":false,\"runId\":\"Synthetic12345678\",\"units\":2},\"run\":\"Synthetic12345678\",\"stage\":\"complete\"}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    },
+    {
+      "name": "Check file sizes and digests",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://api.apify.com/v2/key-value-stores/{{resultStore}}/records/MANIFEST",
+        "description": "Use the default result store of an existing authorized run. Read only."
+      },
+      "response": [
+        {
+          "name": "Synthetic price preview · MANIFEST",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/key-value-stores/{{resultStore}}/records/MANIFEST",
+            "description": "Use the default result store of an existing authorized run. Read only."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"files\":{\"baseline.json\":{\"sha256\":\"a2be9a4700d00de1231dee63dbfca32e8143b7e8bde414803aee0d128ba30fd3\",\"size\":340},\"buyers.csv\":{\"sha256\":\"2db3749f9b90d668296ec953fc2b147e70526ac372cfc415bc9f8ac948dd1651\",\"size\":242},\"offers.json\":{\"sha256\":\"d33e6394eb127735c9ae23ed45a8803c3c780014678033c0060d9a8241365a28\",\"size\":413}},\"mode\":\"preview\",\"product\":\"product-price-tracker-and-stock-monitor\",\"runId\":\"Synthetic12345678\"}",
+          "_postman_previewlanguage": "json"
+        }
+      ]
+    }
+  ]
+}

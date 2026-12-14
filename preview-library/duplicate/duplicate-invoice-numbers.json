@@ -1,0 +1,30 @@
+{
+  "mode": "preview",
+  "keyFields": [
+    "vendor",
+    "invoice"
+  ],
+  "sources": [
+    {
+      "label": "ap",
+      "rows": [
+        {
+          "vendor": "V01",
+          "invoice": "001",
+          "total": "94.00"
+        },
+        {
+          "vendor": "V02",
+          "invoice": "001",
+          "total": "94.00"
+        },
+        {
+          "vendor": "V01",
+          "invoice": "001",
+          "total": "90.00"
+        }
+      ]
+    }
+  ],
+  "rightsConfirmed": true
+}

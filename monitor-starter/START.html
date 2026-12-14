@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Check a product price or website change · BeyondForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 20px 70px;background:#f4f6fb;color:#142443;max-width:970px;font:16px/1.53 system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 0 18px;font-size:14px;font-weight:650}header b{letter-spacing:1.6px}header span{color:#196953}
+h1{font-size:clamp(28px,5vw,41px);line-height:1.13;letter-spacing:-1.6px;margin:.4em 0}h2{font-size:21px;margin:.2em 0 .4em}
+p{margin:.5em 0 1em}section{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}article,aside{background:white;border:1px solid #d5deed;border-radius:16px;padding:22px;min-width:0}
+label{display:block;font-weight:650;margin:12px 0 5px}input,textarea,select{padding:10px;font:inherit;width:100%;border:1px solid #9faec4;border-radius:8px;color:inherit;background:white}
+textarea{font:14px/1.45 ui-monospace,monospace;resize:vertical}small{display:block;color:#435575;margin-top:6px;line-height:1.5}button,a{font:inherit;font-weight:650;color:#144ebb}button{border:none;background:#164fb8;border-radius:8px;color:white;padding:11px 15px;cursor:pointer;margin:8px 4px 0 0}
+button:hover{background:#0b3577}button.alt{color:#144491;background:#e6eeff}a{display:inline-block;margin:12px 0}input[type=checkbox]{width:auto;margin:0 6px 0 0}label.check{font-size:14px;font-weight:500}output{display:block;font-weight:650;color:#973716;overflow-wrap:anywhere;margin-top:10px}ol{padding-left:22px}li{margin:10px 0}
+aside{background:#edf4ff}details{margin-top:16px}summary{cursor:pointer;font-weight:bold}code{overflow-wrap:anywhere}#next{padding:18px 22px;background:#123059;color:white;margin-top:16px;border-radius:14px}#next p{margin-bottom:0}#next a{color:white}
+@media(max-width:710px){section{grid-template-columns:1fr}article,aside{padding:16px}}
+</style>
+<header><b>BEYONDFORGE</b><span>Offline · no sign-in here</span></header>
+<h1>What changed on your website?</h1>
+<p>Try your own pages first. This tool prepares the input locally. Only you can start a check in Apify.</p>
+<section><article>
+<h2>1. Choose your report</h2>
+<label for="product">I want to check</label>
+<select id="product"><option value="price">Product prices and stock</option><option value="knowledge">Website content for a search index</option></select>
+<p id="need"></p>
+<label for="pages">Authorized page URLs</label>
+<textarea spellcheck="false" id="pages" rows="4" placeholder="https://shop.example.org/bag"></textarea>
+<small>One or two public pages on the same site, one per line. Use full HTTPS paths without query strings, logins or secrets.</small>
+<div id="targetBox"><details><summary>Optional price target</summary>
+<label for="currency">Currency on both pages</label><input id="currency" maxlength="3" placeholder="EUR">
+<label for="goal">Target per product</label><input id="goal" inputmode="decimal" placeholder="24.95"></details></div>
+<label class="check"><input type="checkbox" id="rights">I have permission to process these pages.</label>
+<button id="prepare">Prepare preview</button><button class="alt" id="sample">Use a built-in sample</button>
+<output role="status" id="status"></output>
+</article><aside>
+<h2>2. Run the preview</h2>
+<ol><li>Copy the input below. Open the Actor and replace everything in <strong>Input → JSON</strong>.</li>
+<li>Keep <strong>preview</strong> and paid consent off. Check Limited permissions, private storage and the <strong>USD 0.12</strong> maximum. Preview has no report event. Platform usage can apply.</li>
+<li>Click <strong>Start</strong> once in Apify. <span id="result"></span></li></ol>
+<label for="payload">Your input</label>
+<textarea id="payload" readonly placeholder="Prepare a preview first" rows="4"></textarea>
+<button id="copy">Copy input</button><button class="alt" id="download">Save JSON</button>
+<br><a id="open" target="_blank" rel="noopener noreferrer">Open Actor ↗</a></aside></section>
+<div id="next"><h2>Need a daily comparison?</h2>
+<p>Keep the same pages and set up Monitor on a paying account. One completed report costs USD 0.12 for up to 50 static pages, even if nothing changed. Four reports cost USD 0.48. A 31-day daily check costs USD 3.72 before resource and scheduler charges. This file never schedules or bills a run.</p>
+<a href="https://github.com/DarkSpike83/beyondforge-workflow-examples/tree/main/monitor-starter" target="_blank" rel="noopener noreferrer">Read the setup guide ↗</a></div>
+<details><summary>Optional · Verify downloaded files from an existing run</summary>
+<p>Choose MANIFEST from the original private run, then all the files it lists with their original names. Checks size and SHA-256 locally, including empty files. Use the trusted manifest from Apify. No file leaves this page.</p>
+<label for="manifest">Original MANIFEST</label><input id="manifest" type="file">
+<label for="files">Files listed in that manifest</label><input id="files" type="file" multiple>
+<button id="verify">Verify files</button><output role="status" id="checked"></output></details>
+<script>
+'use strict';
+const presets={"knowledge":{"sample":{"pages":[{"demo":"\u003cmain>\u003cnav>Skip\u003c/nav>\u003ch1>Returns\u003c/h1>\u003cp>You can return an unused item within 14 days.\u003c/p>\u003c/main>","url":"https://demo.invalid/item-1"},{"demo":"\u003cmain>\u003cnav>Skip\u003c/nav>\u003ch1>Shipping\u003c/h1>\u003cp>We dispatch every Friday.\u003c/p>\u003c/main>","url":"https://demo.invalid/item-2"}],"sample":true},"slug":"website-content-extractor-for-rag-updates"},"price":{"sample":{"pages":[{"currency":"EUR","demo":{"currency":"EUR","name":"Canvas bag 1","price":"20","sku":"BAG-1","stock":"InStock"},"expectedPrice":"18","url":"https://demo.invalid/item-1"},{"demo":{"currency":"EUR","name":"Canvas bag 2","price":"34","sku":"BAG-2","stock":"OutOfStock"},"url":"https://demo.invalid/item-2"}],"sample":true},"slug":"product-price-tracker-and-stock-monitor"}};
+function preview(product,lines,rights,currency='',target=''){
+  if(!['price','knowledge'].includes(product)||rights!==true)throw Error('Confirm you have permission to process this site.');
+  const raw=lines.trim().split(/\r?\n/).map(x=>x.trim());
+  if(!raw[0]||raw.length>2||new Set(raw).size!==raw.length)throw Error('Enter one or two different pages.');
+  const asking=product==='price'&&!!(currency||target);
+  if(asking&&(!/^[A-Z]{3}$/.test(currency)||!/^(?:[1-9]\d{0,10}|0)(?:\.\d{1,4})?$/.test(target)||+target<=0))throw Error('Enter a three-letter currency and a positive target, or leave both empty.');
+  let site;
+  const pages=raw.map((url,i)=>{
+    const error='Line '+(i+1)+' needs a canonical public HTTPS path on the same site.';
+    if(url.length<12||url.length>1024||!/^https:\/\/[a-z0-9.-]+\/[a-zA-Z0-9_./~-]*$/.test(url)||/apify_api_|\/(?:access[-_]?token|password|secret|session|api[-_]?key)\b/i.test(url))throw Error(error);
+    let u;try{u=new URL(url)}catch{throw Error(error)}
+    const h=u.hostname;
+    if(u.href!==url||u.pathname.includes('//')||h.length>253||! /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(h)||/\.(local|localhost|internal|corp|lan|home|arpa|onion|invalid|example|test|localdomain)$|(^|\.)apify\.(com|actor|net)$/.test(h)||(site&&site!==h))throw Error(error);
+    site=h;return asking?{url,currency,expectedPrice:target}:{url}
+  });
+  return {mode:'preview',acceptCharge:false,data:{site,rightsConfirmed:true,pages}}
+}
+if(typeof document!=='undefined'){
+ const el=id=>document.getElementById(id), msg=s=>el('status').textContent=s;
+ const clear=()=>{el('payload').value='';msg('')};
+ const product=()=>el('product').value;
+ const show=a=>{el('payload').value=JSON.stringify(a,null,2);msg(a.data.sample?'Synthetic sample ready. No site will be read.':'Ready. Apify will check access and page structure when you start.')};
+ const render=()=>{
+  clear();const price=product()==='price';
+  el('targetBox').hidden=!price;el('rights').checked=false;
+  el('need').textContent=price?'Each page needs one Product with a SKU, price, currency and availability in static JSON-LD.':'Use pages with readable paragraphs in a main or article section. No JavaScript rendering.';
+  el('result').textContent=price?'Open buyers.csv in Output. Check availability and any price flags.':'Open sources.csv and upsert.ndjson. Review possible removals before changing your index.';
+  el('open').href='https://apify.com/beyondforge/'+presets[product()].slug;
+  el('open').textContent=price?'Open Product Price Tracker ↗':'Open Website Content Extractor ↗';
+ };
+ document.querySelector('article').oninput=clear;
+ el('product').onchange=render;render();
+ el('prepare').onclick=()=>{clear();try{show(preview(product(),el('pages').value,el('rights').checked,el('currency').value.trim().toUpperCase(),el('goal').value.trim().replace(',','.')))}catch(e){msg(e.message)}};
+ el('sample').onclick=()=>show({mode:'preview',acceptCharge:false,data:presets[product()].sample});
+ el('copy').onclick=async()=>{const p=el('payload');if(!p.value)return msg('Prepare a preview first.');try{await navigator.clipboard.writeText(p.value);msg('Copied. Paste into Input → JSON.')}catch{p.select();msg('Press Ctrl+C or Command+C to copy.')}};
+ el('download').onclick=()=>{if(!el('payload').value)return msg('Prepare a preview first.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([el('payload').value],{type:'application/json'}));a.download=product()+'-preview.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+}
+async function verifyDownloads(manifest, files, digest){
+ const allowed=['product-price-tracker-and-stock-monitor','website-content-extractor-for-rag-updates'];
+ if(!allowed.includes(manifest?.product)||!['monitor','preview','professional'].includes(manifest.mode)||!/^[a-zA-Z0-9]{17}$/.test(manifest.runId)||!manifest.files||Array.isArray(manifest.files))throw Error('Use the original MANIFEST from one supported run.');
+ const list=Object.entries(manifest.files);
+ if(!list.length||list.length>20||files.length!==list.length||new Set(files.map(x=>x.name)).size!==files.length)throw Error('Select exactly the files listed in MANIFEST, once each.');
+ let total=0;
+ for(const [key,record] of list){
+  if(!/^[a-z0-9-]+\.(json|ndjson|csv)$/.test(key)||!/^[a-f0-9]{64}$/.test(record?.sha256)||!Number.isSafeInteger(record.size)||record.size<0)throw Error('Unexpected manifest entry.');
+  const f=files.find(x=>x.name===key);total+=record.size;
+  if(!f||f.size!==record.size||total>24000000)throw Error('Missing file or different size for '+key+'.');
+  if(await digest(await f.arrayBuffer())!==record.sha256)throw Error('The bytes differ for '+key+'.');
+ }
+ return list.length+' files match the selected manifest for '+manifest.runId+'.';
+}
+if(typeof document!=='undefined'){
+ const pick=k=>document.getElementById(k);
+ const invalidate=()=>pick('checked').textContent='';
+ for(const name of ['manifest','files'])pick(name).onchange=invalidate;
+ pick('verify').onclick=async()=>{
+  invalidate();
+  const f=pick('manifest').files[0],items=Array.from(pick('files').files);
+  try{
+   if(!f||f.size>100000||!items.length)throw Error('Select the manifest and the exact files listed inside it.');
+   const v=await verifyDownloads(JSON.parse(await f.text()),items,async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(v=>v.toString(16).padStart(2,'0')).join(''));
+   if(f===pick('manifest').files[0]&&items.every((e,i)=>e===pick('files').files[i])&&items.length===pick('files').files.length)pick('checked').textContent=v;
+  }catch(e){pick('checked').textContent=e instanceof SyntaxError?'The selected file is not a JSON manifest.':e.message}
+ };
+}
+
+</script></html>

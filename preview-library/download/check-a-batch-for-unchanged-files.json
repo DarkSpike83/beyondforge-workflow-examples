@@ -1,0 +1,37 @@
+{
+  "mode": "preview",
+  "data": {
+    "site": "demo.invalid",
+    "files": [
+      {
+        "id": "manual",
+        "url": "https://demo.invalid/manual.pdf"
+      },
+      {
+        "id": "stock",
+        "url": "https://demo.invalid/stock.csv"
+      }
+    ],
+    "sample": true,
+    "rightsConfirmed": true,
+    "previous": {
+      "version": 1,
+      "host": "demo.invalid",
+      "items": {
+        "manual": {
+          "ext": "pdf",
+          "url": "https://demo.invalid/manual.pdf",
+          "sha256": "6c3c71bed8d3d3423ec0b724bd5c436658fffd5ae6ce3db39bdcbca020595a88"
+        },
+        "stock": {
+          "ext": "csv",
+          "url": "https://demo.invalid/stock.csv",
+          "sha256": "36307f39058a38ddb50398eaa60d1cb68c538f74a1ca3ec05250cfa9088637d1"
+        }
+      },
+      "digest": "fef6457131b5024c889400d83414824378c475c65d5adcaf1e1bc14a7126dde2"
+    },
+    "changesOnly": true
+  },
+  "acceptCharge": false
+}

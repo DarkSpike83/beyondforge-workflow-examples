@@ -1,0 +1,19 @@
+{
+  "mode": "preview",
+  "data": {
+    "site": "demo.invalid",
+    "files": [
+      {
+        "id": "notice",
+        "url": "https://demo.invalid/notice.txt"
+      },
+      {
+        "id": "copy",
+        "url": "https://demo.invalid/copy.txt"
+      }
+    ],
+    "sample": true,
+    "rightsConfirmed": true
+  },
+  "acceptCharge": false
+}

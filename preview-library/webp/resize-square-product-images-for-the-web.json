@@ -1,0 +1,14 @@
+{
+  "mode": "preview",
+  "data": {
+    "example": "3",
+    "rightsConfirmed": true,
+    "widths": [
+      160,
+      320,
+      640,
+      1024
+    ]
+  },
+  "acceptCharge": false
+}

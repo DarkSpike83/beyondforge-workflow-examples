@@ -1,0 +1,3 @@
+actions,sku,name,currency,priorPrice,price,delta,target,priorStock,stock,url
+ABOVE_TARGET,BAG-1,Canvas bag 1,EUR,,20,,18,,InStock,https://demo.invalid/item-1
+UNAVAILABLE,BAG-2,Canvas bag 2,EUR,,34,,,,OutOfStock,https://demo.invalid/item-2

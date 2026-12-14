@@ -1,0 +1,25 @@
+{
+  "mode": "preview",
+  "keyFields": [
+    "accountId"
+  ],
+  "sources": [
+    {
+      "label": "crm",
+      "rows": [
+        {
+          "accountId": "A01",
+          "tier": "standard"
+        },
+        {
+          "accountId": "A01",
+          "tier": "gold"
+        },
+        {
+          "tier": "trial"
+        }
+      ]
+    }
+  ],
+  "rightsConfirmed": true
+}
