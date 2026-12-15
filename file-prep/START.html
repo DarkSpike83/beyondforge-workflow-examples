@@ -252,7 +252,8 @@ function prepare(){
  if(pdf){
   const max=batch.length*(payload.documents[0].pages?.length||(pro?60:3));
   step='At 256 MB, allow up to USD '+(max*.0015+.00005).toFixed(5)+' in events for up to '+max+' extracted pages. Check memory, cap and price. An undersized cap can stop delivery.';
- }else step=(pro?'Set Maximum cost per run to exactly USD '+rule.rate+'.':'Leave Preview on and Accept charge off. If a minimum run budget is required, set USD '+rule.rate+'.');
+ }else if(task==='ocr'&&pro)step='Open Run options. Type 0.12 in Maximum cost per run, even if a grey 0.12 is already shown. Leave No maximum limit off. Confirm the value stays in the field after you press Tab.';
+ else step=(pro?'Set Maximum cost per run to exactly USD '+rule.rate+'.':'Leave Preview on and Accept charge off. If a minimum run budget is required, set USD '+rule.rate+'.');
  showInput(payload,rule.scope,step+' Start once. '+rule.result)
 }
 if(typeof document!=='undefined'&&document.getElementById)init();
