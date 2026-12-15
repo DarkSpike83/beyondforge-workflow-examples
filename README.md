@@ -26,7 +26,7 @@ Start with a catalog export, two lists from one supplier, a corrected feed entry
 
 Download the HTML file with **Download raw file** and open the saved copy in a browser. On phones, use a browser that runs local HTML, or switch to desktop if your file viewer only shows a preview.
 
-- [Prepare two supplier price lists](supplier-workbench/own-data-preview.html) to review price and stock changes. Local checks are free. Comparing two custom lists requires a paying Apify account and costs USD 0.85 per completed report.
+- [Prepare two supplier price lists](supplier-workbench/own-data-preview.html) to review price and stock changes or [upload the two files directly on Apify](supplier-workbench/TUTORIAL.md#start-with-two-files). Local checks are free. Comparing two custom lists requires a paying Apify account and costs USD 0.85 per completed report.
 - [Prepare an invoice image, product photo or digital PDF](file-prep/START.html). Try one image in OCR or WebP preview without a report fee. A professional batch costs USD 0.12 for OCR or USD 0.09 for WebP. PDF text extraction uses credits even on Free.
 
 Both pages work offline. They prepare the input without uploading files. Check the preview and price, then use **Copy input** and **Open Apify**. Replace the entire JSON example in your own private workspace. Check the cost cap and start once. Original documents can contain metadata. Protect downloaded inputs and clear clipboard history on shared devices. Check Apify for any additional account or storage charges.

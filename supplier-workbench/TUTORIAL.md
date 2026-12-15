@@ -2,6 +2,15 @@
 
 A retailer receives a new catalog from the same wholesaler each morning. Before updating the shop, the buyer wants to know which products disappeared, which came back in stock and whether a higher price is actually for a larger pack. This example leaves the shop untouched.
 
+## Start with two files
+
+For occasional imports, open [Supplier on Apify](https://apify.com/beyondforge/supplier-catalog-reconciliation). Try these synthetic exports from one supplier. Download [the earlier price list](catalog-2026-11-30.csv) and [the new price list](catalog-2026-12-15.csv). Keep the original text so that SKU 00019 keeps its zeros.
+
+1. Clear the demo selection. Under **Your two files**, upload Previous and New to one dedicated private Apify storage. Select that same storage for Read access and confirm your rights. Keep purchase controls off. A paying account is required for custom files.
+2. Run **Check files** and open **Storage → Key-value store → review.html**. Confirm that the earlier price is EUR 10.90 and the new price is EUR 11.50. There is no comparison fee for this step. Platform and storage costs may apply.
+3. Only for a full audit, choose **Compare** and approve USD 0.85. Check the maximum charge before starting. The completed sample flags SKU 00019 as out of stock, BA-10 as back in stock and XL-3 for a currency check. No second event for overlapping flags. A clean comparison costs the same.
+4. Save the new revision for next time. Use unique filenames. Confirm dates, mapped columns and units again if the layout changes. To prepare both files offline first, use [the local column checker](own-data-preview.html). For recurring jobs use the workflow below and keep one record of each submitted revision pair.
+
 ## Try the local example
 
 Import [the parent workflow](supplier-export-parent.json) into a private n8n project. Select **Test workflow** at the manual trigger. The sample path prepares the input locally and ends at **Preview the child input**. It makes no external requests. Both lists contain five rows from the fictional Orchard supplier. The exported revision is 2. [Example data](synthetic-export.json)
