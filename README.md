@@ -2,6 +2,10 @@
 
 Start with a catalog export, two lists from one supplier, a corrected feed entry or a migration crawl. Choose Python or an importable n8n template, review the sample output and connect the matching BeyondForge Actor.
 
+> **[See invoice OCR catch a $12.50 discrepancy](invoice-ocr/)**
+>
+> The invoice total adds up, but one line is wrong. Compare the scan with the extracted rows and see what to check before entering the purchase. No account needed to view the example.
+
 **Try two pages** · [Check a product price or decide which pages to reindex](monitor-starter/README.md). Prepare a preview offline and verify the downloaded files. No API key is needed for the starter.
 
 **Need sample data?** [Pick one of 33 preview inputs](preview-library/README.md) for duplicate rows, invoices, app reviews, downloads, responsive images or CRM imports.

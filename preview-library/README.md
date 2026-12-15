@@ -1,5 +1,9 @@
 # Try a catalog, document or file workflow
 
+> **[Try the invoice OCR demo before your first run](../invoice-ocr/)**
+>
+> See how a buyer can spot a quantity mismatch without retyping the invoice. Compare three synthetic scans with the extracted rows and download the CSV files for review.
+
 Choose a problem below. The link opens a synthetic input you can inspect before using it. The heading opens the matching Apify Store page. You do not need a private integration to try these examples.
 
 1. Copy the full JSON from the example. In the linked Actor, choose **Input → JSON** and replace the entire input.
@@ -23,7 +27,7 @@ Tested input for 0.1.2. Use the preview only. The run ceiling for this example i
 
 ## [Purchase Order and Invoice OCR with Line Checks](https://apify.com/beyondforge/purchase-order-and-invoice-ocr)
 
-Tested input for 0.1.2. Use the preview only. The run ceiling for this example is USD 0.12.
+All five inputs were tested locally with the **0.2.1 OCR engine**. Each returns **REVIEW**. Open `checks.csv` to see why. Use **Preview** with paid consent off and set the run ceiling to **USD 0.12**.
 
 - [Find an invoice total that does not balance](ocr/find-an-invoice-total-that-does-not-balance.json) — Extract invoice data and flag a total that disagrees with the printed amounts and tax. Expected sample result — REVIEW.
 - [Check quantity against a printed line amount](ocr/check-quantity-against-a-printed-line-amount.json) — Compare quantity times unit price with the printed extension and inspect the source line. Expected sample result — REVIEW.
