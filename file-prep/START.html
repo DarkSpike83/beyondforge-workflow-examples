@@ -17,6 +17,11 @@
 <div id="pdfset" hidden><label>Pages per document (optional, e.g. 1, 3)<input id="pages" value="1" maxlength="320" placeholder="Leave empty only if the whole PDF fits your page limit"></label></div>
 </section>
 <section class="box"><h2><span class="n">2</span>Select your files</h2><div class="drop"><label><span id="droptext">Drag files here or choose from your device</span><input id="files" type="file" multiple accept="image/png,image/jpeg"></label></div>
+<div id="ocrTools">
+<p><button type="button" id="pastePage" aria-describedby="pasteHelp">Paste a scan here</button></p>
+<p class="hint" id="pasteHelp">Focus the button and press Ctrl+V or ⌘V to replace the batch with one image. Nothing reads your clipboard in the background. For a scanned PDF, export the complete page as PNG or JPEG locally first. Each page is treated as a separate document. Avoid other people’s data in screenshots.</p>
+<details><summary>What happens to product descriptions?</summary><p>Keep the table header, item codes and totals in view. For example, use SKU, Description, Qty, Unit Price and Amount. Check described rows against the scan. These need review even when the arithmetic agrees. Look in evidence.json for descriptions and any explicitly labelled supplier hint. Check a supplier against your own records before posting a bill.</p></details>
+</div>
 <div class="bar"><small>Each selection replaces the previous batch.</small><button id="sample">Use a synthetic example</button></div><div class="status" id="status" role="status"></div><div id="list"></div>
 <p class="hint">Only sequential IDs are exported. The files themselves may contain personal data, location tags or hidden metadata. Remove sensitive content before selection. Use only material authorized for processing on Apify.</p></section>
 <section class="box"><h2><span class="n">3</span>Review &amp; prepare</h2>
@@ -27,7 +32,7 @@
 <div class="status" id="message" role="status" aria-live="polite"></div>
 <div id="next" hidden><h3>Finish on Apify</h3><ol>
 <li>Copy the prepared input. If copying is blocked, select the text below or save the JSON and open it locally.</li>
-<li>Open Apify, sign in and choose <strong>Input → JSON</strong>. Replace the entire example with the copied text. This sends your data to Apify. Check workspace privacy first.</li>
+<li>Open Apify, sign in and choose <strong>Input → JSON</strong>. Replace the entire JSON example. For invoice OCR, pasting the full input into the smaller Form field for <code>data</code> will fail with <code>unknown_field</code>. This sends your data to Apify. Check workspace privacy first.</li>
 <li id="lastStep"></li></ol><div class="actions"><button id="copy" class="primary">Copy input</button><button id="save">Save JSON</button><a id="open" class="action" target="_blank" rel="noopener noreferrer">Open Apify ↗</a></div>
 <div id="feedback" role="status" class="status"></div><details id="manual"><summary>Show input for manual copying</summary><textarea id="json" readonly rows="6" spellcheck="false" aria-label="Prepared JSON"></textarea></details></div>
 </section>
@@ -82,7 +87,7 @@ function init(){
   setup();invalidate()
 }
 const types={
- ocr:{scope:'AI5IPgzS5Rqiqckoz',count:30,rate:'0.12',limits:'Printed English · one invoice or purchase order per image. Keep the whole page upright. The local quality check flags risks and cannot guarantee accurate reading.',result:'Download orders.csv, items.csv, checks.csv and evidence.json from Storage → Key-value store. Review flags and totals against the originals.'},
+ ocr:{scope:'AI5IPgzS5Rqiqckoz',count:30,rate:'0.12',limits:'Printed English · one invoice or purchase order per image. Keep the whole page upright. The local quality check flags risks and cannot guarantee accurate reading.',result:'For product descriptions, check each REVIEW line against the original. Download orders.csv, items.csv, checks.csv and evidence.json from Storage → Key-value store. Review flags and totals against the originals.'},
  webp:{scope:'LLMTwBULnhugxqrig',count:24,rate:'0.09',limits:'One source photo per file. Output widths are capped at source width. Check file weight against your target before publishing.',result:'Download responsive.zip and snippets.txt from Storage → Key-value store. Check the sizes before publishing.'},
  pdf:{scope:'kdLRbOFI8lU7cdLWv',count:12,limits:'Digital, selectable text only. No OCR. Export password-free PDFs. Up to 1,000 pages in the source. Local checks cover size, signature and page choices. Page existence, encryption and readable text are checked by the Actor.',result:'Read the dataset by document ID and page. Inspect RUN_SUMMARY for empty or incomplete results.'}
 };
@@ -175,7 +180,7 @@ function change(){
  invalidate();serial++;batch=[];$('list').replaceChildren();note($('status'));$('files').value='';
  const {task,pro,rule,pdf}=config();
  $('mode').options[0].textContent=pdf?'Free limits · metered per page':'Preview · one image';
- $('pdfset').hidden=!pdf;$('webset').hidden=task!=='webp';
+ $('ocrTools').hidden=task!=='ocr';$('pdfset').hidden=!pdf;$('webset').hidden=task!=='webp';
  $('files').accept=pdf?'application/pdf,.pdf':'image/png,image/jpeg,.png,.jpg,.jpeg';
  $('limits').textContent=rule.limits+' '+(pdf?(pro?'12 files · 2 MB each · 60 pages per file':'1 file · 120 KB · 3 pages')+' · 4 MB JSON overall.':maxFiles(task,pro)+' file(s) · PNG or JPEG up to 3 MB each, 48–6,000 px per side, 9 MP each and 45 MP combined. Encoded data up to '+(pro?'8 MB.':'2.5 MB.')+' Allow about one third extra for encoding.');
  if(pdf)cost('USD 0.0015 per extracted page + start fee','Actor start costs USD 0.00005 per GB of memory, minimum one unit. Three extracted pages at 256 MB cost USD 0.00455 in events. Free plan credits can be used.','I understand PDF processing uses credits, even on Free.');
@@ -193,6 +198,7 @@ async function loadFiles(files){
    encoded+=4*Math.ceil(file.size/3);
    need(encoded<=(pdf?4000000:pro?8000000:2500000),'Too much encoded data. Split your files or reduce their size.');
    const u=new Uint8Array(await file.arrayBuffer());if(serial!==token)return;
+   if(task==='ocr'&&u[0]===37&&u[1]===80&&u[2]===68&&u[3]===70)reject('Export the complete PDF page locally as PNG or JPEG for OCR. For selectable text choose Digital PDF text by page.');
    checkFile(u,task,pro);
    const id=(pdf?'pdf':'image')+'-'+String(at).padStart(2,'0'),row=document.createElement('div'),label=document.createElement('span');
    label.textContent=id+' · '+file.name+' · '+u.length.toLocaleString('en-US')+' bytes';
@@ -217,6 +223,18 @@ function setup(){
  $('mode').onchange=change;$('task').onchange=change;
  $('pages').oninput=$('widths').oninput=()=>{invalidate();if(!batch.length)note($('status'),'Select the files after choosing your settings.')};
  bindDrop($('files'),loadFiles);
+ $('pastePage').onclick=()=>note($('status'),'With this button focused, paste one PNG or JPEG. Pasting replaces the selection.');
+ $('pastePage').onpaste=async e=>{
+  if($('task').value!=='ocr')return;
+  e.preventDefault();
+  const files=Array.from(e.clipboardData?.files||[]);
+  if(batch.length&&!confirm('Replace the current batch with the pasted scan?'))return;
+  $('files').value='';
+  if(files.length!==1||!['image/png','image/jpeg'].includes(files[0].type)){
+   change();note($('status'),'Paste one PNG or JPEG, or choose an image file. Previous selection cleared.','bad');return;
+  }
+  await loadFiles(files);
+ };
  $('sample').onclick=()=>{
   if(batch.length&&!confirm('Replace your current batch with a synthetic page?'))return;
   const c=document.createElement('canvas');c.width=1000;c.height=880;
