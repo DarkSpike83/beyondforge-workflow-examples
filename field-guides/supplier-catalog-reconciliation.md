@@ -1,5 +1,7 @@
 # Price list comparison for two exports from the same supplier
 
+**[Compare two supplier files on Apify](https://apify.com/beyondforge/supplier-catalog-reconciliation)** · [View the upload guide and example files](../file-prep/README.md). Paying account for your files. No comparison event for Check files. USD 0.85 for a completed comparison or full paid demo.
+
 Compare the last accepted supplier catalog against its replacement by SKU, so a buyer can review price increases and decreases before import.
 
 ![Supplier Catalog Reconciliation — worked example](figures/supplier-catalog-reconciliation.png)

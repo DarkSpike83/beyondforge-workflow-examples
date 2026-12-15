@@ -12,11 +12,13 @@ Choose a problem below. The link opens a synthetic input you can inspect before 
 
 Only use data you may process. These examples use synthetic data or built-in fixtures. No entries are verified as active phone lines. OCR needs manual review. Review analysis uses supplied metadata. These are downloadable inputs, separate from Apify Example Tasks.
 
+**[Upload a file directly on Apify](../file-prep/README.md)** · Try a sample, check the price and see what to download for eight common jobs. No JSON editing required.
+
 For your own data, [prepare two supplier lists](../supplier-workbench/own-data-preview.html) or [choose images and PDFs](../file-prep/START.html). Download the raw HTML and open it locally. Review pricing before using your Apify account.
 
 ## [Dataset Duplicate Review | CSV & JSON Conflict Report](https://apify.com/beyondforge/dataset-duplicate-review)
 
-Tested input for 0.1.2. Use the preview only. The run ceiling for this example is USD 0.99.
+Locally checked with 0.2.1. Use the preview only. The run ceiling for this example is USD 0.99.
 
 - [Review duplicate SKUs before a catalog import](duplicate/duplicate-sku-review.json) — Two prices under one SKU. Both offers must be reviewed. Expected sample result — 1 ready, 2 held, 0 identical repeats.
 - [Remove identical CSV records before upload](duplicate/csv-duplicate-rows.json) — Drop exact copies on an order and line key; retain distinct items. Expected sample result — 2 ready, 0 held, 1 identical repeats.
@@ -37,7 +39,7 @@ All five inputs use redesigned sample documents. We checked all five locally wit
 
 ## [Google Play Review Analysis by App Version](https://apify.com/beyondforge/google-play-review-analysis)
 
-Tested input for 0.1.1. Use the preview only. The run ceiling for this example is USD 0.09.
+Locally checked with 0.2.1. Use the preview only. The run ceiling for this example is USD 0.09.
 
 - [Prioritize unanswered Google Play reviews](reviews/prioritize-unanswered-google-play-reviews.json) — Prepare a support queue for low ratings. Keep the latest reply status when two exports overlap. Expected sample result — INBOX.
 - [Check the sample behind a mobile app rating drop](reviews/check-the-sample-behind-a-mobile-app-rating-drop.json) — Show when there are too few reviews for a version comparison, even if the apparent difference looks large. Expected sample result — SMALL_SAMPLE.
@@ -57,7 +59,7 @@ Tested input for 0.1.1. Use the preview only. The run ceiling for this example i
 
 ## [Responsive Image Generator with WebP and srcset](https://apify.com/beyondforge/responsive-image-generator)
 
-Tested input for 0.1.2. Use the preview only. The run ceiling for this example is USD 0.09.
+Locally checked with 0.2.1. Use the preview only. The run ceiling for this example is USD 0.09.
 
 - [Build responsive images with width-based srcset](webp/build-responsive-images-with-width-based-srcset.json) — Create a three-width WebP set, then read the width descriptors, actual byte counts and HTML snippet. Expected sample result — READY.
 - [Convert a transparent PNG to WebP](webp/convert-a-transparent-png-to-webp.json) — Keep the alpha channel in each resized image and check the decoded dimensions before packaging. Expected sample result — READY.
@@ -68,7 +70,7 @@ Tested input for 0.1.2. Use the preview only. The run ceiling for this example i
 
 ## [Phone Number Formatter & CRM Import Check](https://apify.com/beyondforge/phone-number-formatter-crm)
 
-Tested input for 0.0.3. Use the preview only. The run ceiling for this example is USD 0.09.
+Locally checked with 0.1.1. Use the preview only. The run ceiling for this example is USD 0.09.
 
 - [Convert US phone numbers to E.164 format](phone/convert-us-phone-numbers-to-e-164-format.json) — Convert US numbers from CSV to E.164 while keeping the original CRM record IDs. Expected sample result — READY.
 - [Check UK phone number format before import](phone/check-uk-phone-number-format-before-import.json) — Review London numbers with and without a trunk prefix. Keep a suspect international prefix out of the import. Expected sample result — REVIEW.

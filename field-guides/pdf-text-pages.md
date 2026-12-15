@@ -1,5 +1,7 @@
 # Use a PDF to text API to preserve a page reference in a handoff
 
+**[Select a PDF and choose the pages on Apify](https://apify.com/beyondforge/pdf-text-pages)** · [View the upload guide and example files](../file-prep/README.md). USD 0.00005 per start at 256 MB plus USD 0.0015 per delivered page, even on Free. Free allows one PDF and up to three pages.
+
 Extract a cited page from a text-layer PDF and retain its page number when handing document text to search, operations or editorial review.
 
 ![PDF Text Pages — worked example](figures/pdf-text-pages.png)

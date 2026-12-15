@@ -8,6 +8,8 @@ Start with a catalog export, two lists from one supplier, a corrected feed entry
 
 **Try two pages** · [Check a product price or decide which pages to reindex](monitor-starter/README.md). Prepare a preview offline and verify the downloaded files. No API key is needed for the starter.
 
+**[Upload a file directly on Apify](file-prep/README.md)** · Try a sample, check the price and see what to download for eight common jobs. No JSON editing required.
+
 **Need sample data?** [Pick one of 33 preview inputs](preview-library/README.md) for duplicate rows, invoices, app reviews, downloads, responsive images or CRM imports.
 
 **New to BeyondForge?** [Explore the Actor field guides](field-guides/README.md) for examples, sample inputs and prices. For Italian insurance intermediaries, open the [guida alla verifica dell’iscrizione RUI di una società](field-guides/rui-ivass/guida-italiana.md).

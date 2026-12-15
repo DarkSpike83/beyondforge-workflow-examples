@@ -1,5 +1,7 @@
 # Nested JSON to CSV with a stable warehouse handoff
 
+**[Upload a JSON or JSON Lines file on Apify](https://apify.com/beyondforge/json-csv-export)** · [View the upload guide and example files](../file-prep/README.md). USD 0.00005 per start at 256 MB plus USD 0.006 per delivered table, even on Free. Free allows one table of up to 15 records.
+
 Flatten nested inventory records into a predictable two-column CSV and preserve zero stock for downstream warehouse imports.
 
 ![JSON CSV Export — worked example](figures/json-csv-export.png)
