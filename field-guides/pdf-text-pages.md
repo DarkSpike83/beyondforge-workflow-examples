@@ -4,6 +4,10 @@ Extract a cited page from a text-layer PDF and retain its page number when handi
 
 ![PDF Text Pages — worked example](figures/pdf-text-pages.png)
 
+## Start with your own PDF
+
+[Download the local file picker](../file-prep/START.html) using **Download raw file** and open it in a browser. Select **Digital PDF text by page**. Page 1 is selected initially. Choose only pages that exist in every PDF. This requires selectable text. For a scanned invoice, export one page as a PNG and choose OCR instead. PDF processing uses credits even on Free.
+
 ## Try the example
 
 1. Open the attached JSON fixture. It carries an authorized two-page digital PDF as Base64 and requests page 2.

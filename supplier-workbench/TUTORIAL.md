@@ -27,7 +27,11 @@ The existing reconciliation engine produced one occurrence of each of the seven 
 
 ## Can I test my own file first?
 
-Open the [offline format check](own-data-preview.html) in your browser and select one to five representative rows from a normalized catalog. It checks basic formatting locally. The hosted Actor's free previews use six synthetic catalogs. A complete paid audit adds comparison, coverage and recorded results. [Public Actor and pricing](https://apify.com/beyondforge/supplier-catalog-reconciliation) · [Free SKU example](https://apify.com/beyondforge/supplier-catalog-reconciliation/examples/supplier-price-comparison-by-sku)
+1. Open [Prepare two CSV files](own-data-preview.html), choose **Download raw file** and open the saved file in a browser. The page works offline. Try the example locally first.
+2. Select two complete, successive exports from the same supplier. Use CSV or TSV in UTF-8 with a header, up to 100 columns and 5,000 rows per file. Each file must fit 16 MiB and the prepared input must fit 4 MiB. Keep leading zeros in SKUs.
+3. Check both suggested mappings and the first row. Choose between ambiguous matches. Use integer quantities, a three-letter currency and a decimal price without thousands separators. Select the decimal mark for each file. Include units and pack sizes on both sides when available. Resolve conflicting duplicates before comparing.
+4. Check your rights and cost. **Prepare Apify input** runs locally. **Copy input**, then **Open Apify**. In your private workspace replace the entire input under **JSON**. Pasting transfers your selected fields to Apify. Set the run cap to USD 0.85 and start once. A completed custom comparison costs USD 0.85 even if there are no changes. The example prepared here is also custom input. Use the [built-in demo](https://apify.com/beyondforge/supplier-catalog-reconciliation) for a preview without a report fee.
+5. Under **Storage → Key-value store** read **REPORT** and **RUN_SUMMARY**. Check exceptions before repricing. Keep the latest accepted list as your next baseline.
 
 **Can I compare prices from two competing suppliers?** This workflow expects successive exports from one supplier, matched by exact SKU. Maintain separate streams when a retailer buys from multiple suppliers.
 

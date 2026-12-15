@@ -18,6 +18,15 @@ Start with a catalog export, two lists from one supplier, a corrected feed entry
 | [Set up RSS feed monitoring for edits to published entries](tutorials/02-rss-corrections-with-checkpoints.md) | [RSS Revision Ledger](https://apify.com/beyondforge/rss-revision-ledger) · [Headline correction example](https://apify.com/beyondforge/rss-revision-ledger/examples/detect-rss-title-edits) | A revised title returns `REVIEW_CHANGES`. The next identical capture returns `UNCHANGED`. |
 | [Use a redirect mapping tool to catch migration regressions](tutorials/03-migration-release-gate.md) | [Migration Redirect Audit](https://apify.com/beyondforge/migration-redirect-audit) · [Temporary redirect example](https://apify.com/beyondforge/migration-redirect-audit/examples/audit-temporary-redirects-after-migration) | A 301 becoming a 302 keeps the release on hold. A synthetic preview yields `DEMO_ONLY`. |
 
+## Start with your own files
+
+Download the HTML file with **Download raw file** and open the saved copy in a browser. On phones, use a browser that runs local HTML, or switch to desktop if your file viewer only shows a preview.
+
+- [Prepare two supplier price lists](supplier-workbench/own-data-preview.html) to review price and stock changes. Local checks are free. Comparing two custom lists requires a paying Apify account and costs USD 0.85 per completed report.
+- [Prepare an invoice image, product photo or digital PDF](file-prep/START.html). Try one image in OCR or WebP preview without a report fee. A professional batch costs USD 0.12 for OCR or USD 0.09 for WebP. PDF text extraction uses credits even on Free.
+
+Both pages work offline. They prepare the input without uploading files. Check the preview and price, then use **Copy input** and **Open Apify**. Replace the entire JSON example in your own private workspace. Check the cost cap and start once. Original documents can contain metadata. Protect downloaded inputs and clear clipboard history on shared devices. Check Apify for any additional account or storage charges.
+
 ## Import a complete n8n workflow
 
 Start with the Merchant workflow if your team checks a catalog after every export. Each template calls the linked Actor directly and records the outcome before returning a routing decision. Download the JSON, import it in n8n and follow its setup guide. Keep the exported workflows inactive until you have configured your own accounts and reviewed your spending limit.
@@ -69,7 +78,7 @@ You can use, adapt and distribute the contents of this repository commercially u
 A case changes from USD 12 for six units to USD 18 for twelve. While the sticker price rose, a buyer needs the pack size before deciding whether the supplier increased unit cost. The [worked comparison](supplier-workbench/TUTORIAL.md) follows this SKU and five others across two exports from the same supplier.
 
 - [Open the n8n parent workflow](supplier-workbench/supplier-export-parent.json) to read an authorized export and pass the checked rows to your private Supplier child. Its manual example runs locally without starting an Actor.
-- [Check the format of your own sample](supplier-workbench/own-data-preview.html) by downloading the HTML file and opening it locally. Your browser checks one to five rows without uploading the file.
+- [Prepare your own comparison](supplier-workbench/own-data-preview.html) with up to 5,000 rows per list.
 - [Try the free SKU demo](https://apify.com/beyondforge/supplier-catalog-reconciliation/examples/supplier-price-comparison-by-sku). A full custom report on an eligible account costs USD 0.85 for the completed comparison.
 
 BeyondForge maintains these integration examples and operates the [Supplier Catalog Reconciliation Actor](https://apify.com/beyondforge/supplier-catalog-reconciliation).

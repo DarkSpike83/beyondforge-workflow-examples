@@ -1,58 +1,90 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'; object-src 'none'; worker-src 'none'"><meta name="description" content="Check SKU, stock, price and currency fields in two samples from the same supplier. Your files stay in your browser.">
-<title>CSV Validator for Supplier Price Lists | BeyondForge</title><style>:root{color-scheme:light;font-family:"Source Sans 3","Segoe UI",sans-serif;color:#172e34;background:#f2f5f3;line-height:1.5}
-*{box-sizing:border-box}body{margin:0}main{width:min(100% - 2rem,54rem);margin:2.6rem auto 4rem}
-header{margin-bottom:1.5rem}.brand{font-weight:750;color:#195c52;letter-spacing:.01em}
-h1{font-size:clamp(1.9rem,5vw,3rem);letter-spacing:-.045em;line-height:1.1;margin:.55rem 0 .8rem}
-h2,legend{font-size:1.15rem;font-weight:700;margin:0 0 .35rem}p{margin:.4rem 0 .8rem}
-form{background:white;border:1px solid #c9d8d4;border-radius:.85rem;padding:clamp(1rem,4vw,2rem)}
-fieldset{margin:0;padding:0;border:0;min-width:0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}
-.card{background:#f5f8f6;border:1px solid #dbe5df;border-radius:.55rem;padding:1rem}
-.hint,small{color:#445c61;font-size:.92rem}label{display:block;margin:.5rem 0 .22rem;font-weight:600}
-input,button,select{max-width:100%;font:inherit}input[type=file]{width:100%;font-size:.91rem}
-input[type=file]::file-selector-button,select,input[type=text]{color:#163e38;border:1px solid #9bb5aa;border-radius:.3rem;background:white;padding:.36rem .5rem}
-input[type=text]{width:100%}.check{display:flex;gap:.55rem;align-items:flex-start;margin:1rem 0;font-weight:500}
-.check input{margin:.36rem 0 0;accent-color:#14624f}
-.mapping,.legacy{margin-top:1rem}.mapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.3rem .7rem}
-summary{cursor:pointer;color:#115948;font-weight:650}summary:hover{text-decoration:underline}
-.legacy{border-top:1px solid #d9e4df;padding-top:1rem}.actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1.2rem}
-button{cursor:pointer;border-radius:.4rem;border:1px solid #16674f;background:#16674f;color:#fff;font-weight:650;padding:.55rem .95rem}
-button.secondary{background:white;color:#195549;border:1px solid #aac1ba}
-:focus-visible{outline:3px solid #185fa3;outline-offset:3px}output{display:block;margin-top:1rem}
-output:not(:empty){border-left:.28rem solid #2d7054;background:#e9f4ed;padding:.7rem .85rem}
-output[data-state=error]{background:#fff1e8;border-color:#b84d21;color:#6f3016}
-footer{margin:1rem .1rem;color:#385155;font-size:.95rem}code{font-family:Consolas,monospace;font-size:.95em}
-@media(max-width:40rem){main{margin-top:1.3rem}.cards{grid-template-columns:1fr}}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer"><title>Supplier CSV comparison · BeyondForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142f3e;background:#f3f6f7;font:16px/1.53 system-ui,sans-serif;overflow-wrap:anywhere}main,header>div{max-width:1070px;margin:auto;padding:20px 24px}header{background:#102e3e;color:white}header>div,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.logo{display:flex;align-items:center;gap:10px;font-weight:760;letter-spacing:-.4px;font-size:20px}.tag,small{font-size:13px;font-weight:620}.tag{color:#93ebd4}.intro{margin:10px 0 22px;max-width:760px}h1{font-size:clamp(28px,4vw,40px);line-height:1.13;letter-spacing:-1.25px;margin:12px 0}h2,h3{font-size:20px;letter-spacing:-.35px;margin:0 0 9px}h3{font-size:17px}p{margin:6px 0 14px}small,.hint,details{color:#485f6c}.hint,li,.status{font-size:14px}.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.box{background:#fff;border-radius:16px;border:1px solid #d5e0e5;padding:22px;box-shadow:0 3px 7px #183a4a05;margin-bottom:16px}.grid>.box{min-width:0}.n{display:inline-block;vertical-align:2px;text-align:center;border-radius:9px;background:#d9f5ee;color:#006653;font-size:14px;min-width:30px;padding:4px 7px;margin-right:8px}label,summary{font-size:14px;font-weight:650}summary{cursor:pointer}label{display:block}input,select,textarea,button,.action,input::file-selector-button{max-width:100%;font:inherit;border:1px solid #aebfc7;border-radius:9px;background:white;color:#13394d;padding:10px;min-height:44px}input:not([type=checkbox]),select,textarea{width:100%;font-size:16px;display:block;margin:4px 0 9px}input[type=checkbox]{min-height:0;width:19px;height:19px;vertical-align:middle;accent-color:#006c5b;margin:0 7px 3px 0}.check{margin:14px 0}button,.action,input::file-selector-button{cursor:pointer;display:inline-block;font-size:15px;font-weight:650;padding:10px 17px;text-decoration:none}.primary{background:#006b5c;border-color:#006b5c;color:white}.action{color:white;background:#143b50}button:hover,.action:hover{box-shadow:0 0 0 3px #79babc55}button:disabled{opacity:.55;cursor:default}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c67308;outline-offset:3px}input[type=file]{padding:7px;background:#fff;border:0;font-size:14px}.drop{padding:16px 10px 8px;border:2px dashed #9abbbf;background:#f6fbfb;border-radius:12px;text-align:center;margin:10px 0 15px}.drag{background:#daf6eb;border-color:#087563}.status{border-left:4px solid #0a7960;border-radius:5px;padding:10px 12px;color:#0c5749;background:#e6f8f2;margin:10px 0;white-space:pre-line}.warn{border-color:#b5650c;background:#fff4db;color:#754002}.bad{border-color:#b33138;background:#fff0ee;color:#912530}.status:empty,[hidden]{display:none!important}.price{font-weight:750;color:#006657}a{color:#00685b}details{padding:10px 0}li{margin:7px 0}ol{padding-left:22px}#next{border-top:1px solid #d6e0e5;margin-top:18px;padding-top:18px}#json{font:13px/1.4 monospace}footer{font-size:13px;color:#465f6c;padding:0 4px 20px}#list{max-height:350px;overflow:auto}.tile{display:flex;align-items:center;gap:12px;padding:8px;border-bottom:1px solid #dee7ea;font-size:14px}.tile canvas{max-width:78px;max-height:80px}.pair>label{min-width:0}.actions{display:flex;flex-wrap:wrap;gap:10px}#price{color:#006756;font-weight:680}
+@media(max-width:710px){.grid,.pair{grid-template-columns:1fr;gap:0}main,header>div{padding:14px}.box{padding:16px}.actions>*{width:100%;text-align:center}.bar{gap:7px}}
 </style></head>
-<body><main><header><div class="brand">BeyondForge</div><h1>CSV Validator for Supplier Price Lists</h1><p>Check SKU, stock, price and currency fields in two samples from the same supplier. Your files stay in your browser.</p></header>
-<form id="sample-form" autocomplete="off"><p class="hint">Local files only · UTF-8 CSV · up to 25 data rows per file · 64 KiB combined</p>
-<div class="cards"><section class="card"><h2>Previous price list</h2><p class="hint">A sample of the earlier catalog.</p><label for="baseline">Select CSV</label><input type="file" id="baseline" accept=".csv,text/csv">
-<label for="baseline-delim">Delimiter</label><select id="baseline-delim"><option value=",">Comma</option><option value=";">Semicolon</option><option value="tab">Tab</option></select>
-<details class="mapping"><summary>Map custom headers</summary><p class="hint">Enter the exact header from this file. A blank field uses the placeholder name.</p><div class="mapgrid"><div><label for="baseline-sku">SKU</label><input type="text" id="baseline-sku" placeholder="sku" maxlength="128"></div><div><label for="baseline-stock">Stock</label><input type="text" id="baseline-stock" placeholder="stock" maxlength="128"></div><div><label for="baseline-price">Price</label><input type="text" id="baseline-price" placeholder="price" maxlength="128"></div><div><label for="baseline-currency">Currency</label><input type="text" id="baseline-currency" placeholder="currency" maxlength="128"></div><div><label for="baseline-unit">Unit (optional)</label><input type="text" id="baseline-unit" placeholder="unit" maxlength="128"></div><div><label for="baseline-packSize">Pack size (optional)</label><input type="text" id="baseline-packSize" placeholder="packSize" maxlength="128"></div></div></details></section><section class="card"><h2>New price list</h2><p class="hint">A sample of the next delivery from the same supplier.</p><label for="incoming">Select CSV</label><input type="file" id="incoming" accept=".csv,text/csv">
-<label for="incoming-delim">Delimiter</label><select id="incoming-delim"><option value=",">Comma</option><option value=";">Semicolon</option><option value="tab">Tab</option></select>
-<details class="mapping"><summary>Map custom headers</summary><p class="hint">Enter the exact header from this file. A blank field uses the placeholder name.</p><div class="mapgrid"><div><label for="incoming-sku">SKU</label><input type="text" id="incoming-sku" placeholder="sku" maxlength="128"></div><div><label for="incoming-stock">Stock</label><input type="text" id="incoming-stock" placeholder="stock" maxlength="128"></div><div><label for="incoming-price">Price</label><input type="text" id="incoming-price" placeholder="price" maxlength="128"></div><div><label for="incoming-currency">Currency</label><input type="text" id="incoming-currency" placeholder="currency" maxlength="128"></div><div><label for="incoming-unit">Unit (optional)</label><input type="text" id="incoming-unit" placeholder="unit" maxlength="128"></div><div><label for="incoming-packSize">Pack size (optional)</label><input type="text" id="incoming-packSize" placeholder="packSize" maxlength="128"></div></div></details></section></div><label class="check"><input type="checkbox" id="allowed">I am authorized to use both exports and confirm that they came from the same supplier.</label>
-<div class="actions"><button type="button" id="validate">Check CSV samples</button><button type="reset" class="secondary">Clear files and settings</button></div>
-<details class="legacy"><summary>Check a single JSON sample instead</summary><p class="hint">Choose one to five rows with unique SKUs. Use integer stock, a decimal price string, a three-letter currency and optional unit and pack size.</p><label for="catalog">JSON sample, up to 32 KiB</label><input id="catalog" type="file" accept=".json,application/json"><div class="actions"><button type="button" id="check" class="secondary">Check JSON format</button></div></details>
-<output id="result" role="status" aria-live="polite"></output><noscript>Enable JavaScript in this local file to run the checks.</noscript></form>
-<footer>This tool checks whether each sample can be read by Supplier Catalog Reconciliation. The full Actor compares both complete catalogs and reports changes.</footer></main>
-<script>"use strict";
-const MAX_BYTES = 65536;
-const MAX_ROWS = 25;
-const $ = id => document.querySelector("#" + id);
-function reject(message) { throw new Error(message); }
-
-// CSV reader for small UTF-8 samples, including quoted newlines and doubled quotes.
+<body><header><div><span class="logo"><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path fill="#84e2c6" d="M1 2h28L24 9H8v5H1zM1 16h20l-5 7H8v7H1z"/></svg>BeyondForge</span><span class="tag">Local file preparation</span></div></header>
+<main><div class="bar"><small>APIFY INPUT BUILDER</small><button id="reset">Clear all</button></div>
+<div class="intro"><h1>Check two supplier price lists</h1><p>Choose two exports from the same supplier. Confirm the columns below, then prepare one comparison of prices, stock and missing SKUs. <a target="_blank" rel="noopener noreferrer" href="https://apify.com/beyondforge/supplier-catalog-reconciliation">Try the built-in demo ↗</a></p></div>
+<div class="bar"><span class="hint">UTF-8 CSV or TSV · Up to 5,000 rows per list · 4 MiB combined prepared input</span><button id="sample">Use example files</button></div>
+<div class="grid" style="margin-top:16px"><section class="box"><h2><span class="n">1</span>Previous list</h2><div class="drop"><label>Drop one file here or choose it<input id="file0" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"></label></div><div class="pair"><label>Separator<select id="delimiter0"><option value="auto">Detect automatically</option><option value=",">Comma</option><option value=";">Semicolon</option><option value="tab">Tab</option><option value="|">Vertical bar</option></select></label><label>Price decimal<select id="decimal0"><option value=".">Point · 12.50</option><option value=",">Comma · 12,50</option></select></label></div><div class="status" id="status0" role="status"></div><div class="pair" id="map0"></div><div id="first0" class="hint"></div></section><section class="box"><h2><span class="n">2</span>Latest list</h2><div class="drop"><label>Drop one file here or choose it<input id="file1" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"></label></div><div class="pair"><label>Separator<select id="delimiter1"><option value="auto">Detect automatically</option><option value=",">Comma</option><option value=";">Semicolon</option><option value="tab">Tab</option><option value="|">Vertical bar</option></select></label><label>Price decimal<select id="decimal1"><option value=".">Point · 12.50</option><option value=",">Comma · 12,50</option></select></label></div><div class="status" id="status1" role="status"></div><div class="pair" id="map1"></div><div id="first1" class="hint"></div></section></div>
+<section class="box"><h3>Price tolerance</h3><div class="pair"><label>Ignore price changes up to (%)<input type="text" id="tolerance" value="0" inputmode="decimal" maxlength="10"></label><p class="hint">Use the same currency and unit basis for each SKU. Stock must be a whole number. Check for missing leading zeros before exporting a spreadsheet.</p></div><p class="hint">Only mapped columns are included. Choose the correct price column and avoid thousands separators. A comma in 1,250 can mean 1.25 or 1250.</p></section>
+<section class="box"><h2><span class="n">3</span>Review &amp; prepare</h2>
+<p id="price"></p><p id="details" class="hint"></p>
+<label class="check"><input id="rights" type="checkbox">Both exports are authorized, from the same supplier, and I have checked the columns.</label>
+<label class="check" id="fee"><input id="agree" type="checkbox"><span id="feeText"></span></label>
+<button class="primary" id="prepare">Prepare Apify input</button>
+<div class="status" id="message" role="status" aria-live="polite"></div>
+<div id="next" hidden><h3>Finish on Apify</h3><ol>
+<li>Copy the prepared input. If copying is blocked, select the text below or save the JSON and open it locally.</li>
+<li>Open Apify, sign in and choose <strong>Input → JSON</strong>. Replace the entire example with the copied text. This sends your data to Apify. Check workspace privacy first.</li>
+<li id="lastStep"></li></ol><div class="actions"><button id="copy" class="primary">Copy input</button><button id="save">Save JSON</button><a id="open" class="action" target="_blank" rel="noopener noreferrer">Open Apify ↗</a></div>
+<div id="feedback" role="status" class="status"></div><details id="manual"><summary>Show input for manual copying</summary><textarea id="json" readonly rows="6" spellcheck="false" aria-label="Prepared JSON"></textarea></details></div>
+</section>
+<footer>Files stay in this browser during preparation. No token, sign-in or automatic run. Protect the exported input as carefully as the original files. Clear clipboard and downloads after use. Opening Apify uses its own terms, plan and platform charges. After an uncertain start, inspect Runs before trying again.</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function reject(reason){throw new Error(reason)}
+const need=(ok,message)=>{if(!ok)reject(message)};
+function note(el,text='',kind=''){el.textContent=text;el.className='status '+kind}
+const bytes=value=>new TextEncoder().encode(JSON.stringify(value)).length;
+function bindDrop(input,load){
+  const area=input.parentElement;
+  input.onchange=()=>{if(input.files.length)load([...input.files])};
+  area.ondragover=e=>{e.preventDefault();area.classList.add('drag')};
+  area.ondragleave=()=>area.classList.remove('drag');
+  area.ondrop=e=>{e.preventDefault();area.classList.remove('drag');input.value='';load([...e.dataTransfer.files])};
+}
+function cost(amount,detail,consent){
+  $('price').textContent=amount;$('details').textContent=detail;$('fee').hidden=!consent;$('feeText').textContent=consent||'';
+}
+function invalidate(){
+  $('next').hidden=true;$('manual').open=false;$('json').value='';$('open').removeAttribute('href');
+  $('agree').checked=false;$('rights').checked=false;note($('message'));note($('feedback'));
+}
+function showInput(payload,path,last){
+  $('json').value=JSON.stringify(payload);$('open').href='https://console.apify.com/actors/'+path+'/input';
+  $('lastStep').textContent=last;$('next').hidden=false;
+  note($('message'),'Ready · '+bytes(payload).toLocaleString('en-US')+' bytes. Nothing has been uploaded or charged.');
+}
+function init(){
+  for(const id of ['rights','agree'])$(id).onchange=()=>{if(!$(id).checked)invalidate()};
+  $('reset').onclick=()=>{invalidate();location.reload()};
+  $('prepare').onclick=()=>{
+    try{
+      need($('rights').checked,'Confirm your right to use these files.');
+      need($('fee').hidden||$('agree').checked,'Review and accept the charge before preparing this input.');
+      prepare();
+    }catch(e){$('next').hidden=true;$('json').value='';note($('message'),e.message,'bad')}
+  };
+  $('copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText($('json').value);note($('feedback'),'Copied. Paste into the JSON tab on Apify.')}
+    catch{$('manual').open=true;$('json').select();note($('feedback'),'Copy the selected text using your device controls.','warn')}
+  };
+  $('save').onclick=()=>{
+    const a=document.createElement('a'),u=URL.createObjectURL(new Blob([$('json').value],{type:'application/json'}));
+    a.href=u;a.download='apify-input.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),15000);
+  };
+  document.addEventListener('dragover',e=>e.preventDefault());
+  document.addEventListener('drop',e=>e.preventDefault());
+  window.addEventListener('pageshow',e=>{if(e.persisted)invalidate()});
+  setup();invalidate()
+}
+const MAX_ROWS=5000;
 function parseCsv(text, delimiter) {
-  if (![",", ";", "\t"].includes(delimiter)) reject("Choose a supported delimiter.");
+  if (![",", ";", "\t", "|"].includes(delimiter)) reject("Choose a supported delimiter.");
   const rows = [];
   let row = [], cell = "", state = "start";
-  function field() { row.push(cell); cell = ""; state = "start"; }
+  function field() { if(row.length>=100)reject("Use up to 100 columns."); row.push(cell); cell = ""; state = "start"; }
   function record() {
     field();
     if (row.length > 100) reject("Use at most 100 columns.");
     rows.push(row); row = [];
-    if (rows.length > MAX_ROWS + 1) reject("Select up to 25 data rows per file.");
+    if (rows.length > MAX_ROWS + 1) reject("Select up to 5,000 data rows per file.");
   }
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
@@ -81,127 +113,116 @@ function parseCsv(text, delimiter) {
   if (data.some(r => r.length !== header.length)) reject("A data row has a different width from the header.");
   return {header, data};
 }
-function checkedHeaders(header, required, allowed) {
-  if (required.some(name => !header.includes(name))) reject("A required column is missing. Check the headers and mapping.");
-  if (allowed && header.some(name => !allowed.includes(name))) reject("Remove unsupported columns from this sample.");
+
+const fields={
+ sku:['SKU','sku','productsku','itemid','productid','itemcode','productcode','partnumber','suppliersku','productnumber','articlecode','codice','codicearticolo','codiceprodotto','artikelnummer','referencia','reference'],
+ price:['Unit price','price','unitprice','cost','netprice','unitcost','wholesaleprice','purchaseprice','prezzo','prezzounitario','prezzonetto','prix','precio','preis'],
+ currency:['Currency','currency','currencycode','valuta','ccy','devise','moneda','wahrung'],
+ stock:['Stock','stock','qty','quantity','available','instock','availablequantity','stockqty','onhand','inventory','quantityonhand','availability','quantita','giacenza','disponibilita','bestandsmenge'],
+ unit:['Unit (optional)','unit','uom','unitofmeasure','unita','um'],
+ packSize:['Pack size (optional)','packsize','unitsperpack','casepack','piecesperpack','pezzi']
+};
+function detect(text,delim='auto'){
+ if(delim!=='auto')return {...parseCsv(text,delim),delim};
+ const matches=[];
+ for(const d of [',',';','\t','|']){
+   try{const a=parseCsv(text,d);if(a.header.length>=4)matches.push({...a,delim:d})}catch{}
+ }
+ need(matches.length===1,'Select the separator explicitly. Check for four or more columns, consistent row widths and up to 5,000 rows.');return matches[0]
 }
-function rowObject(header, values) {
-  return new Map(header.map((name, i) => [name, values[i]]));
+function options(header,k){
+ const names=fields[k].slice(1);
+ return header.flatMap((h,i)=>names.includes(h.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,''))?[i]:[])
 }
-function equalDuplicates(map, key, value) {
-  const normalized = JSON.stringify(value);
-  if (map.has(key) && map.get(key) !== normalized) reject("Conflicting duplicate rows occur in one sample.");
-  map.set(key, normalized);
+function clean(sheet,map,dot){
+ const used=Object.values(map).filter(v=>v!=='');
+ need(new Set(used).size===used.length,'Use each column only once.');
+ for(const k of Object.keys(fields))need((['unit','packSize'].includes(k)&&map[k]==='')||(map[k]!==''&&sheet.header[Number(map[k])]!==undefined),'Choose a column for '+fields[k][0]+'.');
+ const seen=new Map();
+ const rows=sheet.data.map((values,i)=>{
+  const at='Record '+(i+1)+' · ',row={};
+  for(const k in fields)if(map[k]!=='')row[k]=values[Number(map[k])];
+  need([...row.sku].length>0&&[...row.sku].length<=128&&row.sku===row.sku.trim()&&!/[\p{C}\p{Zl}\p{Zp}]|[^\S ]/u.test(row.sku)&&![...row.sku].some(c=>c!==' '&&/\p{Zs}/u.test(c)),at+'check the SKU and surrounding spaces.');
+  need(/^[0-9]{1,12}$/u.test(row.stock),at+'stock must be a whole number (1–12 digits, no sign).');
+  row.stock=Number(row.stock);
+  need((dot===','?/^[0-9]{1,12}(,[0-9]{1,4})?$/:/^[0-9]{1,12}(\.[0-9]{1,4})?$/).test(row.price),at+'check the decimal selector, no thousands separators, up to 4 decimal places.');
+  row.price=row.price.replace(',','.');
+  need(/^[a-zA-Z]{3}$/.test(row.currency),at+'use a three-letter currency such as EUR.');row.currency=row.currency.toUpperCase();
+  if('unit' in row)need(/^[a-zA-Z][a-zA-Z0-9_-]{0,31}$/.test(row.unit),at+'invalid unit code.');
+  if('packSize' in row){need(/^[1-9]\d{0,5}$/.test(row.packSize),at+'use a pack size from 1 to 999999.');row.packSize=Number(row.packSize)}
+  const fp=JSON.stringify({...row,price:BigInt(row.price.split('.')[0]+(row.price.split('.')[1]||'').padEnd(4,'0')).toString(),unit:row.unit?.toLowerCase()});
+  need(!seen.has(row.sku)||seen.get(row.sku)===fp,at+'same SKU with conflicting fields. Resolve it in the source.');
+  seen.set(row.sku,fp);return row
+ });
+ return {rows,duplicates:rows.length-seen.size}
 }
-function fileFor(id) { return $(id).files[0]; }
-function limit(files) {
-  if (files.some(file => !file)) reject("Select both required CSV files.");
-  if (files.reduce((total, file) => total + file.size, 0) > MAX_BYTES)
-    reject("Use samples totalling at most 64 KiB.");
+function payloadFor(pair,tolerance){
+ need(/^\d{1,3}(\.\d{1,4})?$/.test(tolerance)&&Number(tolerance)<=100,'Tolerance must be 0 to 100. Use a decimal point and up to 4 decimal places.');
+ const payload={baseline:{rows:pair[0].rows},incoming:{rows:pair[1].rows},priceTolerancePercent:tolerance};
+ need(bytes(payload)<=4194304,'The prepared input exceeds 4 MiB. Use smaller complete lists or matched SKU groups on both sides.');
+ return payload
 }
-async function decode(file) {
-  let buffer;
-  try { buffer = await file.arrayBuffer(); } catch { reject("The selected sample could not be read."); }
-  try { return new TextDecoder("utf-8", {fatal: true}).decode(buffer); }
-  catch { reject("Export the sample as UTF-8."); }
+const filesW=[{},{}];
+function review(i){
+ invalidate();const b=filesW[i],first=$('first'+i);first.textContent='';b.out=null;
+ if(!b.sheet)return;
+ try{
+  const mapping={};
+  for(const k in fields){const field=$(k+i);need(field.value!=='?', 'Several possible columns for '+fields[k][0]+'. Choose the right one.');mapping[k]=field.value}
+  b.out=clean(b.sheet,mapping,$('decimal'+i).value);
+  const x=b.out.rows[0];
+  const info=b.out.duplicates?' · '+b.out.duplicates+' identical repeats counted once':'';
+  note($('status'+i),b.name+' · '+b.sheet.data.length+' rows · '+({',':'comma',';':'semicolon','\t':'tab','|':'bar'})[b.sheet.delim]+info,info?'warn':'');
+  first.textContent='First row · '+x.sku+' · '+x.currency+' '+x.price+' · stock '+x.stock;
+ }catch(e){note($('status'+i),e.message,'warn')}
 }
-let revision = 0;
-function clearFeedback() {
-  revision++;
-  $("result").textContent = "";
-  $("result").removeAttribute("data-state");
+function mapFile(i){
+ invalidate();const b=filesW[i],target=$('map'+i);target.replaceChildren();$('first'+i).textContent='';b.sheet=null;b.out=null;
+ if(!b.text){note($('status'+i),'Use a nonempty UTF-8 file.','bad');return}
+ try{
+ const sep=$('delimiter'+i).value;
+ b.sheet=detect(b.text,sep==='tab'?'\t':sep);
+ for(const k in fields){
+  const label=document.createElement('label'),select=document.createElement('select'),idx=options(b.sheet.header,k);
+  const optional=['unit','packSize'].includes(k);
+  label.textContent=fields[k][0];select.id=k+i;
+  if(idx.length>1)select.add(new Option('Choose between matches','?'));
+  select.add(new Option(optional?'Skip':'Choose a column',''));
+  b.sheet.header.forEach((v,n)=>select.add(new Option((idx.length>1&&idx.includes(n)?'• ':'')+v,String(n))));
+  select.value=idx.length>1?'?':idx.length===1?String(idx[0]):'';
+  select.onchange=()=>review(i);label.append(select);target.append(label)
+ }
+ review(i)
+ }catch(e){note($('status'+i),e.message,'bad')}
 }
-function bind(id, work) {
-  $(id).onclick = async () => {
-    clearFeedback();
-    const mine = revision;
-    let message, state;
-    try { message = await work(); state = "ok"; }
-    catch (error) { message = error.message; state = "error"; }
-    if (mine === revision) {
-      $("result").textContent = message;
-      $("result").setAttribute("data-state", state);
-    }
-  };
+async function setCsv(i,files){
+ invalidate();const b=filesW[i]={},file=files[0];
+ $('map'+i).replaceChildren();$('first'+i).textContent='';note($('status'+i),'Reading file…');
+ try{
+  need(files.length===1&&file.size>0&&file.size<=16777216,'Select one UTF-8 file up to 16 MiB. Remove unused columns if needed.');
+  b.name=file.name;b.text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());if(b!==filesW[i])return;
+  need(!b.text.includes('\0'),'Save as UTF-8 CSV first.');mapFile(i)
+ }catch(e){if(b===filesW[i]){b.text='';note($('status'+i),e instanceof TypeError?'Save your spreadsheet as CSV UTF-8 and retry.':e.message,'bad')}}
 }
-function bindForm() {
-  const form = $("sample-form");
-  form.oninput = clearFeedback;
-  form.onchange = clearFeedback;
-  form.onreset = clearFeedback;
-  form.onsubmit = e => e.preventDefault();
+function setup(){
+ for(const i of [0,1]){
+  bindDrop($('file'+i),files=>setCsv(i,files));
+  $('delimiter'+i).onchange=()=>mapFile(i);$('decimal'+i).onchange=()=>review(i);
+ }
+ $('tolerance').oninput=invalidate;
+ $('sample').onclick=()=>{
+  if(filesW.some(f=>f.text)&&!confirm('Replace your current selections with synthetic lists?'))return;
+  ['Product Code,Stock,Unit Price,Currency\n001,13,10.00,EUR\n002,7,9.95,EUR','SKU;Cost;Quantity;CCY\n001;11.30;0;EUR\n002;9.95;7;EUR'].forEach((text,i)=>{
+    $('file'+i).value='';$('decimal'+i).value='.';$('delimiter'+i).value='auto';
+    filesW[i]={name:'Example '+(i+1),text};mapFile(i)
+  })
+ };
+ cost('USD 0.85 per completed comparison · Paying Apify account required','Preparing the files is free. Even the local examples count as custom data if you run them. For the built-in example without a report fee, open the Actor and keep its demo settings.','I understand this prepares a paid report, even if there are no differences.');
 }
-const ROLES = ["sku", "stock", "price", "currency", "unit", "packSize"];
-function normalizePrice(value) {
-  if (typeof value !== "string" || !/^[0-9]{1,12}(?:\.[0-9]{1,4})?$/.test(value))
-    reject("Use nonnegative decimal prices with up to 12 whole and four fractional digits.");
-  const [whole, fractional = ""] = value.split(".");
-  const tail = fractional.replace(/0+$/, "");
-  return String(Number(whole)) + (tail ? "." + tail : "");
+function prepare(){
+ const pair=filesW.map(f=>f.out);need(pair.every(Boolean),'Check both lists and complete all column choices.');
+ const payload=payloadFor(pair,$('tolerance').value);
+ showInput(payload,'6LdV9Lku6qZCYYF5f','Set Maximum cost per run to USD 0.85. Confirm the price, then start once. In Storage → Key-value store open REPORT for exceptions and RUN_SUMMARY for the receipt. Use today’s latest export as the previous list next time.')
 }
-function normalizedItem(value) {
-  const {sku, stock, price, currency, unit, packSize} = value;
-  if (typeof sku !== "string" || !sku || [...sku].length > 128 || sku.trim() !== sku ||
-      /[\p{C}\p{Z}]/u.test(sku.replace(/ /g, ""))) reject("Check SKU length, spaces and printable characters.");
-  if (typeof stock !== "string" || !/^[0-9]{1,12}$/.test(stock)) reject("Use a nonnegative whole stock quantity of up to 12 digits.");
-  if (typeof currency !== "string" || !/^[A-Z]{3}$/.test(currency)) reject("Use a three-letter uppercase currency code.");
-  if (unit !== undefined && !/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(unit)) reject("Check optional unit codes.");
-  if (packSize !== undefined && !/^[1-9][0-9]{0,5}$/.test(packSize)) reject("Use a positive pack size of up to six digits.");
-  return [Number(stock), normalizePrice(price), currency, unit?.toLowerCase() ?? null, packSize === undefined ? null : Number(packSize)];
-}
-function sampleCatalog(text, delimiter, columns) {
-  const {header, data} = parseCsv(text, delimiter);
-  const names = ROLES.map(role => columns[role] || role);
-  if (names.some(name => [...name].length > 128) || new Set(names).size !== names.length)
-    reject("Map each catalog role to a distinct header of up to 128 characters.");
-  checkedHeaders(header, names.slice(0, 4));
-  for (let i = 4; i < names.length; i++)
-    if (columns[ROLES[i]] && !header.includes(names[i])) reject("A mapped optional column is missing.");
-  const skus = new Map();
-  for (const cells of data) {
-    const row = rowObject(header, cells);
-    const values = Object.fromEntries(ROLES.map((role, i) => [role, row.get(names[i])]));
-    equalDuplicates(skus, values.sku, normalizedItem(values));
-  }
-}
-function checkSample(rows) {
-  if (!Array.isArray(rows) || !rows.length || rows.length > 5) return "Use a JSON array of one to five rows.";
-  const seen = new Set();
-  try {
-    for (const row of rows) {
-      if (!row || !Number.isSafeInteger(row.stock) || typeof row.price !== "string" ||
-          (row.unit !== undefined && typeof row.unit !== "string") ||
-          (row.packSize !== undefined && !Number.isSafeInteger(row.packSize)))
-        reject("Use a numeric integer stock, a decimal price string and the documented optional fields.");
-      normalizedItem({...row, stock: String(row.stock),
-                      packSize: row.packSize === undefined ? undefined : String(row.packSize)});
-      if (seen.has(row.sku)) reject("Select unique SKUs for the five-row JSON example.");
-      seen.add(row.sku);
-    }
-  } catch (error) { return error.message; }
-  return "Sample format accepted. A paid audit compares two complete exports from this supplier.";
-}
-async function supplierCsv() {
-  if (!$("allowed").checked) reject("Confirm you can use both exports from the same supplier.");
-  const files = [fileFor("baseline"), fileFor("incoming")];
-  limit(files);
-  const settings = ["baseline", "incoming"].map(side => ({
-    delimiter: $(side + "-delim").value === "tab" ? "\t" : $(side + "-delim").value,
-    columns: Object.fromEntries(ROLES.map(role => [role, $(side + "-" + role).value]))
-  }));
-  for (const [i, file] of files.entries())
-    sampleCatalog(await decode(file), settings[i].delimiter, settings[i].columns);
-  return "Both samples passed header, row and field checks. The catalogs were checked separately. Comparing their stock, prices and assortment requires the full audit.";
-}
-bindForm();
-bind("validate", supplierCsv);
-bind("check", async () => {
-  const file = fileFor("catalog");
-  if (!file || file.size > 32768) reject("Choose a JSON sample of up to 32 KiB.");
-  let rows; const text = await decode(file);
-  try { rows = JSON.parse(text); } catch { reject("Use a valid JSON array."); }
-  const msg = checkSample(rows);
-  if (!msg.startsWith("Sample format accepted.")) reject(msg);
-  return msg;
-});
+if(typeof document!=='undefined'&&document.getElementById)init();
 </script></body></html>

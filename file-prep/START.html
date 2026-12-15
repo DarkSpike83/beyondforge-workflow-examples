@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer"><title>Prepare files for Apify · BeyondForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142f3e;background:#f3f6f7;font:16px/1.53 system-ui,sans-serif;overflow-wrap:anywhere}main,header>div{max-width:1070px;margin:auto;padding:20px 24px}header{background:#102e3e;color:white}header>div,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.logo{display:flex;align-items:center;gap:10px;font-weight:760;letter-spacing:-.4px;font-size:20px}.tag,small{font-size:13px;font-weight:620}.tag{color:#93ebd4}.intro{margin:10px 0 22px;max-width:760px}h1{font-size:clamp(28px,4vw,40px);line-height:1.13;letter-spacing:-1.25px;margin:12px 0}h2,h3{font-size:20px;letter-spacing:-.35px;margin:0 0 9px}h3{font-size:17px}p{margin:6px 0 14px}small,.hint,details{color:#485f6c}.hint,li,.status{font-size:14px}.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.box{background:#fff;border-radius:16px;border:1px solid #d5e0e5;padding:22px;box-shadow:0 3px 7px #183a4a05;margin-bottom:16px}.grid>.box{min-width:0}.n{display:inline-block;vertical-align:2px;text-align:center;border-radius:9px;background:#d9f5ee;color:#006653;font-size:14px;min-width:30px;padding:4px 7px;margin-right:8px}label,summary{font-size:14px;font-weight:650}summary{cursor:pointer}label{display:block}input,select,textarea,button,.action,input::file-selector-button{max-width:100%;font:inherit;border:1px solid #aebfc7;border-radius:9px;background:white;color:#13394d;padding:10px;min-height:44px}input:not([type=checkbox]),select,textarea{width:100%;font-size:16px;display:block;margin:4px 0 9px}input[type=checkbox]{min-height:0;width:19px;height:19px;vertical-align:middle;accent-color:#006c5b;margin:0 7px 3px 0}.check{margin:14px 0}button,.action,input::file-selector-button{cursor:pointer;display:inline-block;font-size:15px;font-weight:650;padding:10px 17px;text-decoration:none}.primary{background:#006b5c;border-color:#006b5c;color:white}.action{color:white;background:#143b50}button:hover,.action:hover{box-shadow:0 0 0 3px #79babc55}button:disabled{opacity:.55;cursor:default}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c67308;outline-offset:3px}input[type=file]{padding:7px;background:#fff;border:0;font-size:14px}.drop{padding:16px 10px 8px;border:2px dashed #9abbbf;background:#f6fbfb;border-radius:12px;text-align:center;margin:10px 0 15px}.drag{background:#daf6eb;border-color:#087563}.status{border-left:4px solid #0a7960;border-radius:5px;padding:10px 12px;color:#0c5749;background:#e6f8f2;margin:10px 0;white-space:pre-line}.warn{border-color:#b5650c;background:#fff4db;color:#754002}.bad{border-color:#b33138;background:#fff0ee;color:#912530}.status:empty,[hidden]{display:none!important}.price{font-weight:750;color:#006657}a{color:#00685b}details{padding:10px 0}li{margin:7px 0}ol{padding-left:22px}#next{border-top:1px solid #d6e0e5;margin-top:18px;padding-top:18px}#json{font:13px/1.4 monospace}footer{font-size:13px;color:#465f6c;padding:0 4px 20px}#list{max-height:350px;overflow:auto}.tile{display:flex;align-items:center;gap:12px;padding:8px;border-bottom:1px solid #dee7ea;font-size:14px}.tile canvas{max-width:78px;max-height:80px}.pair>label{min-width:0}.actions{display:flex;flex-wrap:wrap;gap:10px}#price{color:#006756;font-weight:680}
+@media(max-width:710px){.grid,.pair{grid-template-columns:1fr;gap:0}main,header>div{padding:14px}.box{padding:16px}.actions>*{width:100%;text-align:center}.bar{gap:7px}}
+</style></head>
+<body><header><div><span class="logo"><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path fill="#84e2c6" d="M1 2h28L24 9H8v5H1zM1 16h20l-5 7H8v7H1z"/></svg>BeyondForge</span><span class="tag">Local file preparation</span></div></header>
+<main><div class="bar"><small>APIFY INPUT BUILDER</small><button id="reset">Clear all</button></div>
+<div class="intro"><h1>Prepare files for Apify</h1><p>Choose a task, drop your files and review the cost. This page prepares the input locally. Processing starts only when you start the Actor on Apify.</p></div>
+<section class="box"><h2><span class="n">1</span>Choose your task</h2>
+<div class="pair"><label>Output<select id="task"><option value="ocr">Invoice &amp; purchase order OCR</option><option value="webp">Responsive WebP images</option><option value="pdf">Digital PDF text by page</option></select></label>
+<label>Plan &amp; mode<select id="mode"><option value="preview">Preview · one image</option><option value="professional">Professional · paying account</option></select></label></div>
+<p class="hint" id="limits"></p>
+<div id="webset" hidden><label>Target widths in pixels (up to 4, increasing)<input id="widths" value="360, 768, 1280" maxlength="24"></label></div>
+<div id="pdfset" hidden><label>Pages per document (optional, e.g. 1, 3)<input id="pages" value="1" maxlength="320" placeholder="Leave empty only if the whole PDF fits your page limit"></label></div>
+</section>
+<section class="box"><h2><span class="n">2</span>Select your files</h2><div class="drop"><label><span id="droptext">Drag files here or choose from your device</span><input id="files" type="file" multiple accept="image/png,image/jpeg"></label></div>
+<div class="bar"><small>Each selection replaces the previous batch.</small><button id="sample">Use a synthetic example</button></div><div class="status" id="status" role="status"></div><div id="list"></div>
+<p class="hint">Only sequential IDs are exported. The files themselves may contain personal data, location tags or hidden metadata. Remove sensitive content before selection. Use only material authorized for processing on Apify.</p></section>
+<section class="box"><h2><span class="n">3</span>Review &amp; prepare</h2>
+<p id="price"></p><p id="details" class="hint"></p>
+<label class="check"><input id="rights" type="checkbox">I have permission to process these files and have checked the selection.</label>
+<label class="check" id="fee"><input id="agree" type="checkbox"><span id="feeText"></span></label>
+<button class="primary" id="prepare">Prepare Apify input</button>
+<div class="status" id="message" role="status" aria-live="polite"></div>
+<div id="next" hidden><h3>Finish on Apify</h3><ol>
+<li>Copy the prepared input. If copying is blocked, select the text below or save the JSON and open it locally.</li>
+<li>Open Apify, sign in and choose <strong>Input → JSON</strong>. Replace the entire example with the copied text. This sends your data to Apify. Check workspace privacy first.</li>
+<li id="lastStep"></li></ol><div class="actions"><button id="copy" class="primary">Copy input</button><button id="save">Save JSON</button><a id="open" class="action" target="_blank" rel="noopener noreferrer">Open Apify ↗</a></div>
+<div id="feedback" role="status" class="status"></div><details id="manual"><summary>Show input for manual copying</summary><textarea id="json" readonly rows="6" spellcheck="false" aria-label="Prepared JSON"></textarea></details></div>
+</section>
+<footer>Files stay in this browser during preparation. No token, sign-in or automatic run. Protect the exported input as carefully as the original files. Clear clipboard and downloads after use. Opening Apify uses its own terms, plan and platform charges. After an uncertain start, inspect Runs before trying again.</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function reject(reason){throw new Error(reason)}
+const need=(ok,message)=>{if(!ok)reject(message)};
+function note(el,text='',kind=''){el.textContent=text;el.className='status '+kind}
+const bytes=value=>new TextEncoder().encode(JSON.stringify(value)).length;
+function bindDrop(input,load){
+  const area=input.parentElement;
+  input.onchange=()=>{if(input.files.length)load([...input.files])};
+  area.ondragover=e=>{e.preventDefault();area.classList.add('drag')};
+  area.ondragleave=()=>area.classList.remove('drag');
+  area.ondrop=e=>{e.preventDefault();area.classList.remove('drag');input.value='';load([...e.dataTransfer.files])};
+}
+function cost(amount,detail,consent){
+  $('price').textContent=amount;$('details').textContent=detail;$('fee').hidden=!consent;$('feeText').textContent=consent||'';
+}
+function invalidate(){
+  $('next').hidden=true;$('manual').open=false;$('json').value='';$('open').removeAttribute('href');
+  $('agree').checked=false;$('rights').checked=false;note($('message'));note($('feedback'));
+}
+function showInput(payload,path,last){
+  $('json').value=JSON.stringify(payload);$('open').href='https://console.apify.com/actors/'+path+'/input';
+  $('lastStep').textContent=last;$('next').hidden=false;
+  note($('message'),'Ready · '+bytes(payload).toLocaleString('en-US')+' bytes. Nothing has been uploaded or charged.');
+}
+function init(){
+  for(const id of ['rights','agree'])$(id).onchange=()=>{if(!$(id).checked)invalidate()};
+  $('reset').onclick=()=>{invalidate();location.reload()};
+  $('prepare').onclick=()=>{
+    try{
+      need($('rights').checked,'Confirm your right to use these files.');
+      need($('fee').hidden||$('agree').checked,'Review and accept the charge before preparing this input.');
+      prepare();
+    }catch(e){$('next').hidden=true;$('json').value='';note($('message'),e.message,'bad')}
+  };
+  $('copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText($('json').value);note($('feedback'),'Copied. Paste into the JSON tab on Apify.')}
+    catch{$('manual').open=true;$('json').select();note($('feedback'),'Copy the selected text using your device controls.','warn')}
+  };
+  $('save').onclick=()=>{
+    const a=document.createElement('a'),u=URL.createObjectURL(new Blob([$('json').value],{type:'application/json'}));
+    a.href=u;a.download='apify-input.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),15000);
+  };
+  document.addEventListener('dragover',e=>e.preventDefault());
+  document.addEventListener('drop',e=>e.preventDefault());
+  window.addEventListener('pageshow',e=>{if(e.persisted)invalidate()});
+  setup();invalidate()
+}
+const types={
+ ocr:{scope:'AI5IPgzS5Rqiqckoz',count:30,rate:'0.12',limits:'Printed English · one invoice or purchase order per image. Keep the whole page upright. The local quality check flags risks and cannot guarantee accurate reading.',result:'Download orders.csv, items.csv, checks.csv and evidence.json from Storage → Key-value store. Review flags and totals against the originals.'},
+ webp:{scope:'LLMTwBULnhugxqrig',count:24,rate:'0.09',limits:'One source photo per file. Output widths are capped at source width. Check file weight against your target before publishing.',result:'Download responsive.zip and snippets.txt from Storage → Key-value store. Check the sizes before publishing.'},
+ pdf:{scope:'kdLRbOFI8lU7cdLWv',count:12,limits:'Digital, selectable text only. No OCR. Export password-free PDFs. Up to 1,000 pages in the source. Local checks cover size, signature and page choices. Page existence, encryption and readable text are checked by the Actor.',result:'Read the dataset by document ID and page. Inspect RUN_SUMMARY for empty or incomplete results.'}
+};
+const maxFiles=(task,pro)=>pro?types[task].count:1;
+function pageOptions(text,pro){
+ if(!text.trim())return undefined;
+ const arr=text.split(',').map(x=>x.trim());
+ need(arr.length<=(pro?60:3)&&new Set(arr).size===arr.length&&arr.every(x=>/^[1-9]\d{0,3}$/.test(x)&&+x<=1000),'Choose distinct page numbers between 1 and 1000 within your page limit.');
+ return arr.map(Number)
+}
+function sizes(text){
+ const a=text.split(',').map(x=>x.trim());
+ need(a.length>=1&&a.length<=4&&a.every((x,i)=>/^[1-9]\d{1,3}$/.test(x)&&+x>=48&&+x<=2560&&(!i||+a[i-1]<+x)),'Use 1–4 increasing, unique widths between 48 and 2560.');
+ return a.map(Number)
+}
+function dimensions(u){
+ const v=new DataView(u.buffer,u.byteOffset,u.byteLength);
+ if(u.length>=33&&v.getUint32(0)===0x89504e47&&v.getUint32(4)===0x0d0a1a0a&&v.getUint32(8)===13&&v.getUint32(12)===0x49484452){
+  let end=false;
+  for(let p=8;p+12<=u.length;){
+   const type=v.getUint32(p+4),n=v.getUint32(p);
+   need(p+n+12<=u.length,'Truncated PNG.');
+   need(type!==0x6163544c,'Animated PNG is unsupported. Export a single frame.');
+   if(type===0x49454e44){end=true;break}p+=12+n
+  }
+  need(end,'Incomplete PNG.');return [v.getUint32(16),v.getUint32(20),'image/png']
+ }
+ if(u.length>8&&v.getUint16(0)===0xffd8){
+  let p=2;
+  while(p+9<u.length&&u[p]===255){
+   while(u[p]===255)p++;
+   const id=u[p++];if(id===218||id===217)break;
+   const n=v.getUint16(p);need(n>=2&&p+n<=u.length,'Damaged JPEG.');
+   if([192,193,194].includes(id)&&n>=8)return [v.getUint16(p+5),v.getUint16(p+3),'image/jpeg'];
+   p+=n
+  }
+ }
+ reject('Use one still PNG or standard JPEG. Convert HEIC, PDFs or other formats first.')
+}
+function shape(u,total){
+ const [w,h,type]=dimensions(u);
+ need(Math.min(w,h)>=48&&Math.max(w,h)<=6000&&w*h<=9000000,'Each side must be 48–6,000 px with at most 9 million pixels per image.');
+ need(w*h+total<=45000000,'Batch exceeds 45 million pixels. Reduce dimensions or split the selection.');
+ return {w,h,type}
+}
+function base64(u){
+ let b='';for(let i=0;i<u.length;i+=24576)b+=btoa(String.fromCharCode(...u.subarray(i,i+24576)));return b
+}
+function checkFile(u,task,pro){
+ if(task==='pdf'){
+  need(u.length>8&&u.length<=(pro?2000000:120000)&&String.fromCharCode(...u.slice(0,5))==='%PDF-'&&new TextDecoder().decode(u.slice(-1024)).includes('%%EOF'),'Use a complete, unencrypted PDF within your per-file limit.');
+ }else need(u.length>0&&u.length<=3000000,'Use an image up to 3 MB before encoding.')
+}
+function pack(task,pro,arr,extras){
+ need(arr.length>0&&arr.length<=maxFiles(task,pro),'Select a valid batch first.');
+ if(task==='pdf'){
+  const payload={documents:arr.map(f=>({...f,pages:pageOptions(extras,pro)}))};
+  need(bytes(payload)+2000<=4000000,'PDF input exceeds the 4 MB JSON budget. Split this batch.');return payload
+ }
+ const data={rightsConfirmed:true,images:arr};
+ if(task==='webp')data.widths=sizes(extras);
+ need(bytes(data)<=(pro?8000000:2500000),'Encoded data exceeds the '+(pro?'8 MB':'2.5 MB')+' limit. Reduce file sizes or use fewer images.');
+ return {mode:pro?'professional':'preview',data,acceptCharge:pro}
+}
+function quality(a,w,h){
+ let low=255,high=0;
+ for(let i=0;i<a.length;i+=4){const l=.299*a[i]+.587*a[i+1]+.114*a[i+2];low=Math.min(low,l);high=Math.max(high,l)}
+ need(high-low>=8,'The page appears blank or almost uniform. Check the original scan.');
+ return [Math.min(w,h)<700?'Small scan. Check digits at full size.':'',high-low<85?'Low contrast. Consider a clearer scan.':''].filter(Boolean).join(' ')
+}
+async function inspect(u,meta,ocr){
+ const image=new Image(),url=URL.createObjectURL(new Blob([u],{type:meta.type}));
+ try{
+  image.src=url;try{await image.decode()}catch{reject('The browser cannot decode this scan. Export a fresh JPEG or PNG.')}
+  const w=image.naturalWidth,h=image.naturalHeight;
+  need(w*h===meta.w*meta.h,'Image dimensions could not be verified.');
+  const canvas=document.createElement('canvas'),s=Math.min(1,600/Math.max(w,h));
+  canvas.width=Math.max(1,Math.round(w*s));canvas.height=Math.max(1,Math.round(h*s));
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  const warning=ocr?quality(ctx.getImageData(0,0,canvas.width,canvas.height).data,w,h):'';
+  return {canvas,warning,description:w+' × '+h+' px'}
+ }finally{URL.revokeObjectURL(url)}
+}
+let batch=[],serial=0;
+function config(){
+ const task=$('task').value,pro=$('mode').value==='professional';
+ return {task,pro,rule:types[task],pdf:task==='pdf'}
+}
+function change(){
+ invalidate();serial++;batch=[];$('list').replaceChildren();note($('status'));$('files').value='';
+ const {task,pro,rule,pdf}=config();
+ $('mode').options[0].textContent=pdf?'Free limits · metered per page':'Preview · one image';
+ $('pdfset').hidden=!pdf;$('webset').hidden=task!=='webp';
+ $('files').accept=pdf?'application/pdf,.pdf':'image/png,image/jpeg,.png,.jpg,.jpeg';
+ $('limits').textContent=rule.limits+' '+(pdf?(pro?'12 files · 2 MB each · 60 pages per file':'1 file · 120 KB · 3 pages')+' · 4 MB JSON overall.':maxFiles(task,pro)+' file(s) · PNG or JPEG up to 3 MB each, 48–6,000 px per side, 9 MP each and 45 MP combined. Encoded data up to '+(pro?'8 MB.':'2.5 MB.')+' Allow about one third extra for encoding.');
+ if(pdf)cost('USD 0.0015 per extracted page + start fee','Actor start costs USD 0.00005 per GB of memory, minimum one unit. Three extracted pages at 256 MB cost USD 0.00455 in events. Free plan credits can be used.','I understand PDF processing uses credits, even on Free.');
+ else cost(pro?'USD '+rule.rate+' for one verified report · Paying Apify account required':'Preview · no report fee',pro?'A report with warnings also counts. The Actor needs the exact run cap.':'Try one file. No report event is authorized in preview.',pro?'I authorize preparation for one USD '+rule.rate+' report on my account.':'');
+ $('sample').hidden=pdf;
+}
+async function loadFiles(files){
+ const token=++serial,{task,pro,pdf}=config();invalidate();batch=[];$('list').replaceChildren();
+ const next=[],view=[],warnings=[];let total=0,encoded=0,at=0;
+ try{
+  need(files.length&&files.length<=maxFiles(task,pro),'Select 1 to '+maxFiles(task,pro)+' file(s) for this mode.');
+  for(const file of files){
+   at++;note($('status'),'Checking file '+at+' of '+files.length+'…');
+   need(file.size>0&&file.size<=(pdf?(pro?2000000:120000):3000000),'File exceeds its size limit or is empty.');
+   encoded+=4*Math.ceil(file.size/3);
+   need(encoded<=(pdf?4000000:pro?8000000:2500000),'Too much encoded data. Split your files or reduce their size.');
+   const u=new Uint8Array(await file.arrayBuffer());if(serial!==token)return;
+   checkFile(u,task,pro);
+   const id=(pdf?'pdf':'image')+'-'+String(at).padStart(2,'0'),row=document.createElement('div'),label=document.createElement('span');
+   label.textContent=id+' · '+file.name+' · '+u.length.toLocaleString('en-US')+' bytes';
+   row.className='tile';
+   if(!pdf){
+    const meta=shape(u,total);total+=meta.w*meta.h;
+    const {canvas,warning,description}=await inspect(u,meta,task==='ocr');if(serial!==token)return;
+    row.append(canvas);label.textContent+=' · '+description;
+    if(warning){warnings.push(id);label.textContent+=' · '+warning}
+   }
+   const data=base64(u);
+   need(!next.some(p=>(p.base64||p.pdfBase64)===data),'The same file appears twice. Remove one copy.');
+   next.push(pdf?{id,pdfBase64:data}:{id,base64:data});row.append(label);view.push(row)
+  }
+  pack(task,pro,next,pdf?'1':'320');
+  if(token!==serial)return;
+  batch=next;$('list').replaceChildren(...view);
+  note($('status'),files.length+' file(s) · '+encoded.toLocaleString('en-US')+' encoded bytes'+(warnings.length?' · Review scan quality before sending.':' · Basic file checks passed.'),warnings.length?'warn':'')
+ }catch(e){if(serial===token)note($('status'),(at?'File '+at+' · ':'')+e.message,'bad')}
+}
+function setup(){
+ $('mode').onchange=change;$('task').onchange=change;
+ $('pages').oninput=$('widths').oninput=()=>{invalidate();if(!batch.length)note($('status'),'Select the files after choosing your settings.')};
+ bindDrop($('files'),loadFiles);
+ $('sample').onclick=()=>{
+  if(batch.length&&!confirm('Replace your current batch with a synthetic page?'))return;
+  const c=document.createElement('canvas');c.width=1000;c.height=880;
+  const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='black';ctx.font='36px monospace';
+  ['Invoice: INV-7001','Date: 2026-01-15','SKU MUG 2 12.50 25.00','Subtotal USD 25.00','Tax USD 5.00','Total USD 30.00'].forEach((v,i)=>ctx.fillText(v,72,100+95*i));
+  const t=++serial;$('files').value='';invalidate();batch=[];
+  c.toBlob(b=>{if(t===serial&&b)loadFiles([new File([b],'example.png',{type:b.type})])})
+ };
+ change()
+}
+function prepare(){
+ const {task,pro,rule,pdf}=config();
+ const payload=pack(task,pro,batch,pdf?$('pages').value:$('widths').value);
+ let step;
+ if(pdf){
+  const max=batch.length*(payload.documents[0].pages?.length||(pro?60:3));
+  step='At 256 MB, allow up to USD '+(max*.0015+.00005).toFixed(5)+' in events for up to '+max+' extracted pages. Check memory, cap and price. An undersized cap can stop delivery.';
+ }else step=(pro?'Set Maximum cost per run to exactly USD '+rule.rate+'.':'Leave Preview on and Accept charge off. If a minimum run budget is required, set USD '+rule.rate+'.');
+ showInput(payload,rule.scope,step+' Start once. '+rule.result)
+}
+if(typeof document!=='undefined'&&document.getElementById)init();
+
+</script></body></html>

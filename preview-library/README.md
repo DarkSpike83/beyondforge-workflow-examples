@@ -8,6 +8,8 @@ Choose a problem below. The link opens a synthetic input you can inspect before 
 
 Only use data you may process. These examples use synthetic data or built-in fixtures. No entries are verified as active phone lines. OCR needs manual review. Review analysis uses supplied metadata. These are downloadable inputs, separate from Apify Example Tasks.
 
+For your own data, [prepare two supplier lists](../supplier-workbench/own-data-preview.html) or [choose images and PDFs](../file-prep/START.html). Download the raw HTML and open it locally. Review pricing before using your Apify account.
+
 ## [Dataset Duplicate Review | CSV & JSON Conflict Report](https://apify.com/beyondforge/dataset-duplicate-review)
 
 Tested input for 0.1.2. Use the preview only. The run ceiling for this example is USD 0.99.
