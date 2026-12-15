@@ -27,7 +27,7 @@ Tested input for 0.1.2. Use the preview only. The run ceiling for this example i
 
 ## [Purchase Order and Invoice OCR with Line Checks](https://apify.com/beyondforge/purchase-order-and-invoice-ocr)
 
-All five inputs were tested locally with the **0.2.1 OCR engine**. Each returns **REVIEW**. Open `checks.csv` to see why. Use **Preview** with paid consent off and set the run ceiling to **USD 0.12**.
+All five inputs use redesigned sample documents. We checked all five locally with the **0.3.8** OCR engine. Each returns **REVIEW**. Open `review.html` for the item table or `checks.csv` for the flags. Use **Preview** with paid consent off and set the run ceiling to **USD 0.12**.
 
 - [Find an invoice total that does not balance](ocr/find-an-invoice-total-that-does-not-balance.json) — Extract invoice data and flag a total that disagrees with the printed amounts and tax. Expected sample result — REVIEW.
 - [Check quantity against a printed line amount](ocr/check-quantity-against-a-printed-line-amount.json) — Compare quantity times unit price with the printed extension and inspect the source line. Expected sample result — REVIEW.
