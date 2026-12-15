@@ -29,3 +29,7 @@ In caso di errore o risposta di avvio incerta, disattiva il timer e conserva il 
 **RSS.** Il confronto a zero cambiamenti e l'avanzamento della baseline sono stati verificati in cloud. Nel pilota Make ha saltato il secondo orario del calendario giornaliero con finestra finita. La consegna è riuscita con un timer singolo sul medesimo lavoro. Per l'impiego ricorrente verifica in installazione la cadenza scelta sul servizio, prima di affidarle la consegna senza sorveglianza.
 
 Se parti da un template Make condiviso, usa il configuratore e copia le impostazioni del ruolo corrispondente nel JSON del primo modulo. Se parti dai file scaricati, quel modulo è già configurato. Per Albo e RUI importa tutti e tre i file prima di pianificare. Per RSS importa entrambi i file. Il setup e il seed servono una volta sola. Conserva le configurazioni generate privatamente.
+
+### PDF Text Pages
+
+Per i nuovi lavori genera di nuovo il blueprint PDF per la build 0.2.3. Il configuratore e la variante Drive richiedono 360 secondi per la run Apify a 256 MB. Mantieni il limite di spesa di 0,01 USD e la durata delle singole richieste HTTP. Chiudi o riconcilia prima ogni lavoro pendente con il suo ID originale. Se la run si è interrotta, verifica le pagine già presenti nel dataset e gli eventi della run prima di inviare nuovi file.

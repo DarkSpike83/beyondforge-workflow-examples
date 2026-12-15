@@ -30,6 +30,8 @@ A PDF with selectable text. Scans require separate OCR. [Download sample digital
 
 Start with page 1. Download pages.txt to keep page references. Check the completed document count before importing.
 
+Keep the 360-second Actor timeout for PDF Text Pages 0.2.3. For an interrupted upload, check the original dataset before resubmitting files. [See the API and recovery example](../field-guides/pdf-text-pages.md).
+
 **Cost** · USD 0.00005 per start at 256 MB plus USD 0.0015 per delivered page, even on Free. Free allows one PDF and up to three pages.
 
 ## [Find duplicate rows](https://apify.com/beyondforge/dataset-duplicate-review)

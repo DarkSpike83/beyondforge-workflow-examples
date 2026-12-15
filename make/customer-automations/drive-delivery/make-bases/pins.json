@@ -32,8 +32,8 @@
   },
   "pdf-text-pages": {
     "cap": 0.01,
-    "buildNumber": "0.1.1",
-    "publicPin": "2e666d2f898105d85794258e4dd8a30b8d6a2a3167f66fb227bef7e5eccee411",
+    "buildNumber": "0.2.3",
+    "publicPin": "fa59c1f821ebf29b2937e50d5aac433bcd9a699f1b3f1a9f24a7dcc8f5d97f76",
     "eventMicros": {
       "apify-actor-start": 50,
       "page-extracted": 1500

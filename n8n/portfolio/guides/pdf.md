@@ -17,3 +17,7 @@ The Free profile allows up to 120,000 source bytes and three pages per PDF; the 
 [Workflow JSON](../workflows/pdf.json) · [Installation and recovery](../SETUP.md) · [Apify Actor](https://apify.com/beyondforge/pdf-text-pages)
 
 Synthetic examples: [digital-order.pdf](../examples/digital-order.pdf).
+
+## Updating an installation
+
+Finish or reconcile pending jobs on the existing workflow before switching. The new workflow requests PDF Text Pages 0.2.3 with a 360-second Actor timeout at 256 MB. HTTP requests have separate time limits. If processing stops, open the original run and check delivered pages and charges before sending any missing pages as a new job. Repeating the same document can incur charges again.

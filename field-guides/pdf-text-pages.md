@@ -43,3 +43,20 @@ In an Apify MCP client, ask
 > Use fetch-actor-details for beyondforge/pdf-text-pages. Show the input schema, output and price so I can review this example. Stop before starting a run.
 
 [Open the digital PDF text example](https://apify.com/beyondforge/pdf-text-pages/examples/extract-digital-pdf-text) · [Sample input](inputs/pdf-text-pages.json) · [Apify Store](https://apify.com/beyondforge/pdf-text-pages) · [Apify MCP](https://docs.apify.com/mcp)
+
+## Try a single page
+
+Use the [sample JSON](inputs/pdf-text-pages.json) as the request body. It selects page 2. Look for “Approved delivery” in the dataset. At 256 MB, one delivered page and one start cost USD 0.00155 in events. Platform usage may apply separately.
+
+Use a scoped Apify credential in the Authorization header. Submit once and keep the returned run ID.
+
+~~~http
+POST https://api.apify.com/v2/actors/beyondforge~pdf-text-pages/runs?build=0.2.3&memory=256&timeout=360&restartOnError=false&forcePermissionLevel=LIMITED_PERMISSIONS&maxTotalChargeUsd=0.01
+Content-Type: application/json
+~~~
+
+The USD 0.01 event limit is for this example. Set a suitable cap for your own workload. Keep the 360-second Actor timeout separate from the HTTP client timeout.
+
+## Recover a partial batch
+
+Read the [original run](https://docs.apify.com/api/v2/actor-run-get) and inspect its default dataset even if the final download is missing. Compare page numbers against each original file, check charged events and account usage, and save any usable rows. A new run has a new spending limit and can charge for repeated pages. Send only confirmed gaps. When uploading a smaller batch, map each new position back to the original file. Never resubmit automatically after an uncertain start.
