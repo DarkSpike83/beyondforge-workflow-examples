@@ -1,15 +1,15 @@
 # Invoice OCR for parts invoices and purchase orders
 
-**Catch a wrong line amount even when the invoice total adds up.** BeyondForge reads a printed invoice, puts the item codes, quantities and amounts in a CSV spreadsheet, and flags calculations to check before you enter the purchase. You can compare the flagged row with the delivery slip instead of retyping the whole table.
+**Catch a wrong line amount even when the invoice total adds up.** BeyondForge reads a printed invoice, puts the item codes, quantities and amounts in a CSV file, and flags calculations to check before you enter the purchase. You can compare the flagged row with the delivery slip instead of retyping the whole table.
 
 ## Would you approve this $54 invoice?
 
 The supplier printed a $49 subtotal and $5 tax. Those figures add up, but one line needs a second look.
 
-| Extracted item | Quantity × unit price | Printed | Check |
-|---|---:|---:|---|
-| BRK-24 · Brake pads | 3 × $12.50 | $25.00 | **Review** · expected $37.50 |
-| FLT-62 · Oil filter | 3 × $8.00 | $24.00 | Matches |
+| Part | Line check in USD |
+|---|---|
+| BRK-24 · Brake pads | **Review** · 3 × 12.50 = 37.50. The invoice shows 25.00. |
+| FLT-62 · Oil filter | **Matches** · 3 × 8.00 = 24.00. The invoice shows 24.00. |
 
 **The difference is $12.50.** Did the garage receive two units or three? Check the delivery slip and confirm the quantity and price with the supplier. The software leaves the original values intact.
 
