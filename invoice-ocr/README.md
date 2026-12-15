@@ -1,0 +1,38 @@
+# Invoice OCR for parts invoices and purchase orders
+
+**Catch a wrong line amount even when the invoice total adds up.** BeyondForge reads a printed invoice, puts the item codes, quantities and amounts in a CSV spreadsheet, and flags calculations to check before you enter the purchase. You can compare the flagged row with the delivery slip instead of retyping the whole table.
+
+## Would you approve this $54 invoice?
+
+The supplier printed a $49 subtotal and $5 tax. Those figures add up, but one line needs a second look.
+
+| Extracted item | Quantity × unit price | Printed | Check |
+|---|---:|---:|---|
+| BRK-24 · Brake pads | 3 × $12.50 | $25.00 | **Review** · expected $37.50 |
+| FLT-62 · Oil filter | 3 × $8.00 | $24.00 | Matches |
+
+**The difference is $12.50.** Did the garage receive two units or three? Check the delivery slip and confirm the quantity and price with the supplier. The software leaves the original values intact.
+
+[Try one page on Apify](https://apify.com/beyondforge/purchase-order-and-invoice-ocr) · [Get the offline demo](Invoice-OCR.html) · [View the original scan](sample.png)
+
+<img src="sample.png" width="560" alt="Synthetic invoice INV-7430 showing three units of BRK-24 at $12.50 and a printed amount of $25.00">
+
+## Compare three synthetic examples
+
+On GitHub, open [Invoice-OCR.html](Invoice-OCR.html), choose **Download raw file** and open the saved file in your browser. The demo works offline without an account. Each tab includes the scan and four downloadable result files.
+
+- **Invoice A** shows the discrepancy above. The calculation check flags the brake pads.
+- **Invoice B** shows two units instead. The amounts match, but the codes and descriptions still need review. A and B are alternatives for the same invoice, not separate purchases.
+- **Purchase order** shows why an arithmetic check alone is not enough. The tool read “Mesh 22” instead of “Mesh 32”. It requested a general review. A reviewer caught the specific digit.
+
+Open **items.csv** for the line amounts, **checks.csv** for exceptions and **orders.csv** for document totals. Compare descriptions and source lines in **evidence.json** with the scan. The files are single-document extracts from synthetic tests. They do not predict accuracy on your suppliers’ documents.
+
+## Try your first page
+
+1. Open [Purchase Order and Invoice OCR](https://apify.com/beyondforge/purchase-order-and-invoice-ocr) with your Apify account. Use the built-in sample or save the scan above and use the [local file preparer](https://github.com/DarkSpike83/beyondforge-workflow-examples/tree/main/file-prep). The built-in example may differ. Use only material you are allowed to process.
+2. Select **Preview**, leave **Accept one verified report** off and set the per-run maximum to **USD 0.12**. Use limited permissions and private storage. The preview has no report fee. Your plan may charge for platform usage, storage or transfer. Running the Actor sends the input to Apify.
+3. Review the rows and exceptions against the source. For repeat deliveries, group similar layouts and compare review time with manual entry before automating the next batch.
+
+**Supported input.** Use a clear, upright, printed English PNG or JPEG with one document per image. The layout needs an item code, whole quantity, unit price and line amount, with a decimal point and two digits for money. Confirm the supplier yourself. No direct PDF input, handwriting support or automatic bookkeeping.
+
+**Professional batches.** A completed report costs USD 0.12 even if it finds exceptions. It requires a paying account, separate consent and an exact USD 0.12 cap. A report covers up to 30 images within the size limits. Each image must fit 3 MB and 9 megapixels. The batch limit is 45 megapixels and the full input data object must fit 8 MB, or 2.5 MB for a single preview. See the [Actor guide](https://apify.com/beyondforge/purchase-order-and-invoice-ocr) for layout and sizing details.
