@@ -1,5 +1,8 @@
 # BeyondForge Apify workflow examples for Python and n8n
 
+> **[See which supplier prices and stock levels changed](supplier-workbench/FIRST-REPORT.md)**
+> Compare two five-row CSVs, spot a restock at 11.11% less and catch a currency change before importing prices.
+
 Start with a catalog export, two lists from one supplier, a corrected feed entry or a migration crawl. Choose Python or an importable n8n template, review the sample output and connect the matching BeyondForge Actor.
 
 > **[See invoice OCR catch a $12.50 discrepancy](invoice-ocr/)**

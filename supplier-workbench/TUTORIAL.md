@@ -1,5 +1,8 @@
 # Price list comparison by SKU: review one supplier’s stock and cost changes
 
+**[See the six purchasing decisions for the two CSV files](FIRST-REPORT.md)**
+The Orchard JSON workflow below uses a different supplier example. Its synthetic result belongs to Orchard only.
+
 A retailer receives a new catalog from the same wholesaler each morning. Before updating the shop, the buyer wants to know which products disappeared, which came back in stock and whether a higher price is actually for a larger pack. This example leaves the shop untouched.
 
 ## Start with two files
