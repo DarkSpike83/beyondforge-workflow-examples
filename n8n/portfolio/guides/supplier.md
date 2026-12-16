@@ -17,3 +17,7 @@ Custom supplier data requires a paying Apify account. The complete report costs 
 [Workflow JSON](../workflows/supplier.json) · [Installation and recovery](../SETUP.md) · [Apify Actor](https://apify.com/beyondforge/supplier-catalog-reconciliation)
 
 Synthetic examples: [supplier-first.csv](../examples/supplier-first.csv) · [supplier-next.csv](../examples/supplier-next.csv).
+
+## Version and recovery
+
+Supplier Catalog Reconciliation 0.2.4 uses a separate decimal mark and column delimiter. Set decimalMark to a period or comma. Omit thousands separators. Set acceptProfessionalBilling to true only after approving the $0.85 report event plus applicable platform usage. The billing switch is off on import. Finish pending comparisons before upgrading. Keep the existing journal for recovery and use a new empty stream when the source binding changes. The first list in a new stream becomes the baseline.
