@@ -1,5 +1,7 @@
 # Make automations for BeyondForge Actors
 
+> **RUI IVASS is paused in Make.** Keep previous RUI scenarios off. For company checks, use [Apify directly](https://apify.com/beyondforge/rui-ivass-insurance-intermediaries) with the default build 0.4.3. The RUI instructions below are historical.
+
 Use the [Google Drive installer](drive-delivery/README.md) for private delivery of Supplier, Migration, RSS, PDF, HTML and JSON results.
 
 For your own Google Drive folder, follow the [Merchant report delivery guide](merchant-google-drive.md) and download the [private-copy installer](merchant-google-drive.html).

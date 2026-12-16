@@ -12,10 +12,7 @@
     "operationalStatus": "operational",
     "maxResults": 1,
     "includeSourceMetadata": true,
-    "includeDataQuality": false,
-    "includeLinkedIntermediaryDetails": false,
-    "includeCollaboratorsInProfile": false,
-    "updateBaseline": false
+    "includeDataQuality": false
   },
   "datasetProjection": {
     "recordType": "intermediary",

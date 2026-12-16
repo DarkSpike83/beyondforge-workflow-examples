@@ -1,5 +1,7 @@
 # Dal proprio documento al risultato
 
+> **RUI sospeso in Make.** Non attivare i vecchi scenari RUI. Le indicazioni RUI sotto sono storiche. Usa direttamente la versione predefinita 0.4.3 su Apify.
+
 ## Prima installazione
 
 1. Scegli un solo prodotto in **configura.html**. La pagina consulta la scheda pubblica Apify e controlla titolare, build, eventi e prezzi. Se questi dati cambiano, il download si ferma. Servono un browser moderno e una connessione a Internet. Custodisci i download configurati nel tuo spazio privato.

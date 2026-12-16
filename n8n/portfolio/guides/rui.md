@@ -1,5 +1,7 @@
 # Verifica iscrizione RUI delle società di intermediazione assicurativa
 
+> **Workflow RUI sospeso.** Mantieni inattivo il modello storico descritto qui sotto. Per le verifiche societarie consulta la [guida aggiornata alla build 0.4.3](../../../field-guides/rui-ivass/guida-italiana.md).
+
 Il responsabile della rete mantiene un elenco autorizzato di società già identificate. Per ciascuna indica ragione sociale, tipo societa e numero RUI. Inserisci esclusivamente società confermate nella fonte. Il controllo usa il numero univoco. Le forme societarie riconosciute dal modello comprendono SRL, SPA, SAS, SNC e cooperative. Le forme ulteriori richiedono una verifica prima dell’inserimento.
 
 Un riscontro operativo richiede una sola corrispondenza societaria, lo stesso numero e la stessa denominazione normalizzata. Per esiti ambigui o personali il rapporto chiede un controllo umano. Non contiene il nominativo trovato né i dettagli dei possibili omonimi. La data si riferisce allo snapshot IVASS. Il rapporto è un supporto al controllo documentale e non sostituisce una certificazione ufficiale.
