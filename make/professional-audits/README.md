@@ -27,3 +27,7 @@ The reservation is created with conflict protection before the start request. If
 ## Verification
 
 The publisher tested both professional Actors on a Creator account with synthetic custom inputs. Make acquired the inputs, started one run per Actor, delivered each report and verified its bytes. Rechecking the same job started no second run. Each delivery took 25 Make credits in that test and the replay took 5. The customer blueprints add a private Task check, input-derived job names and replay verification of the delivered revision, so credit use varies. Customer installation in a second team and billing of an independent paying customer remain unverified.
+
+## Version and recovery
+
+For **Supplier** use the current 0.2.4 blueprint. Reopen the private Task, check the selected version and review the USD 0.85 report event before enabling the scenario. Reuse the receipt for the same export. If the run binding is missing after a timeout, stop and check the run list before starting another comparison.

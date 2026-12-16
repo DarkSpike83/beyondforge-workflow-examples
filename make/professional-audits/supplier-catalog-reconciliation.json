@@ -317,7 +317,7 @@
                 "authenticationType": "apiKey"
               },
               "mapper": {
-                "url": "https://api.apify.com/v2/actors/6LdV9Lku6qZCYYF5f/validate-input?build=0.1.1",
+                "url": "https://api.apify.com/v2/actors/6LdV9Lku6qZCYYF5f/validate-input?build=0.2.4",
                 "method": "post",
                 "parseResponse": true,
                 "stopOnHttpError": true,
@@ -348,7 +348,7 @@
                     {
                       "a": "{{8.data.data.taggedBuilds.latest.buildId}}",
                       "o": "text:equal",
-                      "b": "Al6cRJjhKLnLLeAcn"
+                      "b": "xdRccjqUXGeK6EaAh"
                     }
                   ]
                 ]
@@ -415,7 +415,7 @@
                 "authenticationType": "apiKey"
               },
               "mapper": {
-                "url": "https://api.apify.com/v2/actors/6LdV9Lku6qZCYYF5f/runs?build=0.1.1&memory=256&timeout=90&waitForFinish=0&restartOnError=false&forcePermissionLevel=LIMITED_PERMISSIONS&maxTotalChargeUsd=0.85",
+                "url": "https://api.apify.com/v2/actors/6LdV9Lku6qZCYYF5f/runs?build=0.2.4&memory=256&timeout=90&waitForFinish=0&restartOnError=false&forcePermissionLevel=LIMITED_PERMISSIONS&maxTotalChargeUsd=0.85",
                 "method": "post",
                 "parseResponse": true,
                 "stopOnHttpError": true,
@@ -647,7 +647,7 @@
                     {
                       "a": "{{22.data.data.buildId}}",
                       "o": "text:equal",
-                      "b": "Al6cRJjhKLnLLeAcn"
+                      "b": "xdRccjqUXGeK6EaAh"
                     },
                     {
                       "a": "{{22.data.data.options.maxTotalChargeUsd}}",
@@ -1327,7 +1327,7 @@
                     {
                       "a": "{{57.data.data.buildId}}",
                       "o": "text:equal",
-                      "b": "Al6cRJjhKLnLLeAcn"
+                      "b": "xdRccjqUXGeK6EaAh"
                     },
                     {
                       "a": "{{57.data.data.options.maxTotalChargeUsd}}",
