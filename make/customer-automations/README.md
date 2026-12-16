@@ -32,3 +32,7 @@ Drop a document in your own Dropbox App Folder, point Make at a feed you maintai
 The integration files are free under the repository’s [MIT license](../../LICENSE). Make credits and Apify usage accrue in your accounts. Each pilot uses an explicit Apify event cap of USD 0.01 per start, or USD 0.04 for RUI. This cap applies to chargeable Actor events. Check platform usage and your Make plan separately. A failed or ambiguous start leaves its reservation in place for reconciliation.
 
 Cloud checks used a Free Apify caller. The file pilots handle one eligible job per UTC day. PDF and HTML start and same-run recovery were observed in the cloud. The combined filter was checked locally. A professional Paid run, OCR, large-batch performance and installation in every Make team are outside the evidence for these pilots. Stop timers before disconnecting a credential or removing a private store.
+
+## Version and recovery
+
+The [local installer](configura.html) checks Merchant 0.3.2 and JSON CSV Export 0.2.1 against the live build and price list. Merchant reads your authorized HTTPS feed. JSON reads one export from your Dropbox app folder. Start with an inactive scenario and keep the same private register and installation ID when recovering an existing job. The USD 0.01 event cap per start excludes Make credits and separate platform usage.
