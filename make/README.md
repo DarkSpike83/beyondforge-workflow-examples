@@ -1,5 +1,7 @@
 # Google Merchant feed validator for Make
 
+For a first run with synthetic data, [try invoice review, product price tracking or RAG updates in Make](verified-previews/README.md). Generate a private blueprint offline and verify the result in your own account. The preview has no report event fee. Platform usage still applies.
+
 For catalog photography, the [SKU image preview workflow](product-image-preview/README.md) delivers one authorized product image, a ZIP, a manifest and a verified receipt to a private Dropbox App Folder.
 
 Use this integration when your shop or agency exports an updated catalog before sending it to Google Merchant Center. It checks a fixed snapshot, compares the returned product IDs with the export and sends Make a small receipt. A price error on one product can hold the entire export for review. Your team decides whether to upload it.
