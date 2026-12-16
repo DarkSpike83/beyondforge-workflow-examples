@@ -17,3 +17,7 @@ Free accepts up to 15 records per document; the paying profile accepts up to 1,0
 [Workflow JSON](../workflows/json.json) · [Installation and recovery](../SETUP.md) · [Apify Actor](https://apify.com/beyondforge/json-csv-export)
 
 Synthetic examples: [orders.ndjson](../examples/orders.ndjson) · [orders.json](../examples/orders.json).
+
+## Version and recovery
+
+JSON CSV Export 0.2.1 produces comma-separated CSV in this workflow. Map the required columns before enabling it. Check quoted values in a CSV reader. Do not split rows on commas.
