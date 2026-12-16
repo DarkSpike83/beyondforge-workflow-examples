@@ -509,7 +509,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "={{ 'https://api.apify.com/v2/actors/l0FzouietCktp3hSV/runs?build=0.1.1&memory=256&timeout=90&restartOnError=false&forcePermissionLevel=LIMITED_PERMISSIONS&maxTotalChargeUsd='+$('Read settings').first().json.cap }}",
+        "url": "={{ 'https://api.apify.com/v2/actors/l0FzouietCktp3hSV/runs?build=0.1.1&memory=256&timeout=120&restartOnError=false&forcePermissionLevel=LIMITED_PERMISSIONS&maxTotalChargeUsd='+$('Read settings').first().json.cap }}",
         "options": {
           "redirect": {
             "redirect": {

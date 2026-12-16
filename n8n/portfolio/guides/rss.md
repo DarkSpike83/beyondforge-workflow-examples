@@ -17,3 +17,7 @@ Free supports up to 25 entries, with up to 5,000 on the paying profile subject t
 [Workflow JSON](../workflows/rss.json) · [Installation and recovery](../SETUP.md) · [Apify Actor](https://apify.com/beyondforge/rss-revision-ledger)
 
 Synthetic examples: [sample-feed.xml](../examples/sample-feed.xml) · [sample-atom.xml](../examples/sample-atom.xml).
+
+## Version and recovery
+
+RSS Revision Ledger 0.3.1 uses a 120-second Actor timeout. A completed check with no changes is a valid delivery. Keep its saved baseline. If the run is still active, resume the saved ID on the next check.

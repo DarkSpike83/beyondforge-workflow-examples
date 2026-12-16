@@ -17,3 +17,7 @@ Supports UTF-8 input of up to 8,000 bytes on Free and 160,000 bytes on the payin
 [Workflow JSON](../workflows/html.json) · [Installation and recovery](../SETUP.md) · [Apify Actor](https://apify.com/beyondforge/html-markdown-batch)
 
 Synthetic examples: [article.html](../examples/article.html).
+
+## Version and recovery
+
+HTML Markdown Batch 0.1.1 uses a 120-second Actor timeout. If a check ends while the run is still active, keep its journal entry. Let the next check resume it before sending any new work.
