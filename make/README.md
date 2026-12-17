@@ -1,6 +1,6 @@
 # Google Merchant feed validator for Make
 
-**Installing from the Make gallery?** [Check a saved, unconfigured installation offline](check-installation.html) before connecting data. Download the HTML file and open it locally. Supports the Supplier comparison and three preview templates listed below.
+**Installing from the Make gallery?** [Check a saved, unconfigured installation offline](check-installation.html) before connecting data. Download the HTML file and open it locally. Supports 15 unconfigured editions including [three feed and file workflows](customer-automations/direct/README.md), [seven sample deliveries](verified-previews/samples/README.md), [SKU image handoff](product-image-preview/README.md), [Supplier](professional-audits/README.md) and [three previews](verified-previews/README.md).
 
 For a first run with synthetic data, [try invoice review, product price tracking or RAG updates in Make](verified-previews/README.md). Generate a private blueprint offline and verify the result in your own account. The preview has no report event fee. Platform usage still applies.
 

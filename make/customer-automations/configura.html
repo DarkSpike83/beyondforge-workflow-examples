@@ -3,7 +3,7 @@
 <title>BeyondForge · Configura il workflow Make</title>
 <style>body{font:16px/1.5 system-ui;color:#192f34;background:#f5f8f6;max-width:48rem;margin:auto;padding:2rem}form{background:white;border:1px solid #d2dfdb;border-radius:.75rem;padding:1.5rem}label{display:block;font-weight:600;margin:.9rem 0}input,select,button{box-sizing:border-box;font:inherit;padding:.45rem;width:100%}input[type=checkbox]{width:auto}button{background:#145951;color:white;border:0;border-radius:.35rem;margin-top:1rem}a{display:block;margin:.5rem 0}small{font-weight:normal;display:block}fieldset{border:0;padding:0}output{display:block;margin:1rem 0}</style>
 <main><h1>Configura il workflow Make</h1><p>Prepara una copia per il tuo team. Il configuratore consulta soltanto i metadati pubblici dell’Actor. Le credenziali si associano in Make.</p>
-<p lang="it">RUI IVASS è sospeso in Make. Per le verifiche societarie usa direttamente la build 0.4.3 predefinita su Apify.</p>
+<p lang="it">Le automazioni Make per RUI e Albo sono sospese. Non attivare installazioni precedenti.</p>
 <form id="form"><label>Actor<select id="product"></select></label>
 <label>ID del tuo account o della tua organizzazione Apify<input id="owner" required pattern="[a-zA-Z0-9]{17}"></label>
 <label>Nome breve della tua Task privata per questo Actor<input id="task" required pattern="[a-z0-9][a-z0-9-]{0,62}"><small>Usa il nome presente nell’URL, senza il nome dell’account.</small></label>
@@ -53,7 +53,7 @@ function show(){
   el("registry").hidden=!reg(s);el("registry").disabled=!reg(s);el("feedFields").hidden=!feedProduct(s);el("feedFields").disabled=!feedProduct(s);el("cols").hidden=!s.startsWith("json-");
   el("cost").textContent="Cap PPE per singolo avvio: "+catalogue[s].cap.toFixed(2)+" USD. Anche i controlli Make senza lavoro consumano crediti. I timer si impostano separatamente dopo l’importazione.";
 }
-Object.keys(catalogue).forEach(slug=>el("product").add(new Option(slug,slug)));
+Object.keys(catalogue).filter(slug=>!reg(slug)).forEach(slug=>el("product").add(new Option(slug,slug)));
 el("inst").value=crypto.randomUUID().replaceAll("-","");el("product").onchange=show;show();
 el("form").onsubmit=async ev=>{
   ev.preventDefault();reset();

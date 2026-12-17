@@ -1,5 +1,7 @@
 # Try invoice review, product prices or website changes in Make
 
+[Explore seven more sample deliveries](samples/README.md) for catalog quality, file changes, release checks, reviews, CRM imports, responsive images and job boards.
+
 ## Installing a Make gallery template?
 
 Save the inactive scenario, reopen it, then export its blueprint **before** editing it. Download and open the [offline installation checker](../check-installation.html). Gallery copies can reset four settings. If any check fails, import the matching original directly and check a fresh export.

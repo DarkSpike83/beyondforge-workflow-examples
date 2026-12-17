@@ -1,6 +1,6 @@
 # Make automations for BeyondForge Actors
 
-> **RUI IVASS is paused in Make.** Keep previous RUI scenarios off. For company checks, use [Apify directly](https://apify.com/beyondforge/rui-ivass-insurance-intermediaries) with the default build 0.4.3. The RUI instructions below are historical.
+> **Albo and RUI are paused in Make.** Keep previous scenarios off. All references to registry checks below are historical. For current Merchant, PDF and JSON pilots, [start with the installation check](direct/README.md).
 
 Use the [Google Drive installer](drive-delivery/README.md) for private delivery of Supplier, Migration, RSS, PDF, HTML and JSON results.
 
@@ -8,7 +8,7 @@ For your own Google Drive folder, follow the [Merchant report delivery guide](me
 
 For custom supplier catalogs and website migration crawl exports, see the [professional audits with Dropbox delivery](../professional-audits/README.md).
 
-Drop a document in your own Dropbox App Folder, point Make at a feed you maintain, or schedule a check on an Italian company. Your Make team starts the work and delivers the result. No Python launcher or personal computer needs to stay online. These pilots cover the small jobs in the table.
+Drop a document in your own Dropbox App Folder or point Make at a feed you maintain. Your Make team starts the work and delivers the result. No Python launcher or personal computer needs to stay online. These pilots cover the small jobs in the table.
 
 | Pilot | What you supply | What you receive |
 |---|---|---|
