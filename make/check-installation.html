@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Check a Make installation · BeyondForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142f3e;background:#f2f5f6;font:17px/1.53 system-ui,sans-serif}
+main{width:min(44rem,92%);margin:4vh auto}header{font-weight:750;letter-spacing:.13em;text-transform:uppercase;font-size:.8rem;color:#006953;margin:2.2rem 0}
+h1{font-size:clamp(1.95rem,6vw,3rem);letter-spacing:-.04em;line-height:1.04;margin:0 0 1rem}
+section{margin-top:1.65rem;background:white;border:1px solid #d3dddf;border-radius:16px;padding:clamp(1rem,5vw,2rem);box-shadow:0 8px 26px #00212b08}
+label{font-weight:680;display:block;margin-bottom:.6rem}input{width:100%;padding:.9rem;border:1px dashed #658791;border-radius:8px;font-size:1rem}
+input::file-selector-button{border:0;background:#005547;color:white;padding:.7rem 1rem;border-radius:6px;cursor:pointer;margin-right:.6rem}
+output{display:block;margin-top:1rem;padding:1rem;border-radius:8px;white-space:pre-line;background:#eaf1f6;overflow-wrap:anywhere}
+.pass{background:#d6f5ea;color:#024134}.stop{background:#fff1dc;color:#752911}
+small{display:block;margin-top:1.2rem;color:#3e5863}li{margin:.5rem 0}h2{font-size:1.18rem;margin-top:1.6rem}
+</style><main><header>BeyondForge &nbsp; / &nbsp; Make</header>
+<h1>Check your installation</h1>
+Keep the scenario off. After saving and reopening it in Make, export the blueprint before adding any credentials or changing the setup module.
+<section>
+<label for="source">Open the unconfigured JSON export</label><input id="source" type="file" accept=".json,application/json">
+<output id="result" aria-live="polite">Waiting for your file. The check runs on this device.</output>
+<small>Supported editions · Supplier comparison, invoice OCR, price review and RAG preview. This file makes no network requests and stores no uploads.</small>
+</section>
+<h2>What happens next?</h2>
+<ol><li>If settings differ, import the original JSON directly into an empty, inactive scenario. Save it, reopen it and check a fresh export here.</li>
+<li>If the check passes, follow the product guide. Confirm the account, permissions, storage and spending cap independently. Use synthetic data for your first run.</li>
+<li>After connecting your services, check scenario settings again in Make. Never share that export.</li></ol>
+<small>Checks module logic, filters and scenario flags against the supplied editions. Layout and module display labels are ignored. It cannot verify an account, credentials, billing, schedules or delivery.</small></main>
+<script>
+const known={"189ff14258f4a2dee02a8e151f6e4f22d88ac88c68fa9b78df558a634aa7a122": {"label": "Supplier comparison", "flags": {"roundtrips": 1, "maxErrors": 1, "autoCommit": true, "autoCommitTriggerLast": false, "sequential": true, "confidential": true, "dataloss": false, "dlq": false, "freshVariables": false}}, "fb03181a1b7d5ff85cf91bf96ae6e9097e83035537355b5f770d0cef2ec77ae1": {"label": "Invoice OCR", "flags": {"autoCommit": true, "autoCommitTriggerLast": false, "confidential": true, "dataloss": false, "dlq": false, "freshVariables": false, "maxErrors": 1, "roundtrips": 1, "sequential": true}}, "c5dee68b80c0e10e72430b6728bd39357cc851d2e6b63764b2b5b1d5ec9d46b5": {"label": "Price review", "flags": {"autoCommit": true, "autoCommitTriggerLast": false, "confidential": true, "dataloss": false, "dlq": false, "freshVariables": false, "maxErrors": 1, "roundtrips": 1, "sequential": true}}, "146fbdbfe68b97ea3f48bd5948adcb04906e0de7ba643eb8a41e6ec597dcb002": {"label": "RAG preview", "flags": {"autoCommit": true, "autoCommitTriggerLast": false, "confidential": true, "dataloss": false, "dlq": false, "freshVariables": false, "maxErrors": 1, "roundtrips": 1, "sequential": true}}};
+const fields={confidential:'Keep data confidential',sequential:'Process data in order',maxErrors:'Errors before deactivation',autoCommit:'Commit after each module',autoCommitTriggerLast:'Commit trigger last',dlq:'Store incomplete executions',dataloss:'Allow data loss',roundtrips:'Cycles',freshVariables:'Fresh variables'};
+function clean(x){
+ if(Array.isArray(x))return x.map(clean)
+ if(x===null||typeof x!=='object')return x
+ const mod=Object.hasOwn(x,'module')&&Object.hasOwn(x,'id')
+ return Object.fromEntries(Object.keys(x).sort().filter(k=>!(mod&&(k==='metadata'||(x.module==='builtin:BasicRouter'&&k==='mapper'&&(x[k]===null||Object.keys(x[k]).length===0))))).map(k=>[k,clean(x[k])]))
+}
+async function inspect(data){
+ const bytes=new TextEncoder().encode(JSON.stringify(clean(data.flow)))
+ const key=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
+ const ref=known[key]
+ if(!ref)return ['stop','Stop · No exact module match. Use an unconfigured export from one of the four supported editions.']
+ const flags={...data.metadata.scenario}
+ if(flags.slots===null)delete flags.slots
+ const diff=Object.keys(ref.flags).filter(k=>flags[k]!==ref.flags[k]).map(k=>(fields[k]||k)+' → '+String(ref.flags[k]))
+ if(Object.keys(flags).some(k=>!Object.hasOwn(ref.flags,k)))diff.push('Unrecognized setting. Do not activate.')
+ return diff.length?['stop',ref.label+' · Hold setup\n'+diff.join('\n')]:['pass',ref.label+' · Module logic and settings match.\nKeep scheduling off until the first verified delivery.']
+}
+let ticket=0
+document.getElementById('source').onchange=async e=>{
+ const out=document.getElementById('result'),f=e.target.files[0],id=++ticket
+ out.className='';out.textContent='Checking locally…'
+ let response
+ try{if(!f||f.size>3000000)throw Error();response=await inspect(JSON.parse(await f.text()))}
+ catch{response=['stop','Stop · Choose a valid Make JSON export under 3 MB in a current browser.']}
+ if(id===ticket){out.className=response[0];out.textContent=response[1]}
+}
+</script></html>

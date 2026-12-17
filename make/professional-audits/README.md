@@ -1,5 +1,7 @@
 # Professional audits with Make and Dropbox
 
+**Supplier installation check** · Download the [offline checker](../check-installation.html). Before entering settings or connecting services, save the inactive scenario, reopen it and check its blueprint export. Gallery copies can reset privacy, ordering, error count and commit order. If any check fails, import the [original Supplier blueprint](supplier-catalog-reconciliation.json) directly into an empty scenario and check again. Leave it on HOLD until verified. The checker does not cover Migration.
+
 | Workflow | Supply one JSON export | Receive | Apify event per completed report |
 |---|---|---|---|
 | [Supplier price list comparison](supplier-catalog-reconciliation.json) | Two supplier catalog snapshots in `baseline` and `incoming` | SKU-level differences, including price changes and stockouts | USD 0.85 |

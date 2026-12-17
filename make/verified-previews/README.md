@@ -1,5 +1,15 @@
 # Try invoice review, product prices or website changes in Make
 
+## Installing a Make gallery template?
+
+Save the inactive scenario, reopen it, then export its blueprint **before** editing it. Download and open the [offline installation checker](../check-installation.html). Gallery copies can reset four settings. If any check fails, import the matching original directly and check a fresh export.
+
+[Invoice OCR blueprint](ocr.json) · [Price review blueprint](price.json) · [RAG preview blueprint](knowledge.json)
+
+These direct editions start on HOLD. Follow the private account, data store and credential instructions below. Skip the generator for these editions. Set the same store in every record module. In Setup, enter your Apify account ID in `owner`, a unique name in `stream` (8–32 lowercase letters and digits, first character a letter) and a numeric end date in `untilUTC` (YYYYMMDD). For OCR place the authorized PNG in /inbox.png. Set `access` to PREVIEW only after verifying settings. Keep the stream unchanged across retries. If the run might have started, inspect the existing reservation before any further action.
+
+Confirm sequential processing and confidential data on, incomplete runs and data loss off, one error before deactivation, commit after each module on and commit trigger last off. Check again after binding your services. Do not activate on a mismatch. The separate generator below creates a customized file with different module settings and is outside this exact comparison.
+
 Try one decision before you schedule anything. Import a private Make scenario, run it once, then use its receipt to open the result. The preview has **no paid report event**. It uses Make credits and may use your platform allowance. The three examples are independent.
 
 | Choose | What you supply | What to inspect |
