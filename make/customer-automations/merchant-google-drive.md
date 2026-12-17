@@ -1,16 +1,21 @@
-# Deliver a Merchant feed check to Google Drive with Make
+# Deliver a Google Shopping feed check to Google Drive with Make
 
-Download and open the accompanying HTML installer. It prepares a private copy for your Make team. Each new job reads the authorized Google Shopping XML feed, runs the checks and delivers a JSON report to the Google Drive folder you select. The report stays linked to the Make receipt and the Actor run.
+[Download the Merchant 0.3.2 installer](merchant-google-drive.html) with **Download raw file** and open the HTML locally in a modern browser. It checks public Apify metadata over HTTPS. Your settings and any Make export you compare stay in your browser. Never enter a token here.
+
+For up to ten offers, get a private JSON receipt with a review decision and a link to the offer results. The scenario reads your authorized, public HTTPS XML feed without redirects and writes to your private My Drive folder. It does not publish or edit offers.
+
+**Before connecting anything** keep scheduling off. Use one new, empty scenario in HOLD. The price cap is USD 0.01 in Apify events per run, with one new job per UTC day. At the checked rates, one start and ten audited offers total USD 0.00905. Platform usage, Make checks and storage are separate. A cap cannot guarantee completion. Check the [current tariff](https://apify.com/beyondforge/merchant-feed-preflight) before activation.
 
 ## Set up once
 
-1. Prepare a private Google Drive folder. Copy its folder ID from the end of its URL. Only store files intended for this workflow there.
-2. Follow the existing Merchant setup to create your private Apify Task and the Make Data Store with the Merchant record structure. Select the limited Apify credential and keep the original price cap. The installer checks the public Actor identity, default build and event tariff before offering a download.
-3. Enter the private folder ID and your authorized HTTPS feed in the installer. Import its JSON into a new inactive scenario. Bind the Google Drive modules to your Google account and **every Data Store module, including the upload reservation**, to the same private Merchant store. A connection can have broader access than the workflow uses. Check Google's consent screen for your account.
-4. Choose the schedule and budget for your team. The small pilot handles feeds of up to ten offers. Make charges for the modules that run, including checks that find no new work.
+1. Set Apify storage defaults to Restricted. Use the ID of your account or organization, the ID and short name of its private Merchant identity Task, the ID of a private Drive folder and a fixed feed URL without credentials or query parameters. Save your installation ID privately. When upgrading, use the original ID, the same folder and registry. Finish outstanding jobs in the original version before switching. Never operate both copies together.
+2. Generate the JSON. Import it directly, save, reopen and export the untouched scenario. Compare that export in the same installer window. On **STOP** leave the scenario inactive. The comparison covers the flow and scenario settings before binding, ignoring canvas metadata. It cannot verify your connections or access rights.
+3. On **MATCH**, bind every Data Store module, including the upload reservation, to one private Merchant store. Add text fields `operationKey`, `runRef`, `decision` and number fields `expected`, `delivered`, `flagged`. Use the [numbered JSON examples](strutture/merchant-feed-preflight) for Create JSON modules. Modules 4 and 8 use the same structure.
+4. Connect your Google Drive modules. Review the scope of Google's consent. Use a restricted Apify credential with Read and Run on Merchant, access to the default storage of its own runs and Read on the identity Task. Use the Make API key connection for `api.apify.com` only, with Authorization and the Bearer prefix once. Keep feed module 51 and denial checks 610–612 anonymous.
+5. Keep confidential data, sequential processing and commit after each module on. Keep commit trigger last, incomplete executions, data loss and retries off. Set errors before deactivation to one. Verify the same authorized URL in modules 1 and 51. After these checks, change only `state` in module 1 from `HOLD` to `ARMED`. Start with a synthetic feed, check again after completion for delivery, then recheck for duplicates before scheduling.
 
-## What arrives
+## Read and recover
 
-Look in your Drive folder for `merchant-<run-id>.json`. The workflow reserves the upload, reads back the matching file and checks its contents before recording delivery. A repeated check can reuse the same file. If an upload result is uncertain, preserve the original reservation and check the folder and scenario history before any manual recovery.
+Look for `merchant-<run-id>.json`. A reservation precedes upload. Completion requires one matching file, the expected SHA-256 and a byte-for-byte readback. A repeat can reuse the same receipt. If a check fails or an upload is uncertain, stop scheduling. Inspect the existing reservation, run and folder before recovery. Never clear a reservation or start a replacement job to resolve an uncertain upload.
 
-In a Make Core test with a 57-byte synthetic report, first delivery used 10 credits and a repeat inspection used 8. This measurement covers the delivery test, including its two input modules. A complete feed check also uses Make credits for acquisition and processing and can incur Apify usage. The price for a complete job depends on the route actually executed.
+An earlier Make Core delivery test with a 57-byte synthetic report used 10 credits on first delivery and 8 on repeat inspection, including two input modules. This is a delivery-only measurement. Acquisition and processing use additional credits.
