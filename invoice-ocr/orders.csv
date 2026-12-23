@@ -1,0 +1,2 @@
+id,decision,reference,date,currency,subtotal,tax,shipping,total,lines,sha256
+description_error-01,REVIEW,INV-7430,2026-12-01,USD,49.00,5.00,,54.00,2,270e55ddc5d0fa8ef1a372131de187f34b24cef01bb41a8891421c6c9b49cd29

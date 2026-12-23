@@ -1,19 +1,19 @@
-# Invoice OCR for parts invoices and purchase orders
+# Invoice OCR · Would you approve this $54 invoice?
 
-**Catch a wrong line amount even when the invoice total adds up.** BeyondForge reads a printed invoice, puts the item codes, quantities and amounts in a CSV file, and flags calculations to check before you enter the purchase. You can compare the flagged row with the delivery slip instead of retyping the whole table.
+**Check the brake pads before posting.** The $49 subtotal plus $5 tax adds up. The quantity and line amount disagree.
 
-## Would you approve this $54 invoice?
+[Try the $54 sample on Apify](https://apify.com/beyondforge/purchase-order-and-invoice-ocr) with no personal files. Sign in, reset saved input, choose **Preview** and **USD 54 invoice**, and leave both switches off. Check the USD 0.12 cap before starting. **No report fee for Preview.** Platform usage may apply. A verified professional report costs USD 0.12 on a paying plan for up to 30 images within the limits below.
 
-The supplier printed a $49 subtotal and $5 tax. Those figures add up, but one line needs a second look.
+| Part | Printed | Qty × unit | Decision |
+|---|---:|---:|---|
+| BRK-24 | $25.00 | 3 × $12.50 = $37.50 | **Review** |
+| FLT-62 | $24.00 | 3 × $8.00 = $24.00 | Matches |
 
-| Part | Line check in USD |
-|---|---|
-| BRK-24 · Brake pads | **Review** · 3 × 12.50 = 37.50. The invoice shows 25.00. |
-| FLT-62 · Oil filter | **Matches** · 3 × 8.00 = 24.00. The invoice shows 24.00. |
+**Open Output → Download review.html.** Find `line_math_4` in [the sample checks](checks.csv). The difference is **$12.50**. Did the garage receive two units or three? Compare the delivery slip with the scan before changing the quantity or amount.
 
-**The difference is $12.50.** Did the garage receive two units or three? Check the delivery slip and confirm the quantity and price with the supplier. The software leaves the original values intact.
+[View the scan](sample.png) · [Line items](items.csv) · [Invoice totals](orders.csv) · [Offline demo](Invoice-OCR.html)
 
-[Try one page on Apify](https://apify.com/beyondforge/purchase-order-and-invoice-ocr) · [Get the offline demo](Invoice-OCR.html) · [View the original scan](sample.png)
+These three CSV files come from the 0.3.8 preview of this synthetic invoice. On GitHub choose **Download raw file** to keep a copy. No account is needed to inspect these results.
 
 <img src="sample.png" width="560" alt="Synthetic invoice INV-7430 showing three units of BRK-24 at $12.50 and a printed amount of $25.00">
 
@@ -32,9 +32,9 @@ On GitHub, open [Invoice-OCR.html](Invoice-OCR.html), choose **Download raw file
 | BRK-24 | Brake pads | 3 | 12.50 | 25.00 | **37.50** |
 | FLT-62 | Oil filter | 3 | 8.00 | 24.00 | 24.00 |
 
-The offline examples use synthetic scans and verified outputs from OCR 0.3.5. The 0.3.8 release also offers a private side-by-side review. Keep downloaded reports secure.
+The separate HTML demo uses synthetic scans and verified outputs from OCR 0.3.5. The 0.3.8 release also offers a private side-by-side review. Keep downloaded reports secure.
 
-Open **items.csv** for the line amounts, **checks.csv** for exceptions and **orders.csv** for document totals. Compare descriptions and source lines in **evidence.json** with the scan. The files are single-document extracts from synthetic tests. They do not predict accuracy on your suppliers’ documents.
+Open **items.csv** for the line amounts, **checks.csv** for exceptions and **orders.csv** for document totals. Compare descriptions and source lines in **evidence.json** with the scan. Use these files to check a single synthetic document before trying your own. They do not predict accuracy on your suppliers’ documents.
 
 ## Try your first page
 

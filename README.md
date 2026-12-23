@@ -10,7 +10,7 @@ Start with a catalog export, two lists from one supplier, a corrected feed entry
 
 > **[See invoice OCR catch a $12.50 discrepancy](invoice-ocr/)**
 >
-> The invoice total adds up, but one line is wrong. Compare the scan with the extracted rows and see what to check before entering the purchase. No account needed to view the example.
+> Compare the $54 scan with the extracted rows and the flagged calculation. Inspect the 0.3.8 sample CSVs without an account.
 
 **Try two pages** · [Check a product price or decide which pages to reindex](monitor-starter/README.md). Prepare a preview offline and verify the downloaded files. No API key is needed for the starter.
 
