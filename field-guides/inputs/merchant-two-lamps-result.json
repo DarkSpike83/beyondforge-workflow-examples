@@ -1,0 +1,21 @@
+[
+  {
+    "id": "id:DESK-LAMP-01",
+    "offerId": "DESK-LAMP-01",
+    "status": "review",
+    "distinctVersions": 1,
+    "findings": [
+      {
+        "code": "SALE_PRICE",
+        "action": "Use the regular currency and a positive sale price below the regular price."
+      }
+    ]
+  },
+  {
+    "id": "id:DESK-LAMP-02",
+    "offerId": "DESK-LAMP-02",
+    "status": "passed_checks",
+    "distinctVersions": 1,
+    "findings": []
+  }
+]

@@ -1,5 +1,8 @@
 # BeyondForge Apify workflow examples for Python and n8n
 
+> **[Catch a $35 sale price on a $30 lamp](field-guides/merchant-feed-preflight.md)**
+> See which offer to hold, then try the two-item XML example before checking your own feed.
+
 > **[See which supplier prices and stock levels changed](supplier-workbench/FIRST-REPORT.md)**
 > Compare two five-row CSVs, spot a restock at 11.11% less and catch a currency change before importing prices.
 

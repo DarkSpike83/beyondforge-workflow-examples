@@ -1,6 +1,19 @@
-# Google Shopping XML feed validator for the last check before upload
+# Which offer should you fix before uploading your Google Merchant feed?
 
-Catch a sale price higher than the regular price in a Google Merchant Center XML feed. Use the SKU finding to decide whether an agency should hold the upload.
+**Hold DESK-LAMP-01.** The catalog shows a $35 sale price on a $30 lamp. Its blue counterpart passes the same checks. [Inspect both result rows](inputs/merchant-two-lamps-result.json) without an account.
+
+| Offer | Regular | Sale | Finding |
+|---|---:|---:|---|
+| DESK-LAMP-01 | $30 | $35 | `SALE_PRICE` |
+| DESK-LAMP-02 | $30 | $25 | Passed checks |
+
+**Try the two lamps.** [Open the sample input](inputs/merchant-two-lamps.json), copy the whole JSON, then sign in to [Merchant Feed Preflight](https://apify.com/beyondforge/merchant-feed-preflight). Replace all of **Input → JSON**. Check for two items, `maxResults` of 2 and no remote fetch. At 256 MB the Actor fees total **USD 0.00185** for one start and two delivered audits. Check your account costs and run limit before you select **Start**.
+
+1. Open the dataset. Find `DESK-LAMP-01` by `offerId`. Its status is `review`. The other offer has `passed_checks`. The sample rows come from the 0.3.2 validation rules.
+2. Confirm the intended discount in the source catalog. A $25 sale in the same currency clears this finding. Regenerate the feed and check that both IDs are still present. Google makes the final approval decision.
+3. For your own export, send Google Merchant RSS 2.0 XML or JSON offers. Adjust the two-result limit before checking a larger feed. The Free plan allows 25 inline audits per run. Paid accounts can check up to 5,000 and use an authorized public HTTPS feed.
+
+**Prefer an example already on Apify?** [Check sale prices and currencies](https://apify.com/beyondforge/merchant-feed-preflight/examples/check-sale-prices-and-currencies) uses a different item. Its regular price is in USD and its sale price is in EUR. One start and one audit at 256 MB cost USD 0.00095 in Actor fees.
 
 ![Merchant Feed Preflight — worked example](figures/merchant-feed-preflight.png)
 
@@ -8,16 +21,16 @@ Catch a sale price higher than the regular price in a Google Merchant Center XML
 
 | When | What to do | What to keep |
 |---|---|---|
-| Before connecting a live feed | Open the [one-off XML example](https://apify.com/beyondforge/merchant-feed-preflight/examples/validate-google-merchant-xml-feed) and inspect the synthetic lamp below. The preview can incur a small event charge. | The offer ID and the reason to hold the upload |
+| Before connecting a live feed | Open the [one-off XML example](https://apify.com/beyondforge/merchant-feed-preflight/examples/validate-google-merchant-xml-feed) to check one sample mug. One audit and start cost USD 0.00095 at 256 MB. | The offer ID and the reason to hold the upload |
 | Every morning | [Set up the scheduled n8n check](../n8n/portfolio/guides/merchant.md) for your shop's authorized XML. It sends offers inline. Start with one catalog and its own private table. | A daily record of new findings, fixes and withdrawals |
 | When the team needs a file in Drive | [Configure the Make delivery](../make/customer-automations/merchant-google-drive.md) with a private folder and the approved feed address. | A JSON report linked to the job receipt |
 
 **What counts as a fix?** A lamp with a corrected price should still appear in the next export. If the lamp disappears, check whether the shop withdrew it. A missing item cannot confirm a correction. For a daily check, count every offer in every new audit in your budget, even when the catalog is unchanged. Choose one automation per catalog to avoid paying twice.
 
-## Try the example
+## Recheck a single corrected offer
 
-1. Inspect the synthetic XML fixture. SKU `DESK-LAMP-01` has a regular price of 30 USD and a sale price of 35 USD.
-2. Open the XML example or paste the fixture into the Actor. Find the row for this offer and its `SALE_PRICE` finding. Pause the upload and correct the price in the source catalog.
+1. Inspect the [one-lamp input](inputs/merchant-feed-preflight.json). SKU `DESK-LAMP-01` has a regular price of 30 USD and a sale price of 35 USD.
+2. Replace the whole JSON input with that one-lamp fixture. Find the row for this offer and its `SALE_PRICE` finding. Pause the upload and correct the price in the source catalog.
 3. Run your own next export only after completing the first check. Agencies can use the native n8n example to persist the decision and suppress a replay of the same export.
 
 The Actor returns `status: review` for `DESK-LAMP-01`. The release workflow can use this finding to hold the export. A passing check covers the rules listed by the Actor; Google retains the destination approval decision.
