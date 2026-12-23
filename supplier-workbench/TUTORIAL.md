@@ -7,7 +7,7 @@ A retailer receives a new catalog from the same wholesaler each morning. Before 
 
 ## Start with two files
 
-For occasional imports, open [Supplier on Apify](https://apify.com/beyondforge/supplier-catalog-reconciliation). Try these synthetic exports from one supplier. Download [the earlier price list](catalog-2026-11-30.csv) and [the new price list](catalog-2026-12-15.csv). Keep the original text so that SKU 00019 keeps its zeros.
+For occasional imports, open [Supplier on Apify](https://apify.com/beyondforge/supplier-catalog-reconciliation). Try these synthetic exports from one supplier. Download [the earlier price list](catalog-2026-11-30.csv) and [the new price list](catalog-2026-12-15.csv). Keep SKU 00019 as text. Both lists use the same English headers. [Read the comparison](catalog-comparison.json) before choosing a paid audit.
 
 1. Clear the demo selection. Under **Your two files**, upload Previous and New to one dedicated private Apify storage. Select that same storage for Read access and confirm your rights. Keep purchase controls off. A paying account is required for custom files.
 2. Run **Check files** and open **Storage → Key-value store → review.html**. Confirm that the earlier price is EUR 10.90 and the new price is EUR 11.50. There is no comparison fee for this step. Platform and storage costs may apply.

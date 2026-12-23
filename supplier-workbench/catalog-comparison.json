@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "outcome": "differences",
+  "baseline": {
+    "sourceRows": 5,
+    "uniqueSkus": 5,
+    "identicalDuplicates": 0,
+    "snapshotSha256": "77efa1d4cf1e04468cf831212639640b1683751c8af5b3a7f97fa7d3d6b2a2fc"
+  },
+  "incoming": {
+    "sourceRows": 5,
+    "uniqueSkus": 5,
+    "identicalDuplicates": 0,
+    "snapshotSha256": "6da7891aeaa6f8dbb2b452214c6f5a8701dcc543d82c79154feaceb9832e7845"
+  },
+  "matchedSkus": 4,
+  "unionSkus": 6,
+  "exceptionSkus": 6,
+  "priceTolerancePercent": "0",
+  "withinTolerancePriceChanges": 0,
+  "matchedSkusUsingImplicitUnitBasis": 4,
+  "counts": {
+    "new-sku": 1,
+    "missing-sku": 1,
+    "stockout": 1,
+    "restock": 1,
+    "stock-change": 1,
+    "price-increase": 1,
+    "price-decrease": 1,
+    "currency-mismatch": 1,
+    "unit-basis-mismatch": 0
+  },
+  "exceptions": [
+    {
+      "sku": "00019",
+      "reasons": [
+        "stockout",
+        "price-increase"
+      ],
+      "baseline": {
+        "stock": 8,
+        "price": "10.9",
+        "currency": "EUR",
+        "unit": null,
+        "packSize": null
+      },
+      "incoming": {
+        "stock": 0,
+        "price": "11.5",
+        "currency": "EUR",
+        "unit": null,
+        "packSize": null
+      }
+    },
+    {
+      "sku": "BA-10",
+      "reasons": [
+        "restock",
+        "price-decrease"
+      ],
+      "baseline": {
+        "stock": 0,
+        "price": "22.5",
+        "currency": "EUR",
+        "unit": null,
+        "packSize": null
+      },
+      "incoming": {
+        "stock": 15,
+        "price": "20",
+        "currency": "EUR",
+        "unit": null,
+        "packSize": null
+      }
+    },
+    {
+      "sku": "FM-8",
+      "reasons": [
+        "missing-sku"
+      ],
+      "baseline": {
+        "stock": 4,
+        "price": "7.75",
+        "currency": "EUR",
+        "unit": null,
+        "packSize": null
+      },
+      "incoming": null
+    },
+    {
+      "sku": "FX-9",
+      "reasons": [
+        "new-sku"
+      ],
+      "baseline": null,
+      "incoming": {
+        "stock": 6,
+        "price": "9.5",
+        "currency": "EUR",
+        "unit": null,
+        "packSize": null
+      }
+    },
+    {
+      "sku": "XL-3",
+      "reasons": [
+        "currency-mismatch"
+      ],
+      "baseline": {
+        "stock": 9,
+        "price": "300",
+        "currency": "EUR",
+        "unit": null,
+        "packSize": null
+      },
+      "incoming": {
+        "stock": 9,
+        "price": "301",
+        "currency": "USD",
+        "unit": null,
+        "packSize": null
+      }
+    },
+    {
+      "sku": "ZM-1",
+      "reasons": [
+        "stock-change"
+      ],
+      "baseline": {
+        "stock": 2,
+        "price": "13",
+        "currency": "EUR",
+        "unit": null,
+        "packSize": null
+      },
+      "incoming": {
+        "stock": 4,
+        "price": "13",
+        "currency": "EUR",
+        "unit": null,
+        "packSize": null
+      }
+    }
+  ],
+  "kind": "catalog-reconciliation",
+  "outputMode": "audit",
+  "demoCase": null
+}

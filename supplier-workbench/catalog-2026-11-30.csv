@@ -1,6 +1,6 @@
-Codice articolo;Prezzo;Giacenza;Valuta
-00019;10,90;8;EUR
-BA-10;22,50;0;EUR
-XL-3;300,00;9;EUR
-ZM-1;13,00;2;EUR
-FM-8;7,75;4;EUR
+Supplier SKU,On hand,Unit price,Currency
+00019,8,10.90,EUR
+BA-10,0,22.50,EUR
+XL-3,9,300.00,EUR
+ZM-1,2,13.00,EUR
+FM-8,4,7.75,EUR
