@@ -1,5 +1,17 @@
 # Make workflows for ecommerce, files and reporting
 
+## Start with a verified direct download
+
+**Before connecting accounts, use the direct files below for these three workflows.** The Make gallery editions 25899, 25894 and 25895 still check an earlier build and can stop before starting a new job. Existing users should keep the old ledger and finish outstanding work first.
+
+| Your next decision | Direct Make guide | Apify event limit per run |
+|---|---|---:|
+| Find offers to fix before sending a Google Shopping feed | [Merchant 0.3.3 · small XML check](customer-automations/direct/README.md) | $0.01 |
+| Compare the previous and current price lists from one supplier | [Supplier 0.2.5 · professional report](professional-audits/README.md) | $0.85 |
+| Flag a line that fails invoice arithmetic | [Invoice OCR 0.3.9 · one PNG preview](verified-previews/README.md) | $0.12 ceiling, no report fee expected in preview |
+
+Download the original JSON and the [offline checker](check-installation.html). Save an empty, inactive copy in Make, reopen it and check the untouched export before adding data. Make credits and separate platform costs can apply. These references were checked on 24 December 2026.
+
 ## Turn a private export into a checked delivery
 
 Pick the decision you need. Open the link in Make, sign in and create a private copy. You may see a browser check first. These direct links are available while library review is pending. **Keep the copy inactive and unconnected until you complete the installation check below.**

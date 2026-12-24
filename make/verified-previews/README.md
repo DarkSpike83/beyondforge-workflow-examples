@@ -1,5 +1,11 @@
 # Try invoice review, product prices or website changes in Make
 
+**Invoice OCR 0.3.9 · direct import recommended.** [Download the clean preview](ocr.json) for a one-image test. Gallery 25895 checks an earlier build. Use [the offline setup page](setup.html) only for a separate, personalized preview. A generated export contains your own settings and will differ from the clean template. No paid upgrade is enabled by the preview.
+
+**OCR privacy check.** Set general resource access to Restricted in the Apify account that runs the preview. Keep sharing off. For each dataset, request queue and key-value store, the preview checks the owner and the exact storage ID from that run. It accepts an explicit restriction or the inherited account setting only if an anonymous request returns HTTP 403 for each resource. Leave the three anonymous checks unconnected. If any check fails, keep scheduling off, review access and resume the same run with the same installation name. Do not start a second job.
+
+Before migrating, turn off the timer and preserve the original ledger, stream and input. Close pending jobs on the existing installation. The direct reader can also verify a bound 0.3.8 run when the build ID matches. For another authorized scan use a new file revision after the first receipt has been confirmed. Stop the schedule before changing any connection.
+
 [Explore seven more sample deliveries](samples/README.md) for catalog quality, file changes, release checks, reviews, CRM imports, responsive images and job boards.
 
 ## Installing a Make gallery template?
@@ -34,7 +40,7 @@ The two website previews use synthetic examples. They do not fetch your site or 
 
 ## Costs and recovery
 
-The preview pins OCR 0.3.8, Price 0.3.5 or Content 0.3.6. It checks pricing, sends paid consent off and limits Actor events to USD 0.12 per run. That limit is a ceiling, not the expected event charge or a limit on Make. Internal first runs used 36, 31 and 32 Make credits respectively on the tested account. Your plan and execution path determine actual usage. Keep execution data confidential and limit access to the ledger. Delete documents under your own retention policy.
+The preview pins OCR 0.3.9, Price 0.3.5 or Content 0.3.6. It checks pricing, sends paid consent off and limits Actor events to USD 0.12 per run. That limit is a ceiling, not the expected event charge or a limit on Make. Internal first runs used 36, 31 and 32 Make credits respectively on the tested account. Your plan and execution path determine actual usage. Keep execution data confidential and limit access to the ledger. Delete documents under your own retention policy.
 
 - **No new run** — check the UTC end date, connections, version and pricing. One sample key is used per installation for the built-in pages. OCR uses the image digest. Never change the key to get around a reservation.
 - **RESERVED or START_UNKNOWN** — pause. Check the original run in the correct account. Do not retry the start. Only restore a confirmed run to the state record as BOUND with the original operationKey and runRef after matching owner, input, time, build and event limit. If uncertain, keep it paused.

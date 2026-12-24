@@ -1,5 +1,9 @@
 # Professional audits with Make and Dropbox
 
+**Supplier 0.2.5 · direct import recommended.** Use [the current JSON](supplier-catalog-reconciliation.json) instead of starting from gallery 25894. Buying teams can check which SKUs changed price, disappeared, ran out or returned before a reorder. Supply the previous and current export from the same supplier. Confirm the currency, pack sizes and report before placing an order.
+
+Keep one writer and the same private App Folder for every revision. Before migrating, stop the schedule, preserve reservations and recover outstanding jobs first. An existing binding may read its exact 0.2.4 build. New starts use 0.2.5. Replacing the complete input with a new pair can purchase another report. Switch scheduling off and return authorization to HOLD to stop.
+
 **Supplier installation check** · Download the [offline checker](../check-installation.html). Before entering settings or connecting services, save the inactive scenario, reopen it and check its blueprint export. Gallery copies can reset privacy, ordering, error count and commit order. If any check fails, import the [original Supplier blueprint](supplier-catalog-reconciliation.json) directly into an empty scenario and check again. Leave it on HOLD until verified. The checker does not cover Migration.
 
 | Workflow | Supply one JSON export | Receive | Apify event per completed report |
@@ -32,4 +36,4 @@ The publisher tested both professional Actors on a Creator account with syntheti
 
 ## Version and recovery
 
-For **Supplier** use the current 0.2.4 blueprint. Reopen the private Task, check the selected version and review the USD 0.85 report event before enabling the scenario. Reuse the receipt for the same export. If the run binding is missing after a timeout, stop and check the run list before starting another comparison.
+For **Supplier** use the current 0.2.5 blueprint. Reopen the private Task, check the selected version and review the USD 0.85 report event before enabling the scenario. Reuse the receipt for the same export. If the run binding is missing after a timeout, stop and check the run list before starting another comparison.
