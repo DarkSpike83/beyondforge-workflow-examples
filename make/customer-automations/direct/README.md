@@ -1,5 +1,9 @@
 # Check your feed or convert one file in Make
 
+**Merchant 0.3.3 · direct import recommended.** Use [merchant.json](merchant.json) for new jobs. Gallery 25899 checks an earlier build. Start with one small feed you control and review the decision and receipt before sending offers to Google. A different shop needs its own ledger, authorization and installation ID. The small pilot has a $0.01 event limit per run. Do not raise it to process a large catalog.
+
+For an existing installation, pause scheduling. Keep the same source ID and ledger. Finish any open reservation on its original configuration before migrating. The direct reader also recognizes the matching 0.3.2 build on a previously bound run. Never start a second job to repair a missing receipt. Check the version and limits in your private Task. Stop by switching scheduling off and returning the settings to HOLD.
+
 Choose one workflow. Each uses your own Apify account, a private Make Data Store and a small daily limit. No run ID to paste. These direct editions start in **HOLD**.
 
 | Download | Input and output | Example Make credits |
