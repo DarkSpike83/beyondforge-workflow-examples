@@ -1,5 +1,7 @@
 # Configurare il monitoraggio societario in n8n
 
+> **Modelli storici per Albo e RUI.** Lascia entrambi i workflow inattivi. Le copie qui descritte richiedono Albo 1.3.1 e RUI 0.3.1. Per i controlli societari consulta le guide [Albo](../../field-guides/albo-gestori-ambientali.md) e [RUI](../../field-guides/rui-ivass/guida-italiana.md).
+
 Per la fonte HTTPS abilita la protezione delle richieste in uscita sull’istanza n8n e consenti i soli host autorizzati. Imposta il limite di risposta anche sul servizio che pubblica il CSV o sul proxy, prima del download.
 
 Importa il JSON Albo oppure RUI da file in un **nuovo workflow inattivo** della tua istanza n8n. Il gestionale pubblica una volta l’elenco, poi il controllo è automatico. Se n8n e il gestionale sono ospitati su un server, il tuo PC può restare spento.

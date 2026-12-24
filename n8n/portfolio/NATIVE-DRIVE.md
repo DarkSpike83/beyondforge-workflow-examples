@@ -1,6 +1,8 @@
 # Read a private Google Drive file in n8n
 
-Use a private Drive file as input to a Merchant feed audit, a supplier comparison, a migration audit, RSS monitoring or an Italian company register check. The installer uses native n8n nodes. Merchant writes to its private Data Table. The other five variants retain the existing Dropbox output and need that connection for delivery.
+> **Modelli storici per Albo e RUI.** Lascia entrambi i workflow inattivi. Le copie qui descritte richiedono Albo 1.3.1 e RUI 0.3.1. Per i controlli societari consulta le guide [Albo](../../field-guides/albo-gestori-ambientali.md) e [RUI](../../field-guides/rui-ivass/guida-italiana.md).
+
+Use a private Drive file as input to a Merchant feed audit, a supplier comparison, a migration audit or RSS monitoring. The installer uses native n8n nodes. Merchant writes to its private Data Table. The other three active variants retain the existing Dropbox output and need that connection for delivery.
 
 Download this directory together with its `workflows` folder. Generate an inactive workflow using Python 3.10 or later. Supply the real file ID and its private parent folder ID. For Migration pass the observations as `--file` and the separate redirect map as `--map-file`.
 

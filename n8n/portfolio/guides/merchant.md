@@ -25,4 +25,4 @@ In Community 2.49.7, if you skip email, turn off the **Notify catalog owner** no
 
 ## Version and recovery
 
-Merchant Feed Preflight 0.3.2 checks the production build and the catalog identity. If the two lists share no SKU, check the feed address before proceeding. Use a separate journal for a different shop.
+New audits use Merchant Feed Preflight 0.3.3. The workflow checks the production build and the catalog identity. If the two lists share no SKU, check the feed address before proceeding. Use a separate journal for a different shop.

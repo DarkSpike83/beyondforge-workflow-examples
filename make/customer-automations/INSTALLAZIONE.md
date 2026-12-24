@@ -1,6 +1,6 @@
 # Dal proprio documento al risultato
 
-> **RUI sospeso in Make.** Non attivare i vecchi scenari RUI. Le indicazioni RUI sotto sono storiche. Usa direttamente la versione predefinita 0.4.3 su Apify.
+> **Albo e RUI in questo configuratore sono sospesi.** Mantieni inattivi entrambi gli scenari. Le istruzioni per i due registri qui sotto sono storiche. Per i controlli societari consulta le guide [Albo](../../field-guides/albo-gestori-ambientali.md) e [RUI](../../field-guides/rui-ivass/guida-italiana.md).
 
 ## Prima installazione
 

@@ -20,4 +20,4 @@ Synthetic examples: [supplier-first.csv](../examples/supplier-first.csv) · [sup
 
 ## Version and recovery
 
-Supplier Catalog Reconciliation 0.2.4 uses a separate decimal mark and column delimiter. Set decimalMark to a period or comma. Omit thousands separators. Set acceptProfessionalBilling to true only after approving the $0.85 report event plus applicable platform usage. The billing switch is off on import. Finish pending comparisons before upgrading. Keep the existing journal for recovery and use a new empty stream when the source binding changes. The first list in a new stream becomes the baseline.
+Supplier Catalog Reconciliation 0.2.5 uses a separate decimal mark and column delimiter. Set decimalMark to a period or comma. Omit thousands separators. Set acceptProfessionalBilling to true only after approving the $0.85 report event plus applicable platform usage. The billing switch is off on import. Finish pending comparisons before upgrading. Keep the existing journal for recovery and use a new empty stream when the source binding changes. The first list in a new stream becomes the baseline.

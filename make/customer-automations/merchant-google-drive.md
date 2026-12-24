@@ -1,6 +1,6 @@
 # Deliver a Google Shopping feed check to Google Drive with Make
 
-[Download the Merchant 0.3.2 installer](merchant-google-drive.html) with **Download raw file** and open the HTML locally in a modern browser. It checks public Apify metadata over HTTPS. Your settings and any Make export you compare stay in your browser. Never enter a token here.
+[Download the Merchant 0.3.3 installer](merchant-google-drive.html) with **Download raw file** and open the HTML locally in a modern browser. It checks public Apify metadata over HTTPS. Your settings and any Make export you compare stay in your browser. Never enter a token here.
 
 For up to ten offers, get a private JSON receipt with a review decision and a link to the offer results. The scenario reads your authorized, public HTTPS XML feed without redirects and writes to your private My Drive folder. It does not publish or edit offers.
 

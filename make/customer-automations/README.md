@@ -2,7 +2,7 @@
 
 > **Albo and RUI are paused in Make.** Keep previous scenarios off. All references to registry checks below are historical. For current Merchant, PDF and JSON pilots, [start with the installation check](direct/README.md).
 
-Use the [Google Drive installer](drive-delivery/README.md) for private delivery of Supplier, Migration, RSS, PDF, HTML and JSON results.
+Use the [Google Drive installer](drive-delivery/README.md) for Migration, RSS, PDF and HTML. Its older Supplier and JSON paths use build 0.1.1. Keep both inactive. For new jobs with Dropbox, use the [Supplier comparison](../professional-audits/README.md) or [JSON export](direct/README.md).
 
 For your own Google Drive folder, follow the [Merchant report delivery guide](merchant-google-drive.md) and download the [private-copy installer](merchant-google-drive.html).
 
@@ -37,4 +37,4 @@ Cloud checks used a Free Apify caller. The file pilots handle one eligible job p
 
 ## Version and recovery
 
-The [local installer](configura.html) checks Merchant 0.3.2 and JSON CSV Export 0.2.1 against the live build and price list. Merchant reads your authorized HTTPS feed. JSON reads one export from your Dropbox app folder. Start with an inactive scenario and keep the same private register and installation ID when recovering an existing job. The USD 0.01 event cap per start excludes Make credits and separate platform usage.
+The [local installer](configura.html) checks Merchant 0.3.3 and JSON CSV Export 0.2.1 against the live build and price list. Merchant reads your authorized HTTPS feed. JSON reads one export from your Dropbox app folder. Start with an inactive scenario and keep the same private register and installation ID when recovering an existing job. The USD 0.01 event cap per start excludes Make credits and separate platform usage.
