@@ -1,4 +1,364 @@
-# Google Merchant feed validator for Make
+# Make workflows for ecommerce, files and reporting
+
+## Turn a private export into a checked delivery
+
+Pick the decision you need. Open the link in Make, sign in and create a private copy. You may see a browser check first. These direct links are available while library review is pending. **Keep the copy inactive and unconnected until you complete the installation check below.**
+
+| Decision and Make link | Sample input file | Private delivery | Make credits first / same file | Apify event cap (USD) |
+|---|---|---|---:|---:|
+| [Check a product image against its SKU](https://www.make.com/en/integration/25973-deliver-a-verified-sku-image-preview-zip-and-manifest-to-dropbox?templatePublicId=25973) | `catalog-preview.json` | ZIP, manifest and receipt | 35 / 13 | 0.79 |
+| [Review low ratings after a Google Play release](https://www.make.com/en/integration/25974-compare-google-play-releases-and-save-an-app-review-analysis-in-dropbox?templatePublicId=25974) | `catalog01-reviews.json` | HTML version comparison | 39 / 8 | 0.09 |
+| [Check a Lighthouse CI performance budget](https://www.make.com/en/integration/25975-check-a-lighthouse-ci-performance-budget-and-save-a-private-pdf?templatePublicId=25975) | `catalog01-lighthouse.json` | PDF for the release team | 37 / 8 | 0.19 |
+| [Prepare responsive WebP images](https://www.make.com/en/integration/25976-create-responsive-webp-images-and-a-srcset-zip-from-one-dropbox-png?templatePublicId=25976) | `catalog01-product.png` | ZIP with variants and srcset | 37 / 7 | 0.09 |
+| [Check US phone formats and duplicate contacts](https://www.make.com/en/integration/25977-format-us-phone-numbers-and-review-duplicate-crm-contacts-in-dropbox?templatePublicId=25977) | `catalog01-contacts.csv` | HTML import review | 37 / 7 | 0.09 |
+| [Compare Greenhouse posting snapshots](https://www.make.com/en/integration/25978-compare-greenhouse-job-board-snapshots-and-save-posting-changes-in-dropbox?templatePublicId=25978) | `catalog01-board.json` | CSV of posting changes | 35 / 8 | 0.15 |
+| [Verify downloads and package changed files](https://www.make.com/en/integration/25979-verify-a-bulk-file-download-and-deliver-a-zip-of-changed-files-to-dropbox?templatePublicId=25979) | `catalog01-files.json` | ZIP of files | 37 / 8 | 0.09 |
+
+These are measured examples. The previews request zero paid report events. The cap bounds Actor charges per run. Make credits, Apify resources and storage still apply. Timing and recovery can change usage. Use an authorized sample first. For larger jobs, check the selected Actor's professional limits and pricing separately.
+
+### Check the installation before connecting accounts
+
+1. Save a blank, inactive installation, reopen it and export its blueprint locally. Keep a clean copy. **Make can reset four settings when creating a scenario from a template.** Leave scheduling off. Never share a configured export.
+2. In scenario settings enable **Data is confidential** and **Sequential processing**. Disable **Commit trigger last**. Set **Consecutive errors** to **1**. Confirm that auto commit is on and data loss, incomplete execution storage and automatic retries are off.
+3. Save, reopen and export again. Check the values below in `metadata.scenario`. If Make resets them, edit only the four affected values in a local copy of the clean export. Import into an empty inactive scenario, save, reopen and export again. Compare modules, mappings, filters and routes with the first export. **Stop on any remaining mismatch.** Repeat the settings check after binding your services.
+
+```json
+{"confidential":true,"sequential":true,"autoCommitTriggerLast":false,"maxErrors":1,
+ "autoCommit":true,"dlq":false,"dataloss":false,"freshVariables":false,"roundtrips":1}
+```
+
+**SKU image handoff** uses its own [setup, sample and recovery guide](product-image-preview/README.md). Use that guide for the first row. The [offline checker](check-installation.html) covers the original SKU blueprint and earlier downloadable editions. Use the export comparison above for the six new file inputs.
+
+### Connect one file input for the other six rows
+
+1. Choose a private Dropbox App Folder. Put the complete file at its root. The full filename includes your stream prefix even if Make shows only the suffix. For example, stream `catalog01` reads `catalog01-contacts.csv`. Use a separate stream per feed and one writer. Each input must stay in place until the receipt is saved.
+2. Bind every record module to one private Make Data Store with text fields `decision`, `operationKey`, `runRef` and a numeric field `expected`. Keep the records across runs and watch available space.
+3. Connect the three Dropbox file requests to your App Folder OAuth connection limited to `content.dropboxapi.com` with file read and write access. For authenticated Apify requests use a restricted HTTP credential limited to `api.apify.com`, with Read and Run on the selected Actor and access to its runs' default storage. Set the Authorization header with the Bearer prefix once in the credential manager. Keep the three anonymous storage checks unauthenticated. Require private default storage.
+4. Open the first setup module. Enter your 17-character Apify owner ID as `owner`, a unique `stream` of 8–32 lowercase letters and digits starting with a letter, and the last permitted UTC day as a number in `untilUTC` (YYYYMMDD). For downloads, also set `host` to the exact authorized domain. Keep secrets out of this module.
+5. Check prices and permissions. Only if you have the rights to process the input, set `authorized` to `YES` and change `access` from `HOLD` to `PREVIEW`. Run once. Look for a file beginning with your stream and `-preview-` followed by the run ID. Confirm the verified delivery record and return to idle before choosing a schedule.
+
+**Recovery.** Identical bytes under the same stream reuse the existing reservation. Even whitespace changes create a different job. If the record says `BOUND`, use the same scenario and records to finish the saved run. If it says `START_UNKNOWN` or a reservation has no confirmed run ID, stop and reconcile with Apify first. Never clear a reservation or turn on automatic retries. If delivery finds a different file under the same name, stop and inspect the conflict.
+
+### Try a small input
+
+Use UTF-8 without a byte order mark, LF line endings and at most 120,000 bytes for the text files. Save only the contents inside a code block. JSON inputs contain the data object alone. Keep real customer information private. Each sample below uses the example stream `catalog01`.
+
+For the **WebP** workflow, download [the sample jar](../file-prep/examples/sample-jar.png) as `catalog01-product.png`. Use one authorized PNG up to 2,000,000 bytes. The workflow requests widths of 240 and 480 pixels.
+
+<details>
+<summary>catalog01-contacts.csv · US CRM import · up to 25 rows. The repeated number is intentional. This checks format and duplicates only.</summary>
+
+```csv
+id,phone
+A-1,202-555-0101
+A-2,202.555.0190
+A-3,202-555-0101
+```
+
+</details>
+
+<details>
+<summary>catalog01-reviews.json · Google Play · compare de-identified releases from your own export. The sample includes two low ratings awaiting replies.</summary>
+
+```json
+{
+  "package": "com.example.reader",
+  "current": [
+    {
+      "version": "205",
+      "key": "5feceb66ffc86f38d952786c6d696c79",
+      "answered": false,
+      "stars": 1,
+      "updated": 1796100000000
+    },
+    {
+      "version": "205",
+      "key": "6b86b273ff34fce19d6b804eff5a3f57",
+      "answered": false,
+      "stars": 1,
+      "updated": 1796100000001
+    },
+    {
+      "version": "205",
+      "key": "d4735e3a265e16eee03f59718b9b5d03",
+      "answered": false,
+      "stars": 5,
+      "updated": 1796100000002
+    },
+    {
+      "version": "205",
+      "key": "4e07408562bedb8b60ce05c1decfe3ad",
+      "answered": false,
+      "stars": 5,
+      "updated": 1796100000003
+    },
+    {
+      "version": "205",
+      "key": "4b227777d4dd1fc61c6f884f48641d02",
+      "answered": false,
+      "stars": 5,
+      "updated": 1796100000004
+    },
+    {
+      "version": "204",
+      "key": "ef2d127de37b942baad06145e54b0c61",
+      "answered": false,
+      "stars": 5,
+      "updated": 1796100000005
+    },
+    {
+      "version": "204",
+      "key": "e7f6c011776e8db7cd330b54174fd76f",
+      "answered": false,
+      "stars": 5,
+      "updated": 1796100000006
+    },
+    {
+      "version": "204",
+      "key": "7902699be42c8a8e46fbbb4501726517",
+      "answered": false,
+      "stars": 5,
+      "updated": 1796100000007
+    },
+    {
+      "version": "204",
+      "key": "2c624232cdd221771294dfbb310aca00",
+      "answered": false,
+      "stars": 5,
+      "updated": 1796100000008
+    },
+    {
+      "version": "204",
+      "key": "19581e27de7ced00ff1ce50b2047e7a5",
+      "answered": false,
+      "stars": 5,
+      "updated": 1796100000009
+    }
+  ],
+  "rightsConfirmed": true,
+  "focus": "205",
+  "reference": "204",
+  "minCount": 5
+}
+```
+
+</details>
+
+<details>
+<summary>catalog01-lighthouse.json · Lighthouse CI · use three existing observations for one page. This workflow does not visit the site.</summary>
+
+```json
+{
+  "current": [
+    {
+      "lighthouseVersion": "12.0.0",
+      "requestedUrl": "https://example.invalid/catalog",
+      "finalUrl": "https://example.invalid/catalog",
+      "fetchTime": "2026-01-01T08:00:00Z",
+      "configSettings": {
+        "formFactor": "mobile"
+      },
+      "categories": {
+        "performance": {
+          "score": 0.89
+        }
+      },
+      "audits": {
+        "largest-contentful-paint": {
+          "numericValue": 1800
+        },
+        "cumulative-layout-shift": {
+          "numericValue": 0.07
+        },
+        "total-blocking-time": {
+          "numericValue": 140
+        },
+        "total-byte-weight": {
+          "numericValue": 1100000
+        }
+      }
+    },
+    {
+      "lighthouseVersion": "12.0.0",
+      "requestedUrl": "https://example.invalid/catalog",
+      "finalUrl": "https://example.invalid/catalog",
+      "fetchTime": "2026-01-02T08:00:00Z",
+      "configSettings": {
+        "formFactor": "mobile"
+      },
+      "categories": {
+        "performance": {
+          "score": 0.65
+        }
+      },
+      "audits": {
+        "largest-contentful-paint": {
+          "numericValue": 3200
+        },
+        "cumulative-layout-shift": {
+          "numericValue": 0.12
+        },
+        "total-blocking-time": {
+          "numericValue": 350
+        },
+        "total-byte-weight": {
+          "numericValue": 2400000
+        }
+      }
+    },
+    {
+      "lighthouseVersion": "12.0.0",
+      "requestedUrl": "https://example.invalid/catalog",
+      "finalUrl": "https://example.invalid/catalog",
+      "fetchTime": "2026-01-03T08:00:00Z",
+      "configSettings": {
+        "formFactor": "mobile"
+      },
+      "categories": {
+        "performance": {
+          "score": 0.89
+        }
+      },
+      "audits": {
+        "largest-contentful-paint": {
+          "numericValue": 1800
+        },
+        "cumulative-layout-shift": {
+          "numericValue": 0.07
+        },
+        "total-blocking-time": {
+          "numericValue": 140
+        },
+        "total-byte-weight": {
+          "numericValue": 1100000
+        }
+      }
+    }
+  ]
+}
+```
+
+</details>
+
+<details>
+<summary>catalog01-board.json · Greenhouse · compare supplied snapshots from one authorized board. The sample shows a posting disappearing and returning.</summary>
+
+```json
+{
+  "board": "demo-east",
+  "demo": true,
+  "snapshots": [
+    {
+      "date": "2026-01-01",
+      "meta": {
+        "total": 2
+      },
+      "jobs": [
+        {
+          "id": 2,
+          "title": "Analyst",
+          "absolute_url": "https://example.invalid/careers/2",
+          "location": {
+            "name": "London"
+          }
+        },
+        {
+          "id": 3,
+          "title": "Analyst",
+          "absolute_url": "https://example.invalid/careers/3",
+          "location": {
+            "name": "London"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-01-02",
+      "meta": {
+        "total": 1
+      },
+      "jobs": [
+        {
+          "id": 2,
+          "title": "Analyst",
+          "absolute_url": "https://example.invalid/careers/2",
+          "location": {
+            "name": "London"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-01-03",
+      "meta": {
+        "total": 1
+      },
+      "jobs": [
+        {
+          "id": 2,
+          "title": "Analyst",
+          "absolute_url": "https://example.invalid/careers/2",
+          "location": {
+            "name": "London"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-01-04",
+      "meta": {
+        "total": 2
+      },
+      "jobs": [
+        {
+          "id": 2,
+          "title": "Analyst",
+          "absolute_url": "https://example.invalid/careers/2",
+          "location": {
+            "name": "London"
+          }
+        },
+        {
+          "id": 3,
+          "title": "Analyst",
+          "absolute_url": "https://example.invalid/careers/3",
+          "location": {
+            "name": "London"
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+</details>
+
+<details>
+<summary>catalog01-files.json · Bulk download · two public sample images with SHA-256. Set host to raw.githubusercontent.com for this example.</summary>
+
+```json
+{
+  "site": "raw.githubusercontent.com",
+  "rightsConfirmed": true,
+  "files": [
+    {
+      "id": "jar",
+      "url": "https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/file-prep/examples/sample-jar.png",
+      "expectedSha256": "50cf4213748b76b29cf2143f5ce213e23dab993593a3b15e3fac3287ed84fde0"
+    },
+    {
+      "id": "invoice",
+      "url": "https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/invoice-ocr/sample.png",
+      "expectedSha256": "270e55ddc5d0fa8ef1a372131de187f34b24cef01bb41a8891421c6c9b49cd29"
+    }
+  ]
+}
+```
+
+</details>
+
+## Earlier downloads and the Merchant feed validator
 
 **Installing from the Make gallery?** [Check a saved, unconfigured installation offline](check-installation.html) before connecting data. Download the HTML file and open it locally. Supports 15 unconfigured editions including [three feed and file workflows](customer-automations/direct/README.md), [seven sample deliveries](verified-previews/samples/README.md), [SKU image handoff](product-image-preview/README.md), [Supplier](professional-audits/README.md) and [three previews](verified-previews/README.md).
 
