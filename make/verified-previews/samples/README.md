@@ -2,6 +2,8 @@
 
 Download one example to see a business decision and a file in your private Dropbox App Folder. The inputs are built in. There is no live crawl, account sync or subscription. Each scenario checks the Actor version, report price, private storage, event counts, file manifest and the exact bytes read back from Dropbox.
 
+**Checking a download yourself?** For catalog validation, Google Play reviews and CRM phone imports, compare the SHA-256 of `review.html` with `reviewSha256` in `RUN_SUMMARY` from the same run. The same check applies to the optional HTML view for responsive images. Check the delivered ZIP and other listed data files against `MANIFEST`. If a hash differs, keep the scenario off and reconcile the existing delivery before trying again.
+
 | Download | Decision to inspect | File | Make credits first / repeat | Apify event cap USD |
 |---|---|---|---:|---:|
 | [Catalog quantity validation](quality.json) | A negative quantity puts the import on hold. Inspect the exception before forwarding any rows. | review.html | 36 / 6 | 0.39 |
