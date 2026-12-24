@@ -1,0 +1,10 @@
+{
+  "site": "assets.example.org",
+  "files": [
+    {
+      "id": "guide01",
+      "url": "https://assets.example.org/guides/summer.pdf"
+    }
+  ],
+  "rightsConfirmed": false
+}

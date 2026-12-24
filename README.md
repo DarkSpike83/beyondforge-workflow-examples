@@ -1,5 +1,7 @@
 # BeyondForge Apify workflow examples for Python and n8n
 
+> **[Explore 14 controlled paid pilots for Make](make/paid-pilots/README.md)** · Check your own feed, compare supplier lists or deliver changed pages. Review costs offline and import with spending disabled. Independent paid delivery is still unverified.
+
 > **[Catch a $35 sale price on a $30 lamp](field-guides/merchant-feed-preflight.md)**
 > See which offer to hold, then try the two-item XML example before checking your own feed.
 

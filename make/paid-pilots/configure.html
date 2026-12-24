@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<title>BeyondForge · Prepare a controlled Make pilot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#152c3e;font:16px/1.53 system-ui}main{max-width:1060px;margin:auto;padding:20px}header{font-weight:760;text-transform:uppercase;letter-spacing:.12em;font-size:13px;color:#106457;padding:14px 0}article,aside,section{border:1px solid #d5e0e0;border-radius:15px;background:white;padding:clamp(16px,3vw,26px);margin:14px 0;min-width:0}article{background:#122c41;color:white;border:0}h1{font-size:clamp(25px,4vw,36px);line-height:1.13;margin:0 0 14px}h2{font-size:1.17rem;margin:0 0 12px}p{margin:8px 0}small{display:block;color:#475c69;font-size:14px}label{display:block;font-weight:600;margin:12px 0}input,textarea,select,button{font:inherit;max-width:100%;border-radius:8px}input:not([type=checkbox]),textarea,select{width:100%;border:1px solid #97aeb9;padding:9px;color:#132739;background:white;min-width:0;display:block;margin:4px 0}input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#076358}button{padding:10px 15px;cursor:pointer;background:#0c685b;color:white;border:1px solid #075a51;font-weight:650;margin:4px}button:disabled{opacity:.5;cursor:default}#amount{font-weight:800;font-size:32px;display:block;color:#0c685b}output,code{overflow-wrap:anywhere;white-space:pre-wrap}output{color:#145c52;font-weight:620;display:block;margin:10px 0}.bad{color:#91261b}details{margin-top:12px}#panel{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}.notice{background:#fff5da;padding:12px;color:#6b4218;border-radius:8px}.secondary{background:white;color:#11463e}[hidden]{display:none!important}textarea{font:14px/1.4 monospace}@media(max-width:780px){main{padding:10px}#panel{display:block}}
+</style></head>
+<body><main><header>BeyondForge &nbsp; / &nbsp; Make • Local setup</header>
+<article><h1>Prepare your first paid check</h1><p>Controlled pilot · Independent paid delivery and repeat use are still unverified. Stay at HOLD until you have checked the installation. Start with one supervised job. Scheduling stays off.</p><p>This page works offline. It cannot run an Actor. Never enter a password or API token here. Keep configured files private.</p></article>
+<section><h2>1 &nbsp; Choose the work</h2>
+<label>Workflow<select id="product"></select></label><p id="job"></p><small id="build"></small>
+<label>Original JSON from the opt-in folder<input type="file" id="source" accept=".json"></label><output id="match"></output>
+<details><summary>Expected file and SHA-256</summary><code id="digest"></code></details></section>
+<div id="panel"><div>
+<section id="inputs"><h2>2 &nbsp; Identify your installation</h2>
+<label>Your Apify account ID<input id="owner" maxlength="17" autocomplete="off" placeholder="17 characters"></label>
+<div id="tasks"><small>Create a private identity Task pointing at this Actor in your account. It is read only. Do not schedule it.</small><label>Private Task ID<input id="tid" maxlength="17"></label><label>Private Task name in its URL<input id="slug" placeholder="my-workflow"></label></div>
+<div id="shop"><label>Stable store ID · 32 hex characters<input id="install" maxlength="32"></label><button id="generate" class="secondary">Create ID for a new store</button><small>Save it. Never regenerate for recovery or for the same store.</small><label>Authorized public XML feed URL<input id="feed" type="url" placeholder="https://shop.example.org/feed.xml"></label></div>
+<label id="streams">Unique stream name<input id="stream" placeholder="catalog01"><small>8–32 lowercase letters and digits. Start with a letter.</small></label>
+<label id="hosts">Public website you may access<input id="host" placeholder="shop.example.org"><small>Domain only, lowercase. No credentials or private addresses.</small></label>
+<label id="webpages"><span id="format"></span><textarea id="pages" rows="5"></textarea><small>Use the same pages in the same stream. Never enter a secret URL.</small></label>
+<p id="inputhelp" class="notice"></p>
+</section>
+<section><h2>3 &nbsp; Install with spending disabled</h2>
+<p>Import the HOLD file in a new inactive scenario. Save, reopen and export. Verify it below before binding anything. Then bind your own private services as described in the guide.</p>
+<button id="download" disabled>Download HOLD blueprint</button>
+<output id="status" role="status"></output>
+<label>Re-exported JSON from Make<input type="file" id="check" accept=".json"></label><output id="verdict" role="status"></output>
+<small>The comparison checks the full flow and nine settings. It cannot verify plan, scheduling, account owner, privileges, actual data structures or remaining credit. Check them in Make and Apify.</small>
+</section></div>
+<div><aside><h2>4 &nbsp; Review the maximum cost</h2><p id="unit"></p><label>Last authorized UTC day<input type="date" id="until"></label>
+<label>Copies in your cost estimate<input type="number" id="copies" min="1" max="1000" value="1"></label>
+<strong id="amount"></strong><p id="period"></p><small>One new start per installation per UTC day at most. Copies can multiply charges. No shared monthly limit. Planning estimate excludes Make, platform resources, storage, tax and other services. Recovery can still consume credits.</small></aside>
+<section><h2>5 &nbsp; Choose your next action</h2>
+<p>Keep the first module at HOLD to pause. To start or recover, paste only the generated settings below into its JSON string. Preserve connections and the original ledger.</p>
+<label>Action<select id="action"><option value="HOLD">HOLD · no payment</option><option value="RECOVER">RECOVER · existing work only</option><option value="START">START · permit new paid work</option></select></label>
+<label><input id="rights" type="checkbox"> I control the source and private destination. My account IDs and permissions match.</label>
+<label><input id="plan" type="checkbox"> I checked my paid plan, build, price, remaining credits, setup and recovery instructions.</label>
+<label><input id="accept" type="checkbox"> I accept the pilot limits and the displayed costs for my selected action and period.</label>
+<button id="settings">Prepare settings</button><output id="note" role="status"></output>
+<textarea id="result" rows="8" readonly aria-label="Private settings to keep locally"></textarea>
+<small>Export again after editing and check it in step 3. Use Run once under supervision. If the run is uncertain, turn scheduling off. Never retry a start, replay a failed request or remove a reservation.</small>
+</section></div></div></main><script>
+const catalog={"merchant":{"label":"merchant-feed-preflight","version":"0.3.3","build":"0rVmwjQ4yDSKNQIj3","cap":0.91,"settings":{"state":"HOLD","owner":"","source":"choose-installation","capUsd":0.91,"dailySlots":1,"corporateNumber":"","supplier":"","allowPack":false,"resourceReviewUsd":0.1,"sourceAuthorized":false,"catchUpDay":"","defaultAccess":"RESTRICTED","recurringPolicy":"ONE_PAID_CHECK_PER_UTC_DAY_091_USD","hashEncoding":"hex","feedUrl":"https://example.invalid/your-feed","taskName":"","taskId":"","plan":"UNCONFIRMED","billing":"NO","approveUSD":0,"rights":"NO","cadence":"OFF","untilUTC":0,"action":"HOLD","fromUTC":0},"module":1,"sha":"6ff2c6d7bf9b60d36f003b869ba07ad03f9a500baba5d1346075e026b0446a7a","title":"Merchant Feed Preflight","input":"Use one direct public Google Shopping XML feed that you control, 1–1,000 unique IDs, serialized input below 4 MB. No credentials in the URL. Keep a separate ledger for each store.","job":"Catch offer issues before publishing a store feed. Read the decision and follow the private dataset link in the Make receipt.","modules":62},"supplier":{"label":"supplier-catalog-reconciliation","version":"0.2.5","build":"1Lw3LKguaew6zTVzQ","cap":0.85,"settings":{"authorization":"HOLD","ownerId":"","privateTaskId":"","privateTaskName":"","sourceFile":"/supplier-catalog-reconciliation-input.json","plan":"UNCONFIRMED","billing":"NO","approveUSD":0,"rights":"NO","cadence":"OFF","untilUTC":0,"action":"HOLD","fromUTC":0},"module":1,"sha":"9406a636d59f19a36a24fe27b164811b378b202f8aae1db143c3407db9135bf2","title":"Supplier Catalog Reconciliation","input":"Save /supplier-catalog-reconciliation-input.json in the private App Folder. Provide baseline and incoming rows, with consistent SKU, currency, pack and unit.","job":"Compare price, stock and exceptions in two revisions from one supplier. Get the audit JSON, HTML review and a receipt.","modules":61},"migration":{"label":"migration-redirect-audit","version":"0.1.1","build":"U6YOm9VaEI1xnJWyV","cap":2.75,"settings":{"authorization":"HOLD","ownerId":"","privateTaskId":"","privateTaskName":"","sourceFile":"/migration-redirect-audit-input.json","plan":"UNCONFIRMED","billing":"NO","approveUSD":0,"rights":"NO","cadence":"OFF","untilUTC":0,"action":"HOLD","fromUTC":0},"module":1,"sha":"27141053f11d3cb71db02b4a51f117e438f6daace9e988c7fbd0745b06fba1d4","title":"Migration Redirect Audit","input":"Save /migration-redirect-audit-input.json with redirectMap and observations from your own crawler. Add previousObservations to measure fixes.","job":"Check a release against a redirect map and compare observations before and after the fix. Get JSON and a receipt.","modules":54},"ocr":{"label":"purchase-order-and-invoice-ocr","version":"0.3.9","build":"Kecim0ZkYRlceEnch","cap":0.12,"settings":{"access":"HOLD","owner":"","stream":"","untilUTC":0,"plan":"UNCONFIRMED","billing":"NO","approveUSD":0,"rights":"NO","cadence":"OFF","action":"HOLD","fromUTC":0},"module":88,"sha":"21fceb9abb445098fa1cb095368fa70005dbf6d3de507b72d51e2cc184064f6e","title":"Purchase Order and Invoice OCR","input":"Use one clear PNG at /STREAM-invoice.png, at most 1,700,000 bytes. Keep the original unchanged during processing.","job":"Spot invoice discrepancies in a review page before entering amounts. Check flagged items against the original.","modules":40},"price":{"label":"product-price-tracker-and-stock-monitor","version":"0.3.5","build":"PZtrThjcOSxxjuWus","cap":0.12,"settings":{"access":"HOLD","owner":"","stream":"","untilUTC":0,"plan":"UNCONFIRMED","billing":"NO","approveUSD":0,"rights":"NO","cadence":"OFF","site":"","pages64":"","action":"HOLD","fromUTC":0},"module":88,"sha":"07aedde0350add377cf2c11776fa54519a54ef55521ef1f66e238321bd6bbfcf","title":"Product Price Tracker","input":"Specify 1–50 unique, authorized static product pages on the same host. Include SKU, currency and target. Use direct HTTPS pages with supported Product markup.","job":"See differences in stock and price against your target and the previous successful snapshot in buyers.csv.","modules":36},"knowledge":{"label":"website-content-extractor-for-rag-updates","version":"0.3.6","build":"8peTwTeKLCeIvbxQT","cap":0.12,"settings":{"access":"HOLD","owner":"","stream":"","untilUTC":0,"plan":"UNCONFIRMED","billing":"NO","approveUSD":0,"rights":"NO","cadence":"OFF","site":"","pages64":"","action":"HOLD","fromUTC":0},"module":88,"sha":"2cf2151b4d60fb4e62433df0645807803f70fc0522399006cc3c054814cdf6cd","title":"Website Content Extractor for RAG","input":"Specify 1–50 unique direct static HTTPS pages on one site you may process. One URL per line. Do not remove indexed text automatically.","job":"Update only changed text. Receive upsert.ndjson or sources.csv if there are no upserts. Check review.ndjson in Apify separately.","modules":37},"quality":{"label":"dataset-quality-gate-for-csv-and-json","version":"0.2.1","build":"dDYmRZOuccxVnPLBX","cap":0.39,"settings":{"access":"HOLD","owner":"","stream":"","untilUTC":0,"authorized":"NO","plan":"UNCONFIRMED","billing":"NO","approveUSD":0,"rights":"NO","cadence":"OFF","action":"HOLD","fromUTC":0},"module":88,"sha":"32c252fde322dc103ab9c113dfa6d902e77777383bd202faaed951b550a8abc5","title":"Dataset Quality Gate","input":"Use /STREAM-stock.csv with sku,qty. One to 1,000 rows. Negative integers are allowed in the input so they can be flagged. Read review.html and any quarantine.ndjson.","job":"Decide whether a stock file can proceed. Review invalid rows in quarantine before importing.","modules":48},"duplicate":{"label":"dataset-duplicate-review","version":"0.2.1","build":"XOJveUmg1wkEzcVyP","cap":0.99,"settings":{"access":"HOLD","owner":"","stream":"","untilUTC":0,"authorized":"NO","plan":"UNCONFIRMED","billing":"NO","approveUSD":0,"rights":"NO","cadence":"OFF","action":"HOLD","fromUTC":0},"module":88,"sha":"e4b076a0233516b1ce374d14879f8e12c17f869f628c4657965cba38291b2e10","title":"Dataset Duplicate Review","input":"Use /STREAM-stock.csv with sku,qty and 1–1,000 rows. Review the HTML and the detailed groups in Apify.","job":"Inspect repeated SKU values and conflicts without merging the source. Keep leading zeros.","modules":41},"light":{"label":"lighthouse-performance-budget-audit","version":"0.7.3","build":"3Ht4ddj9CwYWMhyqh","cap":0.19,"settings":{"access":"HOLD","owner":"","stream":"","untilUTC":0,"authorized":"NO","plan":"UNCONFIRMED","billing":"NO","approveUSD":0,"rights":"NO","cadence":"OFF","action":"HOLD","fromUTC":0},"module":88,"sha":"38f3b115ad5b443f4ab7e969d35719f774a1203b57d84a7da6315cbc94c6dc4f","title":"Lighthouse Performance Budget Audit","input":"Place current measurements in /STREAM-lighthouse.json. Up to 50 page/device pairs and 150 measurements, subject to the 120,000-byte input limit.","job":"Send a release decision to your team in client.pdf from existing Lighthouse measurements.","modules":40},"green":{"label":"greenhouse-job-board-change-monitor","version":"0.2.3","build":"ZnKCZIQgUa8Yy5CBz","cap":0.15,"settings":{"access":"HOLD","owner":"","stream":"","untilUTC":0,"authorized":"NO","plan":"UNCONFIRMED","billing":"NO","approveUSD":0,"rights":"NO","cadence":"OFF","action":"HOLD","fromUTC":0},"module":88,"sha":"e505b6e517f32d6cdbd49264ce146e8619c6614ed53cc240f5029b072aa635ef","title":"Greenhouse Job Board Change Monitor","input":"Use /STREAM-board.json with 2–31 complete, authorized dated board snapshots and rightsConfirmed. Use only your own export.","job":"Identify new and revised positions with changes.csv. A missing listing needs review.","modules":38},"bulk":{"label":"bulk-file-downloader-and-change-tracker","version":"0.1.2","build":"J8YJJOQ78RQ9bvkLk","cap":0.09,"settings":{"access":"HOLD","owner":"","stream":"","untilUTC":0,"host":"demo.invalid","authorized":"NO","plan":"UNCONFIRMED","billing":"NO","approveUSD":0,"rights":"NO","cadence":"OFF","action":"HOLD","fromUTC":0},"module":88,"sha":"48e7024f39e412a3ebf0382c756841d34a30be61c14c0e0b2f16f57369e91b79","title":"Bulk File Downloader","input":"Place /STREAM-files.json with site, files and rightsConfirmed in the App Folder. Use up to 50 direct HTTPS files, 4 MB per file and 20 MB overall.","job":"Collect authorized files from one host into documents.zip. Review inventory.csv on Apify for exclusions.","modules":40},"play":{"label":"google-play-review-analysis","version":"0.2.1","build":"BJo3Ixd1Aee4mAx7l","cap":0.09,"settings":{"access":"HOLD","owner":"","stream":"","untilUTC":0,"authorized":"NO","plan":"UNCONFIRMED","billing":"NO","approveUSD":0,"rights":"NO","cadence":"OFF","action":"HOLD","fromUTC":0},"module":88,"sha":"c3949c3c65f936204fb44a773c275358792517a64e1e91d8de3c9a77918d4f23","title":"Google Play Review Analysis","input":"Place your sanitized app review export in /STREAM-reviews.json with current and rightsConfirmed. Up to 20,000 reviews subject to the tighter byte limit.","job":"Prioritize unanswered reviews across releases in review.html.","modules":42},"phone":{"label":"phone-number-formatter-crm","version":"0.1.1","build":"wLtpbdotLEUbnYQOW","cap":0.09,"settings":{"access":"HOLD","owner":"","stream":"","untilUTC":0,"authorized":"NO","plan":"UNCONFIRMED","billing":"NO","approveUSD":0,"rights":"NO","cadence":"OFF","action":"HOLD","fromUTC":0},"module":88,"sha":"69d52fb77ac391eadf02e46c3e8711424a125590306579b0d10ad1a5f5abe22d","title":"Phone Number Formatter","input":"Place /STREAM-contacts.csv with id,phone. Use 1–1,000 rows. US default. Use explicit country codes for other countries.","job":"Review CRM phone imports for formatting, shared numbers and conflicts in review.html.","modules":41},"webp":{"label":"responsive-image-generator","version":"0.2.1","build":"jRICKadsgKMh7Bgjz","cap":0.09,"settings":{"access":"HOLD","owner":"","stream":"","untilUTC":0,"authorized":"NO","plan":"UNCONFIRMED","billing":"NO","approveUSD":0,"rights":"NO","cadence":"OFF","action":"HOLD","fromUTC":0},"module":88,"sha":"440761277f363f108b13e72ee1e56a7c6de4304468ce0100dbd57805d22a5dac","title":"Responsive Image Generator","input":"Use one /STREAM-product.png up to 2,000,000 bytes. Outputs target 240 and 480 px and a 50 KB weight goal.","job":"Get a responsive.zip image set for a product page. Check sizes and rendering before release.","modules":40}};
+function requireOK(ok,msg){if(!ok)throw Error(msg)}
+function isoDay(d){requireOK(/^\d{4}-\d{2}-\d{2}$/.test(d)&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d,'Check the UTC date.');return Date.parse(d+'T00:00:00Z')/86400000}
+function hostOK(h){return typeof h==='string' && h.length<243 && !/(?:^|\.)(?:apify\.com|apify\.actor|apify\.net|corp|lan|home|localdomain)$/.test(h) && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(h)&&!/(?:^|\.)(?:invalid|localhost|test|internal|local|arpa|onion|example)$/.test(h)}
+function days(d,t){const n=1+isoDay(d)-isoDay(t);requireOK(Number.isInteger(n)&&n>=1&&n<=31,'Select today or a date within 31 UTC days including today.');return n}
+function cleanURL(s,h){
+ requireOK(/^https:\/\/[a-z0-9.-]+\/[a-zA-Z0-9._/-]+$/.test(s),'Use a clean public HTTPS URL with a path.');
+ const u=new URL(s);requireOK(hostOK(u.hostname)&&u.hostname===(h||u.hostname)&&u.href===s&&!u.pathname.includes('//'),'Check the public host and path.');return s;
+}
+function makeSettings(n,v,today){
+ const spec=catalog[n], q={...spec.settings}, budgetDays=days(v.until,today);
+ requireOK(/^[a-zA-Z0-9]{17}$/.test(v.owner),'Check the 17-character owner ID.');
+ if(spec.module===1){
+ requireOK(/^[a-zA-Z0-9]{17}$/.test(v.tid)&&/^[a-z0-9][a-z0-9-]{0,62}$/.test(v.slug),'Check the private Task ID and its name.');
+ if(n==='merchant'){
+ requireOK(/^[0-9a-f]{32}$/.test(v.install),'Use the stable installation ID.');
+ Object.assign(q,{source:v.install,owner:v.owner,taskId:v.tid,taskName:v.slug,feedUrl:cleanURL(v.feed)})
+ }else Object.assign(q,{ownerId:v.owner,privateTaskId:v.tid,privateTaskName:v.slug});
+ }else{
+ requireOK(/^[a-z][a-z0-9]{7,31}$/.test(v.stream),'Use 8 to 32 lowercase letters and digits, starting with a letter.');q.owner=v.owner;q.stream=v.stream;
+ if(['price','knowledge','bulk'].includes(n)){
+ requireOK(hostOK(v.host),'Check your public domain.');
+ if(n==='bulk')q.host=v.host;
+ else{
+ q.site=v.host;let lines=v.pages.trim().split(/\r?\n/);requireOK(lines.length<=50,'Use at most 50 pages.');let seen=new Set(),skus=new Set();
+ const pages=lines.map(line=>{
+ const parts=line.trim().split('|').map(s=>s.trim());requireOK(parts.length===(n==='price'?4:1),'Check the number of columns.');
+ let [url,sku,currency,expectedPrice]=parts;cleanURL(url,q.site);requireOK(!seen.has(url),'Remove duplicate URLs.');seen.add(url);
+ if(n!=='price')return {url};
+ requireOK(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$/.test(sku)&&!skus.has(sku)&&/^[A-Z]{3}$/.test(currency)&&/^[0-9]{1,9}(\.[0-9]{1,2})?$/.test(expectedPrice)&&+expectedPrice>0,'Check each unique SKU, three-letter currency and target price.');skus.add(sku);return {sku,currency,expectedPrice,url}
+ });q.pages64=btoa(JSON.stringify(pages));requireOK(q.pages64.length<=50000,'Shorten the list.');
+ }}
+ }
+ requireOK(['HOLD','START','RECOVER'].includes(v.action),'Choose a valid action.');
+ if(v.action!=='HOLD'){
+ requireOK(v.accept,'Review and accept the costs and pilot limits.');
+ q.action=v.action;q.fromUTC=Number(today.replaceAll('-',''));
+ requireOK(v.rights&&v.plan,'Confirm the plan and rights before allowing any paid use.');
+ Object.assign(q,{plan:'PAID',billing:'I_ACCEPT_PPE',approveUSD:spec.cap,rights:'AUTHORIZED',cadence:'ONE_PER_UTC_DAY',untilUTC:Number(v.until.replaceAll('-',''))});
+ if(n==='merchant'){q.state='ARMED';q.sourceAuthorized=true}
+ else if(spec.module===1)q.authorization='ENABLE';
+ else{q.access='PROFESSIONAL';if('authorized' in q)q.authorized='YES'}
+ }
+ return q;
+}
+
+function all(a){return a.flatMap(m=>[m,...(m.routes||[]).flatMap(r=>all(r.flow)),...all(m.onerror||[])])}
+function mkBlueprint(n,v,t,source){
+ const doc=structuredClone(source),mods=all(doc.flow),spec=catalog[n],q=makeSettings(n,v,t);
+ const start=mods.find(m=>m.id===spec.module);
+ start.mapper.json=JSON.stringify(q);
+ if(n==='merchant'){
+ const m=mods.find(m=>m.id===51);
+ requireOK(m.mapper.url===spec.settings.feedUrl,'Feed reference mismatch.');
+ m.mapper.url=q.feedUrl;let changes=0;
+ for(const row of m.filter.conditions)for(const c of row)if(c.a==='{{1.feedUrl}}'&&c.b===spec.settings.feedUrl){c.b=q.feedUrl;changes++}
+ requireOK(changes===1,'Feed constraint mismatch.');
+ }
+ return doc;
+}
+function sortKeys(o){
+ if(Array.isArray(o))return o.map(sortKeys);
+ if(o&&typeof o==='object')return Object.fromEntries(Object.keys(o).sort().map(k=>[k,sortKeys(o[k])]));
+ return o;
+}
+function checkExport(expected,candidate){
+ function normal(doc){
+ const d=structuredClone(doc),options=d.metadata.scenario;
+ if(options.slots===null)delete options.slots;
+ const ids={};let bound=0,required=0;
+ for(const m of all(d.flow)){
+ if(m.module==='builtin:BasicRouter'&&m.mapper==null)m.mapper={};
+ delete m.metadata;
+ const p=m.parameters||{};
+ let key=m.module.startsWith('datastore:')?'datastore':m.module==='json:CreateJSON'?'type':m.module==='http:MakeRequest'?({apiKeyConnection:'apiKeyAccount',oAuth:'oAuthAccount'})[p.authenticationType]:null;
+ if(key){
+ required++;
+ if(p[key]!=null){
+ requireOK(/^[1-9]\d*$/.test(String(p[key])),'Use only secure Make bindings.');
+ const group=key==='type'?'schema'+(m.id===8?4:m.id):key;
+ if(ids[group])requireOK(ids[group]===String(p[key]),'Use one connection per service, one ledger and matching JSON structures.');
+ ids[group]=String(p[key]);bound++;delete p[key];
+ }
+ }
+ }
+ requireOK(bound===0||bound===required,'Some service, store or structure bindings are missing. Keep scheduling off.');
+ return {hashInput:JSON.stringify(sortKeys({flow:d.flow,options})),bound,required};
+ }
+ const a=normal(expected),b=normal(candidate);
+ requireOK(a.hashInput===b.hashInput,'Workflow or settings differ. Keep it inactive. Recheck the product, settings block, routes, filters and all nine options.');
+ return b.bound;
+}
+function forecast(n,v,now){
+ const count=Number(v.copies),daysOpen=days(v.until,now);
+ requireOK(Number.isSafeInteger(count)&&count>0&&count<=1000,'Use a positive whole number of copies up to 1,000.');
+ return {count,daysOpen,total:Math.round(100*catalog[n].cap)*count*daysOpen/100};
+}
+async function fingerprint(s){
+ const buf=typeof s==='string'?new TextEncoder().encode(s):s;
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function verifiedFile(n,bytes){
+ const txt=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+ requireOK(await fingerprint(bytes)===catalog[n].sha||await fingerprint(txt.replace(/\r\n/g,'\n'))===catalog[n].sha,'File mismatch. Download the matching JSON and setup page from the same commit.');
+ return JSON.parse(txt);
+}
+// UI
+const $=id=>document.getElementById(id),today=()=>new Date().toISOString().slice(0,10),chosen=()=>$('product').value;
+const val=()=>Object.fromEntries(['owner','stream','tid','slug','install','feed','host','pages','until','copies','action','plan','accept','rights'].map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value.trim()]));
+let sourceDoc=null,expectedDoc=null,seq=0;
+function info(id,s,bad=false){$(id).textContent=s;$(id).classList.toggle('bad',bad)}
+function reset(ev){
+ if(!ev||!['plan','accept','rights'].includes(ev.target.id))for(const id of ['plan','accept','rights'])$(id).checked=false;
+ expectedDoc=null;$('result').value='';$('check').value='';for(const id of ['status','verdict','note'])info(id,'');
+ if(ev&&ev.target.closest('#inputs'))$('action').value='HOLD';
+ const n=chosen(),p=catalog[n];
+ try{let a=forecast(n,val(),today());info('amount','USD '+a.total.toFixed(2));info('period',a.daysOpen+' possible UTC starts × '+a.count+' installation(s). Maximum for new events during this window if enabled.')}catch(e){info('amount','—');info('period',e.message,true)}
+}
+function select(){
+ seq++;sourceDoc=null;$('source').value='';$('download').disabled=true;$('action').value='HOLD';$('until').min=today();$('until').value=today();$('copies').value='1';
+ for(const id of ['owner','stream','tid','slug','install','feed','host','pages'])$(id).value='';
+ const n=chosen(),p=catalog[n];info('match','');info('job',p.job);info('build','Apify '+p.version+' · '+p.build+' · '+p.modules+' modules · First module '+p.module);
+ info('inputhelp',p.input);info('digest','opt-in/'+n+'.json\n'+p.sha);
+ info('unit','Maximum per start USD '+p.cap.toFixed(2)+'. '+(n==='merchant'?'USD 0.00005 to start plus USD 0.0009 per audited offer.':'One verified report can be billable even when there is nothing to fix.'));
+ $('tasks').hidden=p.module!==1;$('shop').hidden=n!=='merchant';$('streams').hidden=p.module===1;
+ $('hosts').hidden=!['price','bulk','knowledge'].includes(n);$('webpages').hidden=!['price','knowledge'].includes(n);
+ info('format',n==='price'?'One line per product → URL | SKU | USD | 39.90':'One authorized URL per line');reset();
+}
+for(const [n,p] of Object.entries(catalog))$('product').add(new Option(p.title,n));
+$('product').onchange=select;
+$('source').onchange=async()=>{
+ const ticket=++seq,n=chosen();sourceDoc=null;$('download').disabled=true;reset();
+ try{const x=await verifiedFile(n,await $('source').files[0].arrayBuffer());if(seq!==ticket)return;sourceDoc=x;info('match','Verified. Original blueprint is on HOLD.');$('download').disabled=false}catch(e){info('match',e.message,true)}
+};
+$('generate').onclick=()=>{if($('install').value){info('status','Keep your existing store ID.',true);return}$('install').value=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');reset();$('action').value='HOLD'};
+for(const el of document.querySelectorAll('#inputs input,#inputs textarea,aside input,#action,input[type=checkbox]'))el.addEventListener('input',reset);
+function prepare(hold){
+ requireOK(sourceDoc,'Verify the original JSON in step 1.');
+ const v=val(),n=chosen(),now=today();
+ if(hold)v.action='HOLD';
+ forecast(n,v,now);
+ return mkBlueprint(n,v,now,sourceDoc);
+}
+$('download').onclick=()=>{try{
+ $('action').value='HOLD';reset();expectedDoc=prepare(true);
+ const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(expectedDoc,null,2)+'\n'],{type:'application/json'}));a.href=u;
+ a.download=chosen()+'-HOLD.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);info('status','HOLD file prepared. Keep it private.');
+ }catch(e){info('status',e.message,true)}};
+$('settings').onclick=()=>{try{expectedDoc=prepare(false);$('result').value=expectedDoc.flow[0].mapper.json;info('note','Module '+expectedDoc.flow[0].id+' · '+val().action+' · no request sent.');$('check').value='';info('verdict','')}catch(e){$('result').value='';info('note',e.message,true)}};
+$('check').onchange=async()=>{try{let file=$('check').files[0], candidate=JSON.parse(await file.text());
+ const model=expectedDoc||prepare(true),bound=checkExport(model,candidate);
+ info('verdict','Flow and nine settings match. '+(bound?bound+' bindings detected. Confirm ownership and private access manually.':'No bindings yet. Keep HOLD until all services are bound and checked.'))}catch(e){info('verdict',e.message,true)}};
+select();
+</script></body></html>

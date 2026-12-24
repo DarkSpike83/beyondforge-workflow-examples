@@ -1,5 +1,7 @@
 # Make workflows for ecommerce, files and reporting
 
+> **[Explore 14 controlled paid pilots for Make](paid-pilots/README.md)** · Check your own feed, compare supplier lists or deliver changed pages. Review costs offline and import with spending disabled. Independent paid delivery is still unverified.
+
 ## Start with a verified direct download
 
 **Before connecting accounts, use the direct files below for these three workflows.** The Make gallery editions 25899, 25894 and 25895 still check an earlier build and can stop before starting a new job. Existing users should keep the old ledger and finish outstanding work first.
