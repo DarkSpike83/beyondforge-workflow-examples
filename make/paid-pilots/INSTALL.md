@@ -1,10 +1,14 @@
 # Install one controlled pilot
 
+> **New installation?** Pick one result, download that product’s ZIP and open the extracted Start file. The blueprint, samples and settings checker are included. [All 21 guides](../../start/README.md) · [Download all 14 controlled Make pilots](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/BeyondForge.zip) · [Costs and scheduling](../../start/REPEAT.md) · [Italiano](../../start/ITALIANO.md)
+
 [Prices and formats](README.md) · [Local setup page](configure.html) · [Recovery](RECOVERY.md)
 
 Keep scheduling **off**. A configured scenario can spend money. External paid completion is still unverified. If your plan, tool access or credit limits are unclear, stop at HOLD. You can try the Actor's separate preview first.
 
-## Before adding a connection
+## Classic setup and shared safety checks
+
+Use the numbered references below with configure.html. The single-product kits incorporate the source and check both exports in Install, followed by verification of the final settings. Keep the saved HOLD file and both HOLD exports private. Do not mix releases.
 
 1. Download and extract one repository revision. Open configure.html locally, choose the workflow and load its original JSON. The setup page checks SHA-256, asks for your installation details and creates a private HOLD file. It sends nothing. Keep a copy and keep the original. Never upload your configured files to GitHub.
 2. Enter the Apify account ID for the user or organization that will own the runs. Merchant, Supplier and Migration also need the ID and URL name of an unscheduled **private Task** owned by that account and pointing to the same Actor. This verifies identity. The workflow launches the Actor separately. Merchant requires one stable store ID and one direct HTTPS XML URL. The page fills in the request and its exact URL check together.

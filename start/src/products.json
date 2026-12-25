@@ -1,0 +1,177 @@
+{
+  "merchant": [
+    "Catch problems before you publish a shopping feed",
+    "Upload Google RSS XML or paste offers. Free plan up to 25 inline, metered. Paid up to 5,000 offers within 8 MB, including a direct authorized feed URL. Check issue counts separately from affected products.",
+    "Fresh URL",
+    "Save one stable URL per store. Each check can cost money even if nothing changed. Confirm availability first.",
+    "$0.00005/start at 256 MB + $0.0009/offer. $0.90005 for 1,000.",
+    "feed.xml"
+  ],
+  "supplier": [
+    "Compare two supplier price lists",
+    "Start with the included sample and paid demo off. For your own data use Paid and upload previous and new CSV or TSV directly. Up to 5,000 rows per side within 4 MiB combined. Check column choices, currency, pack and unit before accepting.",
+    "New lists",
+    "After review use the accepted new list as the next baseline. Keep the two lists together. One unchanged report can still incur the full fee.",
+    "$0.85/report",
+    "supplier-catalog-reconciliation-input.json"
+  ],
+  "migration": [
+    "Check redirects before a site goes live",
+    "Try the included sample with paid demo off. Paid needs a URL map and actual crawl observations. Allow up to 5,000 mappings and 20,000 observations per capture within 4 MiB. Supply your own crawl.",
+    "Fresh crawl",
+    "Keep the map. Add the previous crawl, recrawl after fixes and supply the new observations including final responses.",
+    "$2.75/audit",
+    "migration-redirect-audit-input.json"
+  ],
+  "ocr": [
+    "Check line items before booking an invoice",
+    "Preview one scan with charging off. Use original printed English PNG or JPEG files on Apify. For 2–30 scans choose one eligible paid batch. Observe 3 MB and 9 MP per image, 45 MP and 8 MB encoded overall. Allow 2 GB memory for large jobs. Check every uncertain field against the original.",
+    "New scans",
+    "Prefer one eligible batch over paying for each image in Make. Stage the next document only after verifying the last review.",
+    "$0.12/batch",
+    "invoice.png"
+  ],
+  "price": [
+    "Track stock and price changes",
+    "Try two direct, authorized HTTPS pages. Paid accepts up to 50 static product pages on one host. Use unique SKUs, a single matching Offer and Product structured data. Check IPv4 availability.",
+    "Monitor",
+    "Start with Monitor on Apify for a recurring source. Keep its private history and queue separate. First success sets the baseline. Compare later checks against it. Monitor retains 31 recent runs. Make keeps its own baseline. Unchanged checks can cost the full fee.",
+    "$0.12/report",
+    ""
+  ],
+  "knowledge": [
+    "Refresh only changed knowledge base articles",
+    "Try two authorized pages. Paid accepts up to 50 static HTTPS pages on one host. Use meaningful article regions. Review exceptions before updating your index.",
+    "Monitor",
+    "Choose Monitor for recurring direct checks. Keep its private history and queue. First success establishes a baseline, later runs detect changes. History covers 31 recent runs. Make uses a separate baseline. A check without updates can cost the full fee. Never delete on a missing page alone.",
+    "$0.12/report",
+    ""
+  ],
+  "quality": [
+    "Stop bad rows before a data import",
+    "Try up to 12 rows with professional mode off. Paid accepts flat CSV or JSON with explicit rules. Up to 10,000 rows, 100 columns, 50 rules and 8 MB. Inspect the quarantine before release.",
+    "Fresh export",
+    "Fix exceptions upstream. Use a corrected export on the next eligible day. Recheck the rules if columns change.",
+    "$0.39/report",
+    "quarantine-stock.csv"
+  ],
+  "duplicate": [
+    "Find conflicting records before merging",
+    "Try 25 rows with consent off, even if the displayed ceiling is $0.99. Paid accepts up to four supported sources, 10,000 rows and 8 MiB total. Confirm matching keys and review ambiguous groups.",
+    "New revision",
+    "Compare a genuinely revised dataset. Do not treat groups as an automatic merge.",
+    "$0.99/review",
+    "duplicate-stock.csv"
+  ],
+  "light": [
+    "Decide if a release meets performance budgets",
+    "Try one page and device with up to three measurements per period. Upload comparable Lighthouse reports for up to 50 page/device pairs and 150 measurements per period on Paid. Match major version and conditions.",
+    "New measurements",
+    "Export fresh measurements from your own CI after deployment. Include comparable previous measurements. The Make pilot does not measure live sites. Direct Monitor also needs fresh CI data, private history and a queue. The preview may require the $0.19 ceiling with consent off.",
+    "$0.19/report",
+    "lighthouse.json"
+  ],
+  "green": [
+    "Review job posting changes on your own board",
+    "Preview 2–4 dated snapshots with up to five jobs each. Use only a board you may process. Supply 2–31 complete snapshots for a paid comparison.",
+    "Dated exports",
+    "Advance the snapshot window upstream. The Make pilot uses supplied snapshots only. Treat missing listings as review items. Validate any direct live access separately. Direct Monitor needs rights, board ID, private history and a queue.",
+    "$0.15/report",
+    "board.json"
+  ],
+  "bulk": [
+    "Collect changed files from an approved site",
+    "Preview two files up to 5 MB combined. Paid takes up to 50 direct public HTTPS files from one authorized host, up to 4 MB each and 20 MB overall. No login links.",
+    "New manifest",
+    "Include an earlier inventory if available. A repeated file list alone does not trigger a new job in Make.",
+    "$0.09/report",
+    "files.json"
+  ],
+  "play": [
+    "Find unanswered reviews after a release",
+    "Preview 30 reviews. Paid accepts up to 20,000 sanitized records from your own app. Supply key, version, stars, answered and updated. Remove names and review text.",
+    "New reviews",
+    "Refresh your pseudonymized export after each release. No public review collection or automated replies.",
+    "$0.09/report",
+    "reviews.json"
+  ],
+  "phone": [
+    "Prepare phone numbers for a CRM import",
+    "Preview 25 records. Send up to 10,000 authorized rows on Paid. Use the correct default region or international prefixes. No calls or verification of active lines.",
+    "New contacts",
+    "Use a fresh batch after reviewing shared numbers. The Make pilot assumes US for national numbers.",
+    "$0.09/report",
+    "contacts.csv"
+  ],
+  "webp": [
+    "Produce responsive WebP images",
+    "Preview one image with charging off. Direct Paid accepts 1–24 authorized PNG or JPEG images and up to four widths, within the pixel and byte limits shown in Input. No upscaling.",
+    "New images",
+    "Use one eligible batch on Apify for multiple images. In Make supply one new PNG and check the output widths.",
+    "$0.09/batch",
+    "product.png"
+  ],
+  "pdf": [
+    "Index a digital PDF by page",
+    "Upload one digital PDF up to 120 KB and three pages on Free, metered. Paid accepts up to 12 files and 60 selected pages each, 2 MB per file and 4 MB encoded overall. One shared selection. Grant only the indicated file access. No OCR.",
+    "New PDFs",
+    "Track each file and page before retrying. Partial extractions and empty pages may incur charges.",
+    "$0.00005/start + $0.0015/extracted page",
+    "",
+    "Page text and extraction records for indexing."
+  ],
+  "image": [
+    "Hand off product images by SKU",
+    "Use the demo or preview 1–3 authorized images. Paid takes 1–50 rows with direct JPEG or PNG URLs in a CSV or JSON, 4 MiB each and 32 MiB for batch and ZIP.",
+    "New inventory",
+    "Provide updated authorized links and the earlier inventory. Keep the previous ZIP until verified.",
+    "$0.79/image pack",
+    "",
+    "A product image archive with a manifest and previews."
+  ],
+  "rss": [
+    "See which feed articles changed",
+    "Compare two authorized snapshots. Free allows up to 25 changes with metered events. Paid can read an authorized current URL and issue a receipt. Up to 5,000 entries per snapshot and 8 MB total.",
+    "Advance baseline",
+    "Use actual UTC dates. Keep the last accepted snapshot for comparison. Automate only with a verified rollover of dates and baseline.",
+    "$0.00005/start + $0.001/change + $0.001/comparison receipt when used",
+    "",
+    "New articles, field changes and a revision ledger."
+  ],
+  "json": [
+    "Turn nested records into importable CSV",
+    "Try one metered table with up to 15 records. Load JSON or NDJSON. Paid allows 40 tables up to 1,000 records each, 100 columns and 500 KB per CSV, within 4 MB prepared.",
+    "New records",
+    "Review required columns and renamed fields with every schema change.",
+    "$0.00005/start + $0.006/table",
+    "",
+    "CSV tables you can check before loading."
+  ],
+  "html": [
+    "Convert saved HTML into Markdown",
+    "Try one metered inline HTML up to 8 KB. Paid accepts up to 40 authorized documents of 160 KB each within the total limit shown on Apify. No rendering or web fetching.",
+    "New documents",
+    "Process new approved exports. Retain the source revision and check links before publication.",
+    "$0.00005/start + $0.004/document",
+    "",
+    "Markdown for your content library."
+  ],
+  "rui": [
+    "Verificare un intermediario societario nel RUI",
+    "Solo società autorizzate. Usa il numero RUI e la versione 0.4.3. Evita il tag latest. Per una verifica singola a 1 GB controlla il tetto di 0,04 USD. Anche l’avvio costa. Escludi persone fisiche e omonimie.",
+    "Verifica assistita",
+    "Controlla le corrispondenze sul portale ufficiale. Nessuna decisione automatica. Mantieni sospese le prove di integrazione.",
+    "$0.03 avvio + $0.001 verifica, $0.0005 ricerca o relazione, $0.01 profilo, $0.002 variazione per evento",
+    "",
+    "Posizioni societarie da riesaminare sul registro."
+  ],
+  "albo": [
+    "Controllare le iscrizioni dei trasportatori",
+    "Usa una posizione aziendale autorizzata. Fino a 10 risultati Free o 10.000 Paid nei limiti del budget. Controlla i filtri. Un risultato vuoto richiede verifica.",
+    "Verifica assistita",
+    "Verifica manualmente sul portale e rispetta le condizioni della fonte. Mantieni sospese le prove di integrazione.",
+    "$0.00005 avvio + $0.005 per elemento salvato",
+    "",
+    "Iscrizioni e anomalie da confermare sul portale ufficiale."
+  ]
+}

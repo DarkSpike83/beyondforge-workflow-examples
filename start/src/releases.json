@@ -1,0 +1,224 @@
+{
+  "merchant": {
+    "url": "https://apify.com/beyondforge/merchant-feed-preflight",
+    "id": "kiyhZwamPiGAxKkcw",
+    "version": "0.3.3",
+    "title": "Merchant Feed Preflight",
+    "controls": [
+      "Merchant RSS XML",
+      "Authorized public HTTPS feed (Paid)"
+    ]
+  },
+  "supplier": {
+    "url": "https://apify.com/beyondforge/supplier-catalog-reconciliation",
+    "id": "6LdV9Lku6qZCYYF5f",
+    "version": "0.2.5",
+    "title": "Supplier Catalog Reconciliation",
+    "controls": [
+      "1 · Previous price list",
+      "2 · New price list",
+      "3 · Allow reading both lists"
+    ]
+  },
+  "ocr": {
+    "url": "https://apify.com/beyondforge/purchase-order-and-invoice-ocr",
+    "id": "AI5IPgzS5Rqiqckoz",
+    "version": "0.3.9",
+    "title": "Purchase Order and Invoice OCR",
+    "controls": [
+      "Your scans · PNG or JPEG",
+      "Allow reading your scan storage"
+    ]
+  },
+  "migration": {
+    "url": "https://apify.com/beyondforge/migration-redirect-audit",
+    "id": "tZh0FR034Xgdebm3S",
+    "version": "0.1.1",
+    "title": "Migration Redirect Audit",
+    "controls": [
+      "Approved URL map (Paid)",
+      "Current HTTP evidence (Paid)",
+      "Previous HTTP evidence (Paid, optional)"
+    ]
+  },
+  "quality": {
+    "url": "https://apify.com/beyondforge/dataset-quality-gate-for-csv-and-json",
+    "id": "bQ7ACuzHgcEYgZcoi",
+    "version": "0.2.1",
+    "title": "Dataset Quality Gate",
+    "controls": [
+      "1 · CSV file",
+      "2 · Allow reading your upload storage",
+      "3 · I have permission to process these files"
+    ]
+  },
+  "duplicate": {
+    "url": "https://apify.com/beyondforge/dataset-duplicate-review",
+    "id": "FppLOpP6re4wz7V9B",
+    "version": "0.2.1",
+    "title": "Dataset Duplicate Review",
+    "controls": [
+      "1 · One to four CSV files",
+      "2 · Allow reading your upload storage",
+      "3 · I have permission to process these files"
+    ]
+  },
+  "price": {
+    "url": "https://apify.com/beyondforge/product-price-tracker-and-stock-monitor",
+    "id": "K8OGGtUeopzlnflbe",
+    "version": "0.3.5",
+    "title": "Product Price Tracker",
+    "controls": [
+      "Operation",
+      "Authorized site and pages",
+      "Private history store",
+      "Private reservation queue"
+    ]
+  },
+  "knowledge": {
+    "url": "https://apify.com/beyondforge/website-content-extractor-for-rag-updates",
+    "id": "f360zte0HMCfdToMt",
+    "version": "0.3.6",
+    "title": "Website Content Extractor for RAG",
+    "controls": [
+      "Operation",
+      "Authorized site and pages",
+      "Private history store",
+      "Private reservation queue"
+    ]
+  },
+  "light": {
+    "url": "https://apify.com/beyondforge/lighthouse-performance-budget-audit",
+    "id": "cAdpApMSFcZ46cfrq",
+    "version": "0.7.3",
+    "title": "Lighthouse Performance Budget Audit",
+    "controls": [
+      "Operation",
+      "Input and rules"
+    ]
+  },
+  "play": {
+    "url": "https://apify.com/beyondforge/google-play-review-analysis",
+    "id": "qUNZiMgrVfVXomcIt",
+    "version": "0.2.1",
+    "title": "Google Play Review Analysis",
+    "controls": [
+      "1 · Minimized review CSV",
+      "2 · Allow reading your upload storage",
+      "3 · I have permission to process these files"
+    ]
+  },
+  "pdf": {
+    "url": "https://apify.com/beyondforge/pdf-text-pages",
+    "id": "kdLRbOFI8lU7cdLWv",
+    "version": "0.2.3",
+    "title": "PDF Text Pages",
+    "controls": [
+      "1 · Digital PDFs",
+      "2 · Allow reading your upload storage",
+      "3 · I have permission to process these files"
+    ]
+  },
+  "webp": {
+    "url": "https://apify.com/beyondforge/responsive-image-generator",
+    "id": "LLMTwBULnhugxqrig",
+    "version": "0.2.1",
+    "title": "Responsive Image Generator",
+    "controls": [
+      "1 · PNG or JPEG",
+      "2 · Allow reading your upload storage",
+      "3 · I have permission to process these files"
+    ]
+  },
+  "image": {
+    "url": "https://apify.com/beyondforge/product-image-handoff",
+    "id": "3tkfgBQFtAupWefGT",
+    "version": "0.1.1",
+    "title": "Product Image Handoff",
+    "controls": [
+      "Catalog identifier",
+      "CSV text"
+    ]
+  },
+  "phone": {
+    "url": "https://apify.com/beyondforge/phone-number-formatter-crm",
+    "id": "AkZEcIWRQs0gjARzF",
+    "version": "0.1.1",
+    "title": "Phone Number Formatter",
+    "controls": [
+      "1 · Contact CSV",
+      "2 · Allow reading your upload storage",
+      "3 · I have permission to process these files"
+    ]
+  },
+  "rss": {
+    "url": "https://apify.com/beyondforge/rss-revision-ledger",
+    "id": "IkKwNzFXmvdbhkRSg",
+    "version": "0.3.1",
+    "title": "RSS Revision Ledger",
+    "controls": [
+      "Previous feed",
+      "Current XML feed",
+      "Authorized public HTTPS feed (Paid)"
+    ]
+  },
+  "green": {
+    "url": "https://apify.com/beyondforge/greenhouse-job-board-change-monitor",
+    "id": "1OAwoLpacjnYaILdL",
+    "version": "0.2.3",
+    "title": "Greenhouse Job Board Change Monitor",
+    "controls": [
+      "Input and rules",
+      "Public board identifier for Monitor"
+    ]
+  },
+  "json": {
+    "url": "https://apify.com/beyondforge/json-csv-export",
+    "id": "bAyeKMBTe1EvIMnTu",
+    "version": "0.2.1",
+    "title": "JSON CSV Export",
+    "controls": [
+      "1 · JSON, JSONL or NDJSON",
+      "2 · Allow reading your upload storage",
+      "3 · I have permission to process these files"
+    ]
+  },
+  "html": {
+    "url": "https://apify.com/beyondforge/html-markdown-batch",
+    "id": "l0FzouietCktp3hSV",
+    "version": "0.1.1",
+    "title": "HTML Markdown Batch",
+    "controls": [
+      "Documents to convert"
+    ]
+  },
+  "bulk": {
+    "url": "https://apify.com/beyondforge/bulk-file-downloader-and-change-tracker",
+    "id": "Kq4hBxUH4cBPRWX2J",
+    "version": "0.1.2",
+    "title": "Bulk File Downloader",
+    "controls": [
+      "Document sources"
+    ]
+  },
+  "rui": {
+    "url": "https://apify.com/beyondforge/rui-ivass-insurance-intermediaries",
+    "id": "y7DnqhUIq7jknpm2v",
+    "version": "0.4.3",
+    "title": "RUI IVASS",
+    "controls": [
+      "Tipo di verifica",
+      "Valori da verificare"
+    ]
+  },
+  "albo": {
+    "url": "https://apify.com/beyondforge/albo-gestori-ambientali",
+    "id": "dulaBRchXhuENMm3d",
+    "version": "1.3.2",
+    "title": "Albo Gestori Ambientali",
+    "controls": [
+      "Ragione sociale, codice fiscale o partita IVA",
+      "Numero massimo di risultati"
+    ]
+  }
+}

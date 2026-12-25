@@ -1,0 +1,180 @@
+"""Rebuild from the checked-in public sources. Python 3.10+, no network."""
+from pathlib import Path
+import base64, json, zipfile, io, hashlib, sys, re
+
+here = Path(__file__).resolve().parent
+repo = here.parent
+paid = repo / 'make/paid-pilots'
+src = here / 'src'
+check = '--check' in sys.argv
+def read(p):
+    return p.read_text(encoding='utf-8-sig')
+def data(p):
+    return json.loads(read(p))
+def output(name, content):
+    path = here / name
+    if isinstance(content,str):
+        content = content.replace('\r\n','\n').encode()
+    if check:
+        actual = path.read_bytes()
+        if path.suffix!='.zip':
+            actual = actual.replace(b'\r\n',b'\n')
+        if actual != content:
+            raise ValueError(f'Generated file has changed: {name}')
+    else:
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_bytes(content)
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+def encode(b):
+    return base64.b64encode(b).decode('ascii')
+
+release='1.0'
+root='https://github.com/DarkSpike83/beyondforge-workflow-examples'
+raw='https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/'
+legacy=read(paid/'configure.html').split('<script>')[1].split('// UI')[0]
+cat=json.JSONDecoder().raw_decode(legacy.split('const catalog=')[1])[0]
+db=data(src/'releases.json')
+products=data(src/'products.json')
+if len(products)!=21 or set(products)!=set(db) or len(cat)!=14:
+    raise ValueError('Check catalog coverage')
+options=dict(confidential=True,sequential=True,maxErrors=1,autoCommitTriggerLast=False,autoCommit=True,dlq=False,dataloss=False,roundtrips=1,freshVariables=False)
+def walk(flow):
+    for m in flow:
+        yield m
+        for route in m.get('routes',[]): yield from walk(route['flow'])
+        yield from walk(m.get('onerror',[]))
+def add(k):
+    item=db[k]
+    need,direct,cadence,repeat,price,sample,*other=products[k]
+    item.update(need=need,direct=direct,cadence=cadence,repeat=repeat,price=price,sample=sample)
+    if k in cat:
+        c=cat[k]
+        source=read(paid/'opt-in'/(k+'.json'))
+        bp=json.loads(source)
+        mods=list(walk(bp['flow']))
+        url='https://api.apify.com/v2/actors/'+item['id']+'/runs'
+        starts=[m for m in mods if m.get('mapper',{}).get('url','').split('?')[0]==url]
+        if (len(starts)!=1 or c['build'] not in source or item['version']!=c['version']
+            or len(mods)!=c['modules'] or bp['metadata']['scenario']!=options or sha(source.encode())!=c['sha']):
+            raise ValueError(k+' release or source mismatch')
+        item.update(job=c['job'],pilot=c['input'],cap=c['cap'],count=c['modules'])
+    else:
+        item.update(job=other[0])
+    path=f'n8n/portfolio/guides/{k}.md'
+    if (repo/path).is_file(): item['n8n']=path
+    item['make']=('make/paid-pilots/INSTALL.md' if k in cat else
+        'make/customer-automations/direct/README.md' if k in ['pdf','json'] else
+        'make/product-image-preview/README.md' if k=='image' else 'make/customer-automations/README.md')
+    item['status']=('Controlled paid pilot' if k in cat else 'Hold · reference only' if k in ['rui','albo'] else
+        'Preview only' if k=='image' else 'Existing workflow · check version')
+    if not (repo/item['make']).is_file(): raise ValueError(k)
+for k in products: add(k)
+def embedded(key):
+    keys=[key] if key else list(cat)
+    subset={k:db[k] for k in ([key] if key else products)}
+    packs={}
+    for k in keys:
+        bps=read(paid/'opt-in'/(k+'.json')).encode()
+        files={}
+        for name in [db[k]['sample']]+(['stock.csv'] if k in ('duplicate','quality') else []):
+            if name:
+                path=paid/'samples'/name
+                files[name]=encode(path.read_bytes() if path.suffix=='.png' else read(path).encode())
+        if k=='merchant':
+            for p in sorted((paid/'structures').glob('*.json')):files[p.name]=encode(read(p).encode())
+        packs[k]=dict(source=encode(bps),files=files)
+    def js(v):return json.dumps(v,separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
+    engine="const catalog="+js({k:cat[k] for k in keys})+";\nfunction requireOK"+legacy.split('function requireOK',1)[1]
+    script="'use strict';\n"+engine+'\nconst DB='+js(subset)+',packs='+js(packs)+',key='+js(key)+',base='+js(root)+';\n'+read(src/'inputs.js')+'\n'+read(src/'wizard.js')
+    if '</script' in script.lower(): raise ValueError('unsafe embedding')
+    code="sha256-"+encode(hashlib.sha256(script.encode()).digest())
+    return read(src/'layout.html').replace('SCRIPT_HASH',code).replace('STYLE_BLOCK',read(src/'style.css')).replace('PROGRAM_BLOCK',script).replace('KIT_RELEASE',release)
+sums=[]
+for k in [None]+list(cat):
+    name=k or 'BeyondForge'
+    stream=io.BytesIO()
+    # Store instead of compress for identical checksums across zlib versions.
+    with zipfile.ZipFile(stream,'w',zipfile.ZIP_STORED) as z:
+        page=embedded(k)
+        for file,content in [('Start-'+name+'.html',page),('LICENSE.txt',read(repo/'LICENSE'))]:
+            info=zipfile.ZipInfo(file,(2026,12,25,0,0,0))
+            info.create_system=3
+            info.external_attr=0o100644 << 16
+            z.writestr(info,content.encode())
+    output('download/'+name+'.zip',stream.getvalue())
+    sums.append(sha(stream.getvalue())+'  '+name+'.zip')
+output('download/SHA256SUMS.txt','\n'.join(sums)+'\n')
+index=["# What would you like to do?",
+f"**[Download the offline chooser and all 14 Make pilots]({raw}BeyondForge.zip)** · [Check downloads](download/SHA256SUMS.txt) · [Italiano](ITALIANO.md)",
+"**For one job**, open the guide for the result you need. Use your own Apify account. No Make, Dropbox or coding needed on the direct route. See input limits and preview charges before starting. **For a repeating job**, compare native scheduling, Make, n8n and [API or Python](REPEAT.md).",
+"**Prefer a single Make kit?** Download one ZIP below, extract it and open Start in your browser. The blueprint is already inside. Setup runs locally. A configured scenario can spend money. Controlled pilots have no verified independent paid delivery yet. Use a computer for installation. [Keep an existing setup](../make/paid-pilots/README.md).",
+"| Result and guide | Direct on Apify · USD per event | Make | n8n |\n|---|---|---|---|"]
+table=[]
+for k in products:
+    p=db[k]
+    hold=k in ['rui','albo']
+    npath=p.get('n8n')
+    label='On hold' if hold else 'Guide'
+    url=p['url']
+    link=raw+k+'.zip'
+    kit=f'[Get ZIP]({link})' if k in cat else f"[{p['status']}](../{p['make']})"
+    n=f'[{label}](../{npath})' if npath else 'API only'
+    table.append(f"| [{p['need']}](guides/{k}.md) | [Open]({url}) · {p['price']} | {kit} | {n} |")
+    text=f"""# {p['need']}
+
+**{p['title']}** · {p['job']}
+
+[Open on Apify]({url}) · [All 21 guides](../README.md) · [API, Python & scheduling](../REPEAT.md)
+
+## Start with one job
+
+**Look for these fields in Input** · {' · '.join(p['controls'])}
+
+1. Open Input in your Apify account. Check **{p['version']}**, pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
+2. {p['direct']}
+3. **{p['price']}** in USD at the reference settings. Check the actual run limit, permissions, remaining credit and total plan costs before pressing Start. Storage, retries and external services can cost extra. Never grant general access to fix an error.
+4. Open the run's Output and Storage. Compare the source and item counts with the files, dataset and charges. Save the original result privately. Resolve incomplete or ambiguous runs before paying again.
+
+## {p['cadence']}
+
+{p['repeat']} [Decide whether to schedule and set a budget](../REPEAT.md). One direct start and a Make start are separate jobs. Use one route per source.
+"""
+    if k in ['quality','duplicate','supplier','webp','phone','play','pdf','json','ocr']:
+        detail='invoice-ocr' if k=='ocr' else 'file-prep'
+        text+=f"\n[See an example](../../{detail}/README.md). For an upload, use a dedicated private store. The read grant can cover the entire selected store. Remove any competing inline input. Confirm your file rights separately from paid consent.\n"
+    if k in ['price','knowledge']:
+        text+="\n[Monitor setup](../../monitor-starter/README.md). A single check does not create shared run history. Do not mix the direct monitor with the Make ledger.\n"
+    if k in ['merchant','migration','supplier','pdf','rss','image','html','json','rui','albo']:
+        guide='rui-ivass/guida-italiana' if k=='rui' else p['url'].split('/')[-1]
+        text+=f"\n[Practical guide](../../field-guides/{guide}.md) · Use the current limits above.\n"
+    if k in cat:
+        c=cat[k]
+        auth='Create a private, unscheduled identity Task.' if c['module']==1 else 'Keep your generated stream name.'
+        folder='Use a separate Make Data Store per shop.' if k=='merchant' else 'Use a private Dropbox App Folder and '+('its own isolated ledger.' if k in ('supplier','migration') else 'a dedicated Make Data Store.')
+        text+=f"""
+## Controlled Make pilot
+
+**[Download {p['title']} only]({link})** · [SHA-256](../download/SHA256SUMS.txt) · [Classic manual path](../../make/paid-pilots/INSTALL.md)
+
+- Extract the ZIP and open **Start-{k}.html** locally. Use your paid Apify plan and Make account. {auth} {folder}
+- {p['pilot']} """+('Use the installer to check the file. CSV and measurement, snapshot, review and file-list objects in this kit must fit 120,000 bytes.' if k in ('light','play','bulk','green','duplicate','quality','phone') else '')+f"""
+- From **HOLD**, import in a new inactive scenario. Save, reopen and export. Verify all **{p['count']} modules** locally before adding credentials. Follow the indicated connections and compare the bound export again.
+- Maximum **USD {p['cap']:.2f}** in events per new start, **USD {31*p['cap']:.2f}** over 31 daily starts per installation. Make, upstream sources, storage, plans and taxes are additional. Use today's UTC date first. Keep the final consent off until you have checked your plan and permissions.
+- Prepare START once. Paste settings in module {c['module']}, save, export and verify before Run once. Check the result, receipt and charges before considering a repeat. [Recover without another start](../../make/paid-pilots/RECOVERY.md). Treat independent paid completion as unverified. These files are separate from Make editorial listings.
+"""
+        if k=='merchant':text+="\nThe older ten-offer Make example is a separate preview. Give each store its own installation, permissions and ledger.\n"
+        if k in ('quality','duplicate'):text+="\nThe kit uses only sku,qty. Choose the direct Actor for other supported columns and rules.\n"
+        if p['sample']:text+=f"\n[Illustrative input](../../make/paid-pilots/samples/{p['sample']}). Process locally first. Paid mode can charge even for examples.\n"
+    else:
+        text+=f"\n## Existing Make option\n\n[{p['status']}](../../{p['make']}). Inspect the linked setup, exact version, credentials and limits. It is separate from the 14 controlled paid kits.\n"
+    if npath: text+=f"\n## n8n\n\n[{label}](../../{npath}). Check the pinned version, plan, credentials and private tables before enabling. No editorial approval implied.\n"
+    if hold:text+="\n**Solo verifica societaria.** Lascia disattivati i percorsi Make e n8n. I collegamenti sono riferimenti storici. Usa la fonte ufficiale per confermare ogni esito.\n"
+    if k in ('supplier','merchant','migration','ocr'):text+="\nFor the current Make kit use the link above. Older gallery copies may reference previous builds. Never replace a live installation with an empty ledger.\n"
+    output(f'guides/{k}.md','\n'.join(line.rstrip() for line in text.splitlines())+'\n')
+index[-1]+='\n'+'\n'.join(table)
+index+=["**Budgets** · Prices above are event rates, not account-wide caps. A plan, taxed charges, Make operations, extra storage and upstream services may add cost. Check the Actor's current price, version and limits. Do not schedule until one useful result has been checked.",
+"**Existing users** · [All Make options](../make/README.md) · [n8n portfolio](../n8n/portfolio/README.md) · [Installation](../make/paid-pilots/INSTALL.md) · [Recovery](../make/paid-pilots/RECOVERY.md). On hold means keep the integration off. API only means no dedicated n8n kit here.",
+"Kit "+release+" · [Build and verify](VERIFY.md). Downloads are local guides and setup tools. Processing uses your Apify account."]
+output('README.md','\n\n'.join(index)+'\n')
+print('OK',len(products),'products',len(sums),'downloads',len(cat),'original blueprints')

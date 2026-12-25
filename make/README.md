@@ -1,5 +1,7 @@
 # Make workflows for ecommerce, files and reporting
 
+> **Choose a result, then choose your route.** For one job, start on Apify. For repeat work choose an individual Make kit with the blueprint inside, a native schedule, n8n where available, or the API. [All 21 guides](../start/README.md) · [Download all 14 controlled Make pilots](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/BeyondForge.zip) · [Costs and scheduling](../start/REPEAT.md) · [Italiano](../start/ITALIANO.md)
+
 > **[Explore 14 controlled paid pilots for Make](paid-pilots/README.md)** · Check your own feed, compare supplier lists or deliver changed pages. Review costs offline and import with spending disabled. Independent paid delivery is still unverified.
 
 ## Start with a verified direct download
@@ -427,3 +429,7 @@ python merchant_make.py deliver --workspace ./state --scope demo-feed --export-i
 Use the same scope, export ID, input and cap after a timeout. Retries with a recorded run ID resume reading. If the start request might have reached Apify but no run ID was saved, the client stops. Reconcile the run and billing in your own Apify Console before proceeding. Deleting the journal or changing the export ID can start a second paid run. A failed Make acknowledgment is recoverable by repeating only `deliver`; it never starts the Actor. A partial result or a different set of IDs keeps the export on hold. Your export process can pass a stable sequence into this same client for each new catalog. No scheduler is installed.
 
 On Make Free the documented allowance is 1,000 credits per month and one 1 MB Data Store. Plan retention or archival for your own receipts before it fills. Make sharing leaves each recipient responsible for binding their own credentials and data structures. [Data Store limits](https://help.make.com/l6du-data-stores) · [Scenario sharing](https://help.make.com/scenario-sharing) · [Webhook idempotency and recovery](../n8n/tutorials/webhook-idempotency.md)
+
+## Files and hosted services
+
+The [repository materials](../LICENSE) are available under the MIT license. Downloading them gives you no Apify credits or credentials. Use your own accounts. Some operations need a paid plan. Event charges for hosted processing, Make operations and service plans are separate. A preview can consume credit. Check your account limits before starting.

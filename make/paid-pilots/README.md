@@ -1,11 +1,13 @@
 # Controlled paid pilots for Make
 
+> **Choose a result, then choose your route.** For one job, start on Apify. For repeat work choose an individual Make kit with the blueprint inside, a native schedule, n8n where available, or the API. [All 21 guides](../../start/README.md) · [Download all 14 controlled Make pilots](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/BeyondForge.zip) · [Costs and scheduling](../../start/REPEAT.md) · [Italiano](../../start/ITALIANO.md)
+
 **Check one business result before scheduling anything.** Use your own data to catch a feed error, compare two price lists, route a document for review or publish only changed content to your private staging folder. The workflows run in your Make account. You keep the files and the decision about what happens next.
 
 > **Pilot status** · These are direct imports. Make installation, internal cloud runs, accounting filters and file or receipt checks have been tested in stages. A paying customer's end-to-end settlement, delivery and repeat purchase remain unverified. A verified Actor output can incur a charge even if the transfer stops. Preserve the run and retrieve the original in Apify. No automatic refunds. [Read the recovery steps](RECOVERY.md) before enabling.
 
 1. Choose one row. Try the preview on its Actor page first. A preview is separate from this paid workflow. Merchant incurs usage even for two items.
-2. Use GitHub **Code → Download ZIP** and extract it. Open [configure.html](configure.html) locally in a modern browser and choose the matching file from **opt-in**. Keep the entire folder from one revision. [Setup and permissions](INSTALL.md) lists the required services. No keys go into the page.
+2. For the classic installation, use GitHub **Code → Download ZIP** and extract it. Open [configure.html](configure.html) locally in a modern browser and choose the matching file from **opt-in**. Keep the entire folder from one revision. [Setup and permissions](INSTALL.md) lists the required services. No keys go into the page.
 3. Start with HOLD. Check your re-export locally. Authorize a single UTC day and use **Run once** for your first controlled job. Review the result in your own account. [Repeat and recovery](RECOVERY.md) covers the next job.
 
 ## Pick the result you need
@@ -122,3 +124,7 @@ Use one /STREAM-product.png up to 2,000,000 bytes. Outputs target 240 and 480 px
 The sample feed includes a lamp with a sale price above its standard price. Host your own authorized feed at a direct public URL. Use no personal data. The [clean stock file](samples/stock.csv) gives a second structure example after quarantine. The bulk sample uses a placeholder domain and permissions off. Replace it with direct permitted files and confirm rights only if you have them. Sample phone numbers use a fictional range. Images are synthetic.
 
 For automated work, prepare your first result under supervision. Keep every business action downstream of review. A file's presence alone is insufficient proof of success.
+
+## Files and hosted services
+
+The [repository materials](../../LICENSE) are available under the MIT license. Downloading them gives you no Apify credits or credentials. Use your own accounts. Some operations need a paid plan. Event charges for hosted processing, Make operations and service plans are separate. A preview can consume credit. Check your account limits before starting.

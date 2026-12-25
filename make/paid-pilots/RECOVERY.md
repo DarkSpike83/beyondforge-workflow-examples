@@ -1,5 +1,7 @@
 # Stop safely and decide what to do next
 
+> **Missing a result?** Switch scheduling off first. Check the original installation and run binding below. Never install a second copy to recover. [All 21 guides](../../start/README.md) · [Download all 14 controlled Make pilots](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/BeyondForge.zip) · [Costs and scheduling](../../start/REPEAT.md) · [Italiano](../../start/ITALIANO.md)
+
 **Controlled pilot.** A completed Apify run can cost money before Make finishes copying a result. The paid customer path has yet to be verified end to end. [Check current prices](README.md) and [verify installation](INSTALL.md) first.
 
 ## When a result is missing

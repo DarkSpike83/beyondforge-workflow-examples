@@ -1,5 +1,7 @@
 # BeyondForge Apify workflow examples for Python and n8n
 
+> **Choose a result, then choose your route.** For one job, start on Apify. For repeat work choose an individual Make kit with the blueprint inside, a native schedule, n8n where available, or the API. [All 21 guides](start/README.md) · [Download all 14 controlled Make pilots](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/BeyondForge.zip) · [Costs and scheduling](start/REPEAT.md) · [Italiano](start/ITALIANO.md)
+
 > **[Explore 14 controlled paid pilots for Make](make/paid-pilots/README.md)** · Check your own feed, compare supplier lists or deliver changed pages. Review costs offline and import with spending disabled. Independent paid delivery is still unverified.
 
 > **[Catch a $35 sale price on a $30 lamp](field-guides/merchant-feed-preflight.md)**
@@ -96,3 +98,7 @@ A case changes from USD 12 for six units to USD 18 for twelve. While the sticker
 - [Try the free SKU demo](https://apify.com/beyondforge/supplier-catalog-reconciliation/examples/supplier-price-comparison-by-sku). A full custom report on an eligible account costs USD 0.85 for the completed comparison.
 
 BeyondForge maintains these integration examples and operates the [Supplier Catalog Reconciliation Actor](https://apify.com/beyondforge/supplier-catalog-reconciliation).
+
+## Files and hosted services
+
+The [repository materials](LICENSE) are available under the MIT license. Downloading them gives you no Apify credits or credentials. Use your own accounts. Some operations need a paid plan. Event charges for hosted processing, Make operations and service plans are separate. A preview can consume credit. Check your account limits before starting.
