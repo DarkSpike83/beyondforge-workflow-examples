@@ -28,7 +28,8 @@
     "eventMicros": {
       "apify-actor-start": 50,
       "offer-audited": 900
-    }
+    },
+    "contractActor": "kiyhZwamPiGAxKkcw"
   },
   "pdf-text-pages": {
     "cap": 0.01,
@@ -37,7 +38,8 @@
     "eventMicros": {
       "apify-actor-start": 50,
       "page-extracted": 1500
-    }
+    },
+    "contractActor": "kdLRbOFI8lU7cdLWv"
   },
   "html-markdown-batch": {
     "cap": 0.01,
@@ -46,16 +48,18 @@
     "eventMicros": {
       "apify-actor-start": 50,
       "document-converted": 4000
-    }
+    },
+    "contractActor": "l0FzouietCktp3hSV"
   },
   "json-csv-export": {
     "cap": 0.01,
-    "buildNumber": "0.1.1",
-    "publicPin": "8940ae89a22aa5b4952a86d5014d0a29b6b2fdafc510271b37c6fd0976253493",
+    "buildNumber": "0.2.1",
+    "publicPin": "565d87732018266bb9217e609a42c3bab124b6eeaab1f594302b17beed59b751",
     "eventMicros": {
       "apify-actor-start": 50,
       "table-exported": 6000
-    }
+    },
+    "contractActor": "bAyeKMBTe1EvIMnTu"
   },
   "rss-revision-ledger": {
     "cap": 0.01,
@@ -65,6 +69,7 @@
       "apify-actor-start": 50,
       "feed-change": 1000,
       "comparison-receipt": 1000
-    }
+    },
+    "contractActor": "IkKwNzFXmvdbhkRSg"
   }
 }

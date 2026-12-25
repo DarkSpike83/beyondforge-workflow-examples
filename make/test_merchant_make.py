@@ -349,8 +349,9 @@ class IntegrationTests(unittest.TestCase):
 
     def test_start_url_fixed_once(self):
         client=integration.MerchantAPI("fixture-only")
-        with patch.object(client,"request",return_value={"data":{"id":"SYNTHETIC"}}) as call:
+        with patch.object(client,"request",side_effect=[{"data":{'id': 'kiyhZwamPiGAxKkcw', 'isPublic': True, 'username': 'beyondforge', 'name': 'merchant-feed-preflight', 'actorPermissionLevel': 'LIMITED_PERMISSIONS', 'taggedBuilds': {'integration-stable': {'buildId': '0rVmwjQ4yDSKNQIj3', 'buildNumber': '0.3.3'}, 'bf1-0rvmwjq4ydsknqij3': {'buildId': '0rVmwjQ4yDSKNQIj3', 'buildNumber': '0.3.3'}}, 'pricingInfos': [{'pricingModel': 'PAY_PER_EVENT', 'startedAt': '2025-01-01T12:00:00Z', 'pricingPerEvent': {'actorChargeEvents': {'apify-actor-start': {'eventPriceUsd': 5e-05}, 'offer-audited': {'eventPriceUsd': 0.0009}}}}]}},{"valid":True},{"data":{"id":"synthetic","actId":"kiyhZwamPiGAxKkcw","buildId":"0rVmwjQ4yDSKNQIj3"}}]) as call:
             client.start("merchant",OFFER,"0.01")
+            self.assertEqual(call.call_args_list[1].args[0],"acts/kiyhZwamPiGAxKkcw/validate-input?build=0.3.3")
         url, payload=call.call_args.args
         self.assertTrue(url.startswith(integration.ACTOR_PATH+"/runs?"))
         self.assertIn("memory=256",url);self.assertIn("maxTotalChargeUsd=0.01",url)

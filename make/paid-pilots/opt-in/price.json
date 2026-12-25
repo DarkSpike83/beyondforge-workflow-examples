@@ -298,19 +298,34 @@
                       "o": "text:equal"
                     },
                     {
-                      "a": "{{96.data.data.defaultRunOptions.build}}",
-                      "b": "latest",
-                      "o": "text:equal"
-                    },
-                    {
-                      "a": "{{96.data.data.taggedBuilds.latest.buildId}}",
-                      "b": "PZtrThjcOSxxjuWus",
-                      "o": "text:equal"
-                    },
-                    {
                       "a": "{{97.terms.pricingModel}}",
                       "b": "PAY_PER_EVENT",
                       "o": "text:equal"
+                    },
+                    {
+                      "a": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "b": "^[A-Za-z0-9]{17}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "b": "^[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{get(get(96.data.data.taggedBuilds; join(add(emptyarray; \"bf1\"; lower(get(96.data.data.taggedBuilds; \"integration-stable.buildId\"))); \"-\")); \"buildId\")}}",
+                      "b": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{get(get(96.data.data.taggedBuilds; join(add(emptyarray; \"bf1\"; lower(get(96.data.data.taggedBuilds; \"integration-stable.buildId\"))); \"-\")); \"buildNumber\")}}",
+                      "b": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{96.data.data.isPublic}}",
+                      "b": true,
+                      "o": "boolean:equal"
                     },
                     {
                       "a": "{{length(toArray(97.terms.pricingPerEvent.actorChargeEvents))}}",
@@ -351,6 +366,16 @@
                       "a": "{{ifempty(get(97.terms.pricingPerEvent.actorChargeEvents; \"report-delivered.eventTieredPricingUsd\"); \"none\")}}",
                       "o": "text:equal",
                       "b": "none"
+                    },
+                    {
+                      "a": "{{96.data.data.name}}",
+                      "b": "product-price-tracker-and-stock-monitor",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{96.data.data.username}}",
+                      "b": "beyondforge",
+                      "o": "text:equal"
                     }
                   ]
                 ],
@@ -367,7 +392,7 @@
                 "queryParameters": [
                   {
                     "name": "build",
-                    "value": "0.3.5"
+                    "value": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}"
                   }
                 ],
                 "requestCompressedContent": true,
@@ -465,7 +490,7 @@
                 "queryParameters": [
                   {
                     "name": "build",
-                    "value": "0.3.5"
+                    "value": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}"
                   },
                   {
                     "name": "maxTotalChargeUsd",
@@ -545,7 +570,7 @@
                     },
                     {
                       "a": "{{102.data.data.buildId}}",
-                      "b": "PZtrThjcOSxxjuWus",
+                      "b": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
                       "o": "text:equal"
                     },
                     {
@@ -567,6 +592,16 @@
                       "a": "{{102.data.data.options.memoryMbytes}}",
                       "b": 512,
                       "o": "number:equal"
+                    },
+                    {
+                      "a": "{{102.data.data.id}}",
+                      "b": "^[A-Za-z0-9]{17}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{ifempty(102.data.data.buildNumber; get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\"))}}",
+                      "b": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "o": "text:equal"
                     }
                   ]
                 ],
@@ -578,7 +613,7 @@
                   "decision": "BOUND",
                   "expected": 1,
                   "operationKey": "{{90.period}}",
-                  "runRef": "{{102.data.data.id}}"
+                  "runRef": "{{102.data.data.id}}~{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}~{{get(96.data.data.taggedBuilds; \"integration-stable.buildId\")}}"
                 },
                 "key": "bf:{{88.stream}}:price-professional:state",
                 "overwrite": true
@@ -625,7 +660,7 @@
                       "o": "text:equal"
                     },
                     {
-                      "a": "{{length(91.runRef)}}",
+                      "a": "{{length(get(split(91.runRef; \"~\"); 1))}}",
                       "b": 17,
                       "o": "number:equal"
                     },
@@ -635,9 +670,14 @@
                       "b": 1
                     },
                     {
-                      "a": "{{91.runRef}}",
+                      "a": "{{get(split(91.runRef; \"~\"); 1)}}",
                       "o": "text:pattern",
                       "b": "^[A-Za-z0-9]{17}$"
+                    },
+                    {
+                      "a": "{{91.runRef}}",
+                      "b": "^[A-Za-z0-9]{17}(~[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}~[A-Za-z0-9]{17})?$",
+                      "o": "text:pattern"
                     }
                   ]
                 ],
@@ -658,7 +698,7 @@
                 "shareCookies": false,
                 "stopOnHttpError": true,
                 "timeout": "39",
-                "url": "https://api.apify.com/v2/actor-runs/{{91.runRef}}"
+                "url": "https://api.apify.com/v2/actor-runs/{{get(split(91.runRef; \"~\"); 1)}}"
               },
               "metadata": {
                 "designer": {
@@ -685,7 +725,7 @@
                     },
                     {
                       "a": "{{109.data.data.id}}",
-                      "b": "{{91.runRef}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
                       "o": "text:equal"
                     }
                   ]
@@ -718,7 +758,7 @@
                     },
                     {
                       "a": "{{109.data.data.id}}",
-                      "b": "{{91.runRef}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
                       "o": "text:equal"
                     }
                   ]
@@ -734,7 +774,7 @@
                 "shareCookies": false,
                 "stopOnHttpError": true,
                 "timeout": "39",
-                "url": "https://api.apify.com/v2/actor-runs/{{91.runRef}}"
+                "url": "https://api.apify.com/v2/actor-runs/{{get(split(91.runRef; \"~\"); 1)}}"
               },
               "metadata": {
                 "designer": {
@@ -792,7 +832,95 @@
                     },
                     {
                       "a": "{{110.data.data.id}}",
-                      "b": "{{91.runRef}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.userId}}",
+                      "b": "{{88.owner}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.actId}}",
+                      "b": "K8OGGtUeopzlnflbe",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.status}}",
+                      "b": "SUCCEEDED",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.options.maxTotalChargeUsd}}",
+                      "b": 0.12,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{get(110.data.data.chargedEventCounts; \"report-delivered\")}}",
+                      "b": 1,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{get(110.data.data.accountedChargedEventCounts; \"report-delivered\")}}",
+                      "b": 1,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.options.timeoutSecs}}",
+                      "b": 240,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.options.memoryMbytes}}",
+                      "b": 512,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{91.runRef}}",
+                      "b": "{{110.data.data.id}}~{{110.data.data.buildNumber}}~{{110.data.data.buildId}}",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{110.data.data.chargedEventCounts}}",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "{{length(keys(110.data.data.chargedEventCounts))}}",
+                      "o": "number:equal",
+                      "b": 1
+                    },
+                    {
+                      "a": "{{get(110.data.data.chargedEventCounts; \"report-delivered\")}}",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "{{get(110.data.data.chargedEventCounts; \"report-delivered\")}}",
+                      "o": "text:pattern",
+                      "b": "^[1-9][0-9]{0,3}$"
+                    },
+                    {
+                      "a": "{{110.data.data.accountedChargedEventCounts}}",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "{{length(keys(110.data.data.accountedChargedEventCounts))}}",
+                      "o": "number:equal",
+                      "b": 1
+                    },
+                    {
+                      "a": "{{get(110.data.data.accountedChargedEventCounts; \"report-delivered\")}}",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "{{get(110.data.data.accountedChargedEventCounts; \"report-delivered\")}}",
+                      "o": "text:pattern",
+                      "b": "^[1-9][0-9]{0,3}$"
+                    },
+                    {
+                      "a": "{{110.data.data.id}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
                       "o": "text:equal"
                     },
                     {
@@ -839,10 +967,20 @@
                       "a": "{{110.data.data.options.memoryMbytes}}",
                       "b": 512,
                       "o": "number:equal"
+                    },
+                    {
+                      "a": "{{91.runRef}}",
+                      "b": "{{110.data.data.id}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.buildNumber}}",
+                      "b": "0.3.5",
+                      "o": "text:equal"
                     }
                   ]
                 ],
-                "name": "Confirmed delivery event"
+                "name": "Recover the exact bound run and build · legacy receipts by approved pair only"
               },
               "id": 111,
               "mapper": {
@@ -1241,7 +1379,7 @@
                     },
                     {
                       "a": "{{119.data.run}}",
-                      "b": "{{91.runRef}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
                       "o": "text:equal"
                     },
                     {
@@ -1256,7 +1394,7 @@
                     },
                     {
                       "a": "{{121.data.runId}}",
-                      "b": "{{91.runRef}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
                       "o": "text:equal"
                     },
                     {
@@ -1281,7 +1419,7 @@
                     },
                     {
                       "a": "{{122.data.runId}}",
-                      "b": "{{91.runRef}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
                       "o": "text:equal"
                     },
                     {
@@ -1297,7 +1435,7 @@
               "mapper": {
                 "name": "canonical",
                 "scope": "roundtrip",
-                "value": "{\"files\":{\"baseline.json\":{\"sha256\":\"{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"baseline.json\")); \"sha256\")}}\",\"size\":{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"baseline.json\")); \"size\")}}},\"buyers.csv\":{\"sha256\":\"{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"buyers.csv\")); \"sha256\")}}\",\"size\":{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"buyers.csv\")); \"size\")}}},\"offers.json\":{\"sha256\":\"{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"offers.json\")); \"sha256\")}}\",\"size\":{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"offers.json\")); \"size\")}}}},\"mode\":\"professional\",\"product\":\"product-price-tracker-and-stock-monitor\",\"runId\":\"{{91.runRef}}\"}"
+                "value": "{\"files\":{\"baseline.json\":{\"sha256\":\"{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"baseline.json\")); \"sha256\")}}\",\"size\":{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"baseline.json\")); \"size\")}}},\"buyers.csv\":{\"sha256\":\"{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"buyers.csv\")); \"sha256\")}}\",\"size\":{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"buyers.csv\")); \"size\")}}},\"offers.json\":{\"sha256\":\"{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"offers.json\")); \"sha256\")}}\",\"size\":{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"offers.json\")); \"size\")}}}},\"mode\":\"professional\",\"product\":\"product-price-tracker-and-stock-monitor\",\"runId\":\"{{get(split(91.runRef; \"~\"); 1)}}\"}"
               },
               "metadata": {
                 "designer": {
@@ -1464,7 +1602,7 @@
                 "headers": [
                   {
                     "name": "Dropbox-API-Arg",
-                    "value": "{\"autorename\":false,\"mode\":\"add\",\"mute\":true,\"path\":\"/{{88.stream}}-paid-{{91.runRef}}-buyers.csv\",\"strict_conflict\":true}"
+                    "value": "{\"autorename\":false,\"mode\":\"add\",\"mute\":true,\"path\":\"/{{88.stream}}-paid-{{get(split(91.runRef; \"~\"); 1)}}-buyers.csv\",\"strict_conflict\":true}"
                   }
                 ],
                 "contentType": "custom",
@@ -1521,7 +1659,7 @@
                 "headers": [
                   {
                     "name": "Dropbox-API-Arg",
-                    "value": "{\"path\":\"/{{88.stream}}-paid-{{91.runRef}}-buyers.csv\"}"
+                    "value": "{\"path\":\"/{{88.stream}}-paid-{{get(split(91.runRef; \"~\"); 1)}}-buyers.csv\"}"
                   }
                 ]
               },
@@ -1543,7 +1681,7 @@
                     },
                     {
                       "a": "{{151.data.path_display}}",
-                      "b": "/{{88.stream}}-paid-{{91.runRef}}-buyers.csv",
+                      "b": "/{{88.stream}}-paid-{{get(split(91.runRef; \"~\"); 1)}}-buyers.csv",
                       "o": "text:equal"
                     }
                   ],

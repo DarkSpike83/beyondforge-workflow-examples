@@ -1,5 +1,7 @@
 # Make automations for BeyondForge Actors
 
+> **Existing installation?** [Keep your ledger and finish pending jobs safely](../STABLE.md). New jobs check a tested integration release, which can differ from the latest Store documentation. Keep scheduling off until checks pass.
+
 > **Albo and RUI are paused in Make.** Keep previous scenarios off. All references to registry checks below are historical. For current Merchant, PDF and JSON pilots, [start with the installation check](direct/README.md).
 
 Use the [Google Drive installer](drive-delivery/README.md) for Migration, RSS, PDF and HTML. Its older Supplier and JSON paths use build 0.1.1. Keep both inactive. For new jobs with Dropbox, use the [Supplier comparison](../professional-audits/README.md) or [JSON export](direct/README.md).

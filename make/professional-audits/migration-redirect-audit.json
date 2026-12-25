@@ -317,7 +317,7 @@
                 "authenticationType": "apiKey"
               },
               "mapper": {
-                "url": "https://api.apify.com/v2/actors/tZh0FR034Xgdebm3S/validate-input?build=0.1.1",
+                "url": "https://api.apify.com/v2/actors/tZh0FR034Xgdebm3S/validate-input?build={{get(8.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
                 "method": "post",
                 "parseResponse": true,
                 "stopOnHttpError": true,
@@ -346,9 +346,74 @@
                       "b": "tZh0FR034Xgdebm3S"
                     },
                     {
-                      "a": "{{8.data.data.taggedBuilds.latest.buildId}}",
-                      "o": "text:equal",
-                      "b": "U6YOm9VaEI1xnJWyV"
+                      "a": "{{get(8.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "b": "^[A-Za-z0-9]{17}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{get(8.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "b": "^[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{get(get(8.data.data.taggedBuilds; join(add(emptyarray; \"bf1\"; lower(get(8.data.data.taggedBuilds; \"integration-stable.buildId\"))); \"-\")); \"buildId\")}}",
+                      "b": "{{get(8.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{get(get(8.data.data.taggedBuilds; join(add(emptyarray; \"bf1\"; lower(get(8.data.data.taggedBuilds; \"integration-stable.buildId\"))); \"-\")); \"buildNumber\")}}",
+                      "b": "{{get(8.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{8.data.data.actorPermissionLevel}}",
+                      "b": "LIMITED_PERMISSIONS",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{8.data.data.isPublic}}",
+                      "b": true,
+                      "o": "boolean:equal"
+                    },
+                    {
+                      "a": "{{get(first(sort(8.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"pricingModel\")}}",
+                      "b": "PAY_PER_EVENT",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{get(first(sort(8.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"startedAt\")}}",
+                      "b": "{{now}}",
+                      "o": "date:lessorequal"
+                    },
+                    {
+                      "a": "{{length(toArray(get(first(sort(8.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"pricingPerEvent.actorChargeEvents\")))}}",
+                      "b": "1",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{get(first(sort(8.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"pricingPerEvent.actorChargeEvents.migration-audited.eventPriceUsd\")}}",
+                      "b": "2.75",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{ifempty(get(first(sort(8.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"pricingPerEvent.actorChargeEvents.migration-audited.eventTieredPricingUsd\"); \"none\")}}",
+                      "b": "none",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{ifempty(get(first(sort(8.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"isPPEPlatformUsagePaidByUser\"); false)}}",
+                      "b": false,
+                      "o": "boolean:equal"
+                    },
+                    {
+                      "a": "{{8.data.data.name}}",
+                      "b": "migration-redirect-audit",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{8.data.data.username}}",
+                      "b": "beyondforge",
+                      "o": "text:equal"
                     }
                   ]
                 ]
@@ -415,7 +480,7 @@
                 "authenticationType": "apiKey"
               },
               "mapper": {
-                "url": "https://api.apify.com/v2/actors/tZh0FR034Xgdebm3S/runs?build=0.1.1&memory=256&timeout=90&waitForFinish=0&restartOnError=false&forcePermissionLevel=LIMITED_PERMISSIONS&maxTotalChargeUsd=2.75",
+                "url": "https://api.apify.com/v2/actors/tZh0FR034Xgdebm3S/runs?build={{get(8.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}&memory=256&timeout=90&waitForFinish=0&restartOnError=false&forcePermissionLevel=LIMITED_PERMISSIONS&maxTotalChargeUsd=2.75",
                 "method": "post",
                 "parseResponse": true,
                 "stopOnHttpError": true,
@@ -488,7 +553,7 @@
                 ],
                 "contentType": "custom",
                 "contentTypeValue": "application/octet-stream",
-                "rawBodyContent": "{{11.data.data.id}}"
+                "rawBodyContent": "{{11.data.data.id}}~{{get(8.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}~{{get(8.data.data.taggedBuilds; \"integration-stable.buildId\")}}"
               },
               "metadata": {
                 "designer": {
@@ -515,6 +580,21 @@
                       "a": "{{length(11.data.data.id)}}",
                       "o": "number:equal",
                       "b": "17"
+                    },
+                    {
+                      "a": "{{11.data.data.buildId}}",
+                      "b": "{{get(8.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{11.data.data.id}}",
+                      "b": "^[A-Za-z0-9]{17}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{ifempty(11.data.data.buildNumber; get(8.data.data.taggedBuilds; \"integration-stable.buildNumber\"))}}",
+                      "b": "{{get(8.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "o": "text:equal"
                     }
                   ]
                 ]
@@ -561,7 +641,7 @@
                 "authenticationType": "apiKey"
               },
               "mapper": {
-                "url": "https://api.apify.com/v2/actor-runs/{{toString(21.data)}}?waitForFinish=60",
+                "url": "https://api.apify.com/v2/actor-runs/{{get(split(toString(21.data); \"~\"); 1)}}?waitForFinish=60",
                 "method": "get",
                 "parseResponse": true,
                 "stopOnHttpError": true,
@@ -582,14 +662,19 @@
                 "conditions": [
                   [
                     {
-                      "a": "{{length(toString(21.data))}}",
+                      "a": "{{length(get(split(toString(21.data); \"~\"); 1))}}",
                       "o": "number:equal",
                       "b": "17"
                     },
                     {
-                      "a": "{{replace(toString(21.data); \"/[^a-zA-Z0-9]/g\"; emptystring)}}",
+                      "a": "{{replace(get(split(toString(21.data); \"~\"); 1); \"/[^a-zA-Z0-9]/g\"; emptystring)}}",
                       "o": "text:equal",
-                      "b": "{{toString(21.data)}}"
+                      "b": "{{get(split(toString(21.data); \"~\"); 1)}}"
+                    },
+                    {
+                      "a": "{{toString(21.data)}}",
+                      "b": "^[A-Za-z0-9]{17}(~[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}~[A-Za-z0-9]{17})?$",
+                      "o": "text:pattern"
                     }
                   ]
                 ]
@@ -621,7 +706,7 @@
                 }
               },
               "filter": {
-                "name": "Check private access to datasets",
+                "name": "Recover the exact bound run and build · legacy receipts by approved pair only",
                 "conditions": [
                   [
                     {
@@ -637,7 +722,39 @@
                     {
                       "a": "{{22.data.data.id}}",
                       "o": "text:equal",
-                      "b": "{{toString(21.data)}}"
+                      "b": "{{get(split(toString(21.data); \"~\"); 1)}}"
+                    },
+                    {
+                      "a": "{{22.data.data.status}}",
+                      "o": "text:equal",
+                      "b": "SUCCEEDED"
+                    },
+                    {
+                      "a": "{{22.data.data.options.maxTotalChargeUsd}}",
+                      "o": "number:equal",
+                      "b": "2.75"
+                    },
+                    {
+                      "a": "{{toString(21.data)}}",
+                      "b": "{{22.data.data.id}}~{{22.data.data.buildNumber}}~{{22.data.data.buildId}}",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{22.data.data.userId}}",
+                      "o": "text:equal",
+                      "b": "{{1.ownerId}}"
+                    },
+                    {
+                      "a": "{{22.data.data.actId}}",
+                      "o": "text:equal",
+                      "b": "tZh0FR034Xgdebm3S"
+                    },
+                    {
+                      "a": "{{22.data.data.id}}",
+                      "o": "text:equal",
+                      "b": "{{get(split(toString(21.data); \"~\"); 1)}}"
                     },
                     {
                       "a": "{{22.data.data.status}}",
@@ -653,6 +770,16 @@
                       "a": "{{22.data.data.options.maxTotalChargeUsd}}",
                       "o": "number:equal",
                       "b": "2.75"
+                    },
+                    {
+                      "a": "{{toString(21.data)}}",
+                      "b": "{{22.data.data.id}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{22.data.data.buildNumber}}",
+                      "b": "0.1.1",
+                      "o": "text:equal"
                     }
                   ]
                 ]
@@ -1064,7 +1191,7 @@
                 ],
                 "contentType": "custom",
                 "contentTypeValue": "application/octet-stream",
-                "rawBodyContent": "{\"runId\":\"{{toString(21.data)}}\",\"inputSha256\":\"{{sha256(3.data)}}\",\"fileSha256\":\"{{sha256(27.data)}}\",\"actorReportSha256\":\"{{23.data.reportSha256}}\",\"fileRevision\":\"{{26.data.rev}}\",\"event\":\"migration-audited\",\"nominalUsd\":\"2.75\"}"
+                "rawBodyContent": "{\"runId\":\"{{get(split(toString(21.data); \"~\"); 1)}}\",\"inputSha256\":\"{{sha256(3.data)}}\",\"fileSha256\":\"{{sha256(27.data)}}\",\"actorReportSha256\":\"{{23.data.reportSha256}}\",\"fileRevision\":\"{{26.data.rev}}\",\"event\":\"migration-audited\",\"nominalUsd\":\"2.75\"}"
               },
               "metadata": {
                 "designer": {
@@ -1158,7 +1285,7 @@
                     {
                       "a": "{{30.runId}}",
                       "o": "text:equal",
-                      "b": "{{toString(21.data)}}"
+                      "b": "{{get(split(toString(21.data); \"~\"); 1)}}"
                     },
                     {
                       "a": "{{30.fileSha256}}",
@@ -1241,7 +1368,7 @@
                 "authenticationType": "apiKey"
               },
               "mapper": {
-                "url": "https://api.apify.com/v2/actor-runs/{{toString(56.data)}}?waitForFinish=60",
+                "url": "https://api.apify.com/v2/actor-runs/{{get(split(toString(56.data); \"~\"); 1)}}?waitForFinish=60",
                 "method": "get",
                 "parseResponse": true,
                 "stopOnHttpError": true,
@@ -1262,14 +1389,19 @@
                 "conditions": [
                   [
                     {
-                      "a": "{{length(toString(56.data))}}",
+                      "a": "{{length(get(split(toString(56.data); \"~\"); 1))}}",
                       "o": "number:equal",
                       "b": "17"
                     },
                     {
-                      "a": "{{replace(toString(56.data); \"/[^a-zA-Z0-9]/g\"; emptystring)}}",
+                      "a": "{{replace(get(split(toString(56.data); \"~\"); 1); \"/[^a-zA-Z0-9]/g\"; emptystring)}}",
                       "o": "text:equal",
-                      "b": "{{toString(56.data)}}"
+                      "b": "{{get(split(toString(56.data); \"~\"); 1)}}"
+                    },
+                    {
+                      "a": "{{toString(56.data)}}",
+                      "b": "^[A-Za-z0-9]{17}(~[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}~[A-Za-z0-9]{17})?$",
+                      "o": "text:pattern"
                     }
                   ]
                 ]
@@ -1301,7 +1433,7 @@
                 }
               },
               "filter": {
-                "name": "Check private access to datasets",
+                "name": "Recover the exact bound run and build · legacy receipts by approved pair only",
                 "conditions": [
                   [
                     {
@@ -1317,7 +1449,39 @@
                     {
                       "a": "{{57.data.data.id}}",
                       "o": "text:equal",
-                      "b": "{{toString(56.data)}}"
+                      "b": "{{get(split(toString(56.data); \"~\"); 1)}}"
+                    },
+                    {
+                      "a": "{{57.data.data.status}}",
+                      "o": "text:equal",
+                      "b": "SUCCEEDED"
+                    },
+                    {
+                      "a": "{{57.data.data.options.maxTotalChargeUsd}}",
+                      "o": "number:equal",
+                      "b": "2.75"
+                    },
+                    {
+                      "a": "{{toString(56.data)}}",
+                      "b": "{{57.data.data.id}}~{{57.data.data.buildNumber}}~{{57.data.data.buildId}}",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{57.data.data.userId}}",
+                      "o": "text:equal",
+                      "b": "{{1.ownerId}}"
+                    },
+                    {
+                      "a": "{{57.data.data.actId}}",
+                      "o": "text:equal",
+                      "b": "tZh0FR034Xgdebm3S"
+                    },
+                    {
+                      "a": "{{57.data.data.id}}",
+                      "o": "text:equal",
+                      "b": "{{get(split(toString(56.data); \"~\"); 1)}}"
                     },
                     {
                       "a": "{{57.data.data.status}}",
@@ -1333,6 +1497,16 @@
                       "a": "{{57.data.data.options.maxTotalChargeUsd}}",
                       "o": "number:equal",
                       "b": "2.75"
+                    },
+                    {
+                      "a": "{{toString(56.data)}}",
+                      "b": "{{57.data.data.id}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{57.data.data.buildNumber}}",
+                      "b": "0.1.1",
+                      "o": "text:equal"
                     }
                   ]
                 ]
@@ -1744,7 +1918,7 @@
                 ],
                 "contentType": "custom",
                 "contentTypeValue": "application/octet-stream",
-                "rawBodyContent": "{\"runId\":\"{{toString(56.data)}}\",\"inputSha256\":\"{{sha256(3.data)}}\",\"fileSha256\":\"{{sha256(62.data)}}\",\"actorReportSha256\":\"{{58.data.reportSha256}}\",\"fileRevision\":\"{{61.data.rev}}\",\"event\":\"migration-audited\",\"nominalUsd\":\"2.75\"}"
+                "rawBodyContent": "{\"runId\":\"{{get(split(toString(56.data); \"~\"); 1)}}\",\"inputSha256\":\"{{sha256(3.data)}}\",\"fileSha256\":\"{{sha256(62.data)}}\",\"actorReportSha256\":\"{{58.data.reportSha256}}\",\"fileRevision\":\"{{61.data.rev}}\",\"event\":\"migration-audited\",\"nominalUsd\":\"2.75\"}"
               },
               "metadata": {
                 "designer": {
@@ -1838,7 +2012,7 @@
                     {
                       "a": "{{65.runId}}",
                       "o": "text:equal",
-                      "b": "{{toString(56.data)}}"
+                      "b": "{{get(split(toString(56.data); \"~\"); 1)}}"
                     },
                     {
                       "a": "{{65.fileSha256}}",

@@ -204,7 +204,7 @@
         -220
       ],
       "parameters": {
-        "jsCode": "return [{json:{runId:$('Inspect state').first().json.state.pending.runId,stateSha:$('Inspect state').first().json.sha}}];"
+        "jsCode": "return [{json:{release:$('Inspect state').first().json.state.pending.release,runId:$('Inspect state').first().json.state.pending.runId,stateSha:$('Inspect state').first().json.sha}}];"
       }
     },
     {
@@ -230,7 +230,7 @@
         418.0
       ],
       "parameters": {
-        "jsCode": "const c=$('Configure connection').first().json;\nconst {state,sha}=$('Inspect state').first().json;\nconst pending={sequence:c.sequence,signature:c.signature,execution:String($execution.id),runId:null};\nconst nextState={...state,pending};\n\nif(!/^[a-f0-9]{40}$/.test(sha??''))throw new Error('Journal revision missing.');\nconst revision=require('crypto').randomBytes(20).toString('hex');\nreturn [{json:{prior:sha,revision,payload:JSON.stringify(nextState)}}];"
+        "jsCode": "function selectRelease(a){\n  const pair=a?.taggedBuilds?.['integration-stable'];\n  const ok=a?.taggedBuilds?.['bf1-'+String(pair?.buildId).toLowerCase()];\n  if (a?.id!=='kiyhZwamPiGAxKkcw'||a?.username!=='beyondforge'||a?.name!=='merchant-feed-preflight'||a?.isPublic!==true||\n      a?.actorPermissionLevel!=='LIMITED_PERMISSIONS'||!/^[A-Za-z0-9]{17}$/.test(pair?.buildId||'')||\n      !/^[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}$/.test(pair?.buildNumber||'')||pair.buildId!==ok?.buildId||pair.buildNumber!==ok?.buildNumber)\n    throw Error('Stop before reserving. Missing or unapproved integration release.');\n  const terms=[...(a.pricingInfos||[])].sort((a,b)=>Date.parse(b.startedAt)-Date.parse(a.startedAt))[0];\n  const events=terms?.pricingPerEvent?.actorChargeEvents,expected={\"apify-actor-start\":5e-05,\"offer-audited\":0.0009};\n  if(!a.pricingInfos.every(row=>Number.isFinite(Date.parse(row.startedAt)))||terms?.pricingModel!=='PAY_PER_EVENT'||\n     !(Date.parse(terms.startedAt)<=Date.now())||terms.isPPEPlatformUsagePaidByUser||!events||\n     Object.keys(events).length!==Object.keys(expected).length||\n     Object.keys(expected).some(k=>events[k]?.eventPriceUsd!==expected[k]||events[k]?.eventTieredPricingUsd))\n     throw Error('Hold before start. Check events and charges.');\n  return {buildNumber:pair.buildNumber,buildId:pair.buildId};\n}\nconst release=selectRelease($json.body?.data);\nconst c=$('Configure connection').first().json;\nconst {state,sha}=$('Inspect state').first().json;\nconst pending={release,sequence:c.sequence,signature:c.signature,execution:String($execution.id),runId:null};\nconst nextState={...state,pending};\n\nif(!/^[a-f0-9]{40}$/.test(sha??''))throw new Error('Journal revision missing.');\nconst revision=require('crypto').randomBytes(20).toString('hex');\nreturn [{json:{release,prior:sha,revision,payload:JSON.stringify(nextState)}}];"
       }
     },
     {
@@ -328,7 +328,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "={{ 'https://api.apify.com/v2/'+'acts/beyondforge~merchant-feed-preflight/runs?restartOnError=false&maxTotalChargeUsd='+$('Configure connection').first().json.maxUsd }}",
+        "url": "={{ 'https://api.apify.com/v2/'+'actors/kiyhZwamPiGAxKkcw/runs?build='+$('Prepare claim write').first().json.release.buildNumber+'&forcePermissionLevel=LIMITED_PERMISSIONS&restartOnError=false&maxTotalChargeUsd='+$('Configure connection').first().json.maxUsd }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -361,7 +361,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const id=$json.body?.data?.id;\nif(!/^[A-Za-z0-9]+$/.test(id??'')) throw new Error('No confirmed run ID. Keep this operation locked and reconcile.');\nreturn [{json:{runId:id}}];"
+        "jsCode": "const r=$json.body?.data,release=$('Prepare claim write').first().json.release;\nif(!(r?.actId==='kiyhZwamPiGAxKkcw'&&r?.buildId===release.buildId&&(!r?.buildNumber||r.buildNumber===release.buildNumber)))throw Error('Different release. Keep claim and reconcile.');\nconst id=$json.body?.data?.id;\nif(!/^[A-Za-z0-9]+$/.test(id??'')) throw new Error('No confirmed run ID. Keep this operation locked and reconcile.');\nreturn [{json:{release,runId:id}}];"
       }
     },
     {
@@ -374,7 +374,7 @@
         418.0
       ],
       "parameters": {
-        "jsCode": "const c=$('Configure connection').first().json;\nconst {state}=$('Inspect state').first().json;\nconst sha=$('Claim operation').first().json.revision;\nconst pending={sequence:c.sequence,signature:c.signature,execution:String($execution.id),runId:$json.runId};\nconst nextState={...state,pending};\n\nif(!/^[a-f0-9]{40}$/.test(sha??''))throw new Error('Journal revision missing.');\nconst revision=require('crypto').randomBytes(20).toString('hex');\nreturn [{json:{prior:sha,revision,payload:JSON.stringify(nextState)}}];"
+        "jsCode": "const c=$('Configure connection').first().json;\nconst {state}=$('Inspect state').first().json;\nconst sha=$('Claim operation').first().json.revision;\nconst pending={release:$json.release,sequence:c.sequence,signature:c.signature,execution:String($execution.id),runId:$json.runId};\nconst nextState={...state,pending};\n\nif(!/^[a-f0-9]{40}$/.test(sha??''))throw new Error('Journal revision missing.');\nconst revision=require('crypto').randomBytes(20).toString('hex');\nreturn [{json:{prior:sha,revision,payload:JSON.stringify(nextState)}}];"
       }
     },
     {
@@ -458,7 +458,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const expected=$('Prepare run receipt write').first().json,c=$('Configure connection').first().json;\nif($input.all().length!==1 || $json.id!==c.rowId || $json.stream!==c.scope ||\n   $json.revision!==expected.revision || $json.payload!==expected.payload) throw new Error('Conditional state write was not acknowledged. Stop and reconcile.');\nreturn [{json:{runId:$('Check submission').first().json.runId,stateSha:$json.revision}}];"
+        "jsCode": "const expected=$('Prepare run receipt write').first().json,c=$('Configure connection').first().json;\nif($input.all().length!==1 || $json.id!==c.rowId || $json.stream!==c.scope ||\n   $json.revision!==expected.revision || $json.payload!==expected.payload) throw new Error('Conditional state write was not acknowledged. Stop and reconcile.');\nreturn [{json:{release:$('Check submission').first().json.release,runId:$('Check submission').first().json.runId,stateSha:$json.revision}}];"
       }
     },
     {
@@ -574,7 +574,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const r=$json.body?.data;\nif(!r || r.id!==$('Prepare lookup').first().json.runId || r.actId!=='kiyhZwamPiGAxKkcw' ||\n   ![r.defaultDatasetId,r.defaultKeyValueStoreId].every(x=>typeof x==='string' && /^[A-Za-z0-9]+$/.test(x)))\n throw new Error('Run identity or storage mismatch.');\nif(!['SUCCEEDED','FAILED','ABORTED','TIMED-OUT'].includes(r.status))throw new Error('Run pending. Repeat the same sequence and input to resume without a new start.');\nreturn [{json:r}];"
+        "jsCode": "const r=$json.body?.data,receipt=$('Prepare lookup').first().json.release;\nif(receipt!==undefined&&(!receipt?.buildId||receipt.buildId!==r?.buildId||receipt.buildNumber!==r?.buildNumber))\n throw Error('Unexpected release on existing run. Preserve the journal.');\n\nif(!r || r.id!==$('Prepare lookup').first().json.runId || r.actId!=='kiyhZwamPiGAxKkcw' ||\n   ![r.defaultDatasetId,r.defaultKeyValueStoreId].every(x=>typeof x==='string' && /^[A-Za-z0-9]+$/.test(x)))\n throw new Error('Run identity or storage mismatch.');\nif(!['SUCCEEDED','FAILED','ABORTED','TIMED-OUT'].includes(r.status))throw new Error('Run pending. Repeat the same sequence and input to resume without a new start.');\nreturn [{json:r}];"
       }
     },
     {
@@ -865,6 +865,37 @@
         "height": 215,
         "color": 5
       }
+    },
+    {
+      "id": "63b6cb21-b84d-59cc-8485-27c81008f183",
+      "name": "Check integration release",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2450,
+        416
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.apify.com/v2/actors/kiyhZwamPiGAxKkcw",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 70000
+        }
+      },
+      "retryOnFail": false
     }
   ],
   "connections": {
@@ -974,7 +1005,7 @@
       "main": [
         [
           {
-            "node": "Prepare claim write",
+            "node": "Check integration release",
             "type": "main",
             "index": 0
           }
@@ -1235,6 +1266,17 @@
         [
           {
             "node": "Review or preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check integration release": {
+      "main": [
+        [
+          {
+            "node": "Prepare claim write",
             "type": "main",
             "index": 0
           }

@@ -197,9 +197,10 @@ class WorkflowTests(unittest.TestCase):
 
     def test_request_envelope_and_budget(self):
         api = Apify("offline-placeholder")
-        with patch.object(api,"request",return_value={"data":{"id":"synthetic"}}) as req:
+        with patch.object(api,"request",side_effect=[{"data":{'id': 'kiyhZwamPiGAxKkcw', 'isPublic': True, 'username': 'beyondforge', 'name': 'merchant-feed-preflight', 'actorPermissionLevel': 'LIMITED_PERMISSIONS', 'taggedBuilds': {'integration-stable': {'buildId': '0rVmwjQ4yDSKNQIj3', 'buildNumber': '0.3.3'}, 'bf1-0rvmwjq4ydsknqij3': {'buildId': '0rVmwjQ4yDSKNQIj3', 'buildNumber': '0.3.3'}}, 'pricingInfos': [{'pricingModel': 'PAY_PER_EVENT', 'startedAt': '2025-01-01T12:00:00Z', 'pricingPerEvent': {'actorChargeEvents': {'apify-actor-start': {'eventPriceUsd': 5e-05}, 'offer-audited': {'eventPriceUsd': 0.0009}}}}]}},{"valid":True},{"data":{"id":"synthetic","actId":"kiyhZwamPiGAxKkcw","buildId":"0rVmwjQ4yDSKNQIj3"}}]) as req:
             api.start("merchant",{"offers":[]},"0.02")
-            self.assertEqual(req.call_args.args[0],"acts/beyondforge~merchant-feed-preflight/runs?maxTotalChargeUsd=0.02&restartOnError=false")
+            self.assertEqual(req.call_args_list[1].args[0],"acts/kiyhZwamPiGAxKkcw/validate-input?build=0.3.3")
+            self.assertEqual(req.call_args.args[0],"acts/kiyhZwamPiGAxKkcw/runs?maxTotalChargeUsd=0.02&restartOnError=false&build=0.3.3&forcePermissionLevel=LIMITED_PERMISSIONS&memory=256")
             self.assertEqual(req.call_args.args[1],{"offers":[]})
 
     def test_persistent_reopen_and_redacted_export(self):

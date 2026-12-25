@@ -29,7 +29,7 @@ def sha(b):
 def encode(b):
     return base64.b64encode(b).decode('ascii')
 
-release='1.1'
+release='1.3'
 root='https://github.com/DarkSpike83/beyondforge-workflow-examples'
 raw='https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/'
 legacy=read(paid/'configure.html').split('<script>')[1].split('// UI')[0]
@@ -55,7 +55,7 @@ def add(k):
         mods=list(walk(bp['flow']))
         url='https://api.apify.com/v2/actors/'+item['id']+'/runs'
         starts=[m for m in mods if m.get('mapper',{}).get('url','').split('?')[0]==url]
-        if (len(starts)!=1 or c['build'] not in source or item['version']!=c['version']
+        if (len(starts)!=1 or 'integration-stable.buildId' not in source or 'integration-stable.buildNumber' not in source or 'taggedBuilds.latest' in source or 'defaultRunOptions.build' in source or 'bf1' not in source or 'integration-stable.buildNumber' not in json.dumps(starts[0]['mapper']) or c['build'] not in source or item['version']!=c['version']
             or len(mods)!=c['modules'] or bp['metadata']['scenario']!=options or sha(source.encode())!=c['sha']):
             raise ValueError(k+' release or source mismatch')
         item.update(job=c['job'],pilot=c['input'],cap=c['cap'],count=c['modules'])
@@ -131,7 +131,7 @@ for k in products:
 
 **Look for these fields in Input** · {' · '.join(p['controls'])}
 
-1. Open Input in your Apify account. Check **{p['version']}**, pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
+1. Open Input in your Apify account. Check the active build (tested baseline **{p['version']}**), pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
 2. {p['direct']}
 3. **{p['price']}** in USD at the reference settings. Check the actual run limit, permissions, remaining credit and total plan costs before pressing Start. Storage, retries and external services can cost extra. Never grant general access to fix an error.
 4. Open the run's Output and Storage. Compare the source and item counts with the files, dataset and charges. Save the original result privately. Resolve incomplete or ambiguous runs before paying again.
@@ -168,11 +168,14 @@ for k in products:
         if p['sample']:text+=f"\n[Illustrative input](../../make/paid-pilots/samples/{p['sample']}). Process locally first. Paid mode can charge even for examples.\n"
     else:
         text+=f"\n## Existing Make option\n\n[{p['status']}](../../{p['make']}). Inspect the linked setup, exact version, credentials and limits. It is separate from the 14 controlled paid kits.\n"
-    if npath: text+=f"\n## n8n\n\n[{label}](../../{npath}). Check the pinned version, plan, credentials and private tables before enabling. No editorial approval implied.\n"
+    if npath: text+=f"\n## n8n\n\n[{label}](../../{npath}). Check the integration release, plan, credentials and private tables before enabling. No editorial approval implied.\n"
     if hold:text+="\n**Solo verifica societaria.** Lascia disattivati i percorsi Make e n8n. I collegamenti sono riferimenti storici. Usa la fonte ufficiale per confermare ogni esito.\n"
     if k=='supplier':
         text+="\n**Check both lists before export.** Match the unit (for example, *Unità di misura*) and pack size on both sides. If several headings match, choose by column. Omit discards that detail. If one side lacks it, check the source first. A change from kg to g is preserved without conversion. A new selection requires a fresh confirmation.\n"
     if k in ('supplier','merchant','migration','ocr'):text+="\nFor the current Make kit use the link above. Older gallery copies may reference previous builds. Never replace a live installation with an empty ledger.\n"
+    if k not in ('rui','albo'): text+="\n[Upgrade safely](../../make/STABLE.md) · Retain the original ledger. New jobs resolve one admitted version. Retain the full run reference, including its build suffix, for recovery. Never move a pending job to an older template.\n"
+    if k in ('rui','albo'):
+        text=text.replace('Check the active build (tested baseline **'+p['version']+'**),','Check **'+p['version']+'**,').replace('Check the integration release, plan','Check the pinned version, plan')
     output(f'guides/{k}.md','\n'.join(line.rstrip() for line in text.splitlines())+'\n')
 index[-1]+='\n'+'\n'.join(table)
 index+=["**Budgets** · Prices above are event rates, not account-wide caps. A plan, taxed charges, Make operations, extra storage and upstream services may add cost. Check the Actor's current price, version and limits. Do not schedule until one useful result has been checked.",

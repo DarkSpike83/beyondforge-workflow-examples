@@ -453,7 +453,7 @@
                 "authenticationType": "apiKey"
               },
               "mapper": {
-                "url": "https://api.apify.com/v2/actors/3tkfgBQFtAupWefGT/validate-input?build=0.1.1",
+                "url": "https://api.apify.com/v2/actors/3tkfgBQFtAupWefGT/validate-input?build={{get(2.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
                 "method": "post",
                 "parseResponse": true,
                 "stopOnHttpError": true,
@@ -482,9 +482,74 @@
                       "b": "3tkfgBQFtAupWefGT"
                     },
                     {
-                      "a": "{{2.data.data.taggedBuilds.latest.buildId}}",
-                      "o": "text:equal",
-                      "b": "LCTnqnL9dVo3nYcpm"
+                      "a": "{{get(2.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "b": "^[A-Za-z0-9]{17}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{get(2.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "b": "^[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{get(get(2.data.data.taggedBuilds; join(add(emptyarray; \"bf1\"; lower(get(2.data.data.taggedBuilds; \"integration-stable.buildId\"))); \"-\")); \"buildId\")}}",
+                      "b": "{{get(2.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{get(get(2.data.data.taggedBuilds; join(add(emptyarray; \"bf1\"; lower(get(2.data.data.taggedBuilds; \"integration-stable.buildId\"))); \"-\")); \"buildNumber\")}}",
+                      "b": "{{get(2.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.data.data.actorPermissionLevel}}",
+                      "b": "LIMITED_PERMISSIONS",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.data.data.isPublic}}",
+                      "b": true,
+                      "o": "boolean:equal"
+                    },
+                    {
+                      "a": "{{get(first(sort(2.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"pricingModel\")}}",
+                      "b": "PAY_PER_EVENT",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{get(first(sort(2.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"startedAt\")}}",
+                      "b": "{{now}}",
+                      "o": "date:lessorequal"
+                    },
+                    {
+                      "a": "{{length(toArray(get(first(sort(2.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"pricingPerEvent.actorChargeEvents\")))}}",
+                      "b": "1",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{get(first(sort(2.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"pricingPerEvent.actorChargeEvents.image-pack-delivered.eventPriceUsd\")}}",
+                      "b": "0.79",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{ifempty(get(first(sort(2.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"pricingPerEvent.actorChargeEvents.image-pack-delivered.eventTieredPricingUsd\"); \"none\")}}",
+                      "b": "none",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{ifempty(get(first(sort(2.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"isPPEPlatformUsagePaidByUser\"); false)}}",
+                      "b": false,
+                      "o": "boolean:equal"
+                    },
+                    {
+                      "a": "{{2.data.data.name}}",
+                      "b": "product-image-handoff",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.data.data.username}}",
+                      "b": "beyondforge",
+                      "o": "text:equal"
                     }
                   ]
                 ]
@@ -563,7 +628,7 @@
                 "queryParameters": [
                   {
                     "name": "build",
-                    "value": "0.1.1"
+                    "value": "{{get(2.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}"
                   },
                   {
                     "name": "memory",
@@ -638,7 +703,7 @@
                 ],
                 "contentType": "custom",
                 "contentTypeValue": "application/octet-stream",
-                "rawBodyContent": "{{5.data.data.id}}"
+                "rawBodyContent": "{{5.data.data.id}}~{{get(2.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}~{{get(2.data.data.taggedBuilds; \"integration-stable.buildId\")}}"
               },
               "metadata": {
                 "designer": {
@@ -670,6 +735,21 @@
                       "a": "{{5.statusCode}}",
                       "o": "number:equal",
                       "b": "201"
+                    },
+                    {
+                      "a": "{{5.data.data.buildId}}",
+                      "b": "{{get(2.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{5.data.data.id}}",
+                      "b": "^[A-Za-z0-9]{17}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{ifempty(5.data.data.buildNumber; get(2.data.data.taggedBuilds; \"integration-stable.buildNumber\"))}}",
+                      "b": "{{get(2.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "o": "text:equal"
                     }
                   ]
                 ]
@@ -778,7 +858,7 @@
                 "authenticationType": "apiKey"
               },
               "mapper": {
-                "url": "https://api.apify.com/v2/actor-runs/{{toString(7.data)}}?waitForFinish=60",
+                "url": "https://api.apify.com/v2/actor-runs/{{get(split(toString(7.data); \"~\"); 1)}}?waitForFinish=60",
                 "method": "get",
                 "parseResponse": true,
                 "stopOnHttpError": true,
@@ -799,14 +879,19 @@
                 "conditions": [
                   [
                     {
-                      "a": "{{length(toString(7.data))}}",
+                      "a": "{{length(get(split(toString(7.data); \"~\"); 1))}}",
                       "o": "number:equal",
                       "b": "17"
                     },
                     {
-                      "a": "{{length(replace(toString(7.data); \"/[^a-zA-Z0-9]/g\"; emptystring))}}",
+                      "a": "{{length(replace(get(split(toString(7.data); \"~\"); 1); \"/[^a-zA-Z0-9]/g\"; emptystring))}}",
                       "o": "number:equal",
                       "b": "17"
+                    },
+                    {
+                      "a": "{{toString(7.data)}}",
+                      "b": "^[A-Za-z0-9]{17}(~[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}~[A-Za-z0-9]{17})?$",
+                      "o": "text:pattern"
                     }
                   ]
                 ]
@@ -838,13 +923,45 @@
                 }
               },
               "filter": {
-                "name": "Verify anonymous denial datasets",
+                "name": "Recover the exact bound run and build · legacy receipts by approved pair only",
                 "conditions": [
                   [
                     {
                       "a": "{{8.data.data.id}}",
                       "o": "text:equal",
-                      "b": "{{toString(7.data)}}"
+                      "b": "{{get(split(toString(7.data); \"~\"); 1)}}"
+                    },
+                    {
+                      "a": "{{8.data.data.status}}",
+                      "o": "text:equal",
+                      "b": "SUCCEEDED"
+                    },
+                    {
+                      "a": "{{8.data.data.userId}}",
+                      "o": "text:equal",
+                      "b": "{{100.ownerId}}"
+                    },
+                    {
+                      "a": "{{8.data.data.actId}}",
+                      "o": "text:equal",
+                      "b": "3tkfgBQFtAupWefGT"
+                    },
+                    {
+                      "a": "{{8.data.data.options.maxTotalChargeUsd}}",
+                      "o": "number:equal",
+                      "b": "0.79"
+                    },
+                    {
+                      "a": "{{toString(7.data)}}",
+                      "b": "{{8.data.data.id}}~{{8.data.data.buildNumber}}~{{8.data.data.buildId}}",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{8.data.data.id}}",
+                      "o": "text:equal",
+                      "b": "{{get(split(toString(7.data); \"~\"); 1)}}"
                     },
                     {
                       "a": "{{8.data.data.status}}",
@@ -870,6 +987,16 @@
                       "a": "{{8.data.data.options.maxTotalChargeUsd}}",
                       "o": "number:equal",
                       "b": "0.79"
+                    },
+                    {
+                      "a": "{{toString(7.data)}}",
+                      "b": "{{8.data.data.id}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{8.data.data.buildNumber}}",
+                      "b": "0.1.1",
+                      "o": "text:equal"
                     }
                   ]
                 ]

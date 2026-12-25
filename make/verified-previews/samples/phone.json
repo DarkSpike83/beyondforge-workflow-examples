@@ -1,1574 +1,1691 @@
 {
- "flow": [
-  {
-   "id": 88,
-   "mapper": {
-    "json": "{\"access\":\"HOLD\",\"owner\":\"\",\"stream\":\"\",\"untilUTC\":0}"
-   },
-   "module": "json:ParseJSON",
-   "parameters": {},
-   "version": 1,
-   "metadata": {
-    "designer": {
-     "name": "Setup | check privacy before PREVIEW",
-     "x": -300,
-     "y": 0
-    }
-   }
-  },
-  {
-   "id": 90,
-   "mapper": {
-    "json": "{\"consent\":\"PREVIEW\",\"period\":\"sample1\"}"
-   },
-   "metadata": {
-    "designer": {
-     "name": "One preview per sample",
-     "x": 0,
-     "y": 0
-    }
-   },
-   "module": "json:ParseJSON",
-   "parameters": {},
-   "version": 1,
-   "filter": {
-    "name": "Enabled preview in this private installation",
-    "conditions": [
-     [
-      {
-       "a": "{{88.access}}",
-       "o": "text:equal",
-       "b": "PREVIEW"
-      },
-      {
-       "a": "{{88.owner}}",
-       "o": "text:pattern",
-       "b": "^[A-Za-z0-9]{17}$"
-      },
-      {
-       "a": "{{88.stream}}",
-       "o": "text:pattern",
-       "b": "^[a-z][a-z0-9]{7,31}$"
-      },
-      {
-       "a": "{{formatDate(now; \"YYYYMMDD\"; \"UTC\")}}",
-       "o": "number:lessorequal",
-       "b": "{{88.untilUTC}}"
-      }
-     ]
-    ]
-   }
-  },
-  {
-   "id": 204,
-   "mapper": {
-    "key": "bf:{{88.stream}}:phone-preview:state"
-   },
-   "metadata": {
-    "designer": {
-     "name": "Look for this stream only",
-     "x": 300,
-     "y": 0
-    }
-   },
-   "module": "datastore:ExistRecord",
-   "parameters": {},
-   "version": 1
-  },
-  {
-   "id": 206,
-   "mapper": {},
-   "metadata": {
-    "designer": {
-     "name": "Initialize, launch if idle, reconcile",
-     "x": 600,
-     "y": 0
-    }
-   },
-   "module": "builtin:BasicRouter",
-   "parameters": {},
-   "routes": [
+  "flow": [
     {
-     "flow": [
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{204.exist}}",
-           "b": false,
-           "o": "boolean:equal"
-          }
-         ]
-        ],
-        "name": "New stream"
-       },
-       "id": 205,
-       "mapper": {
-        "data": {
-         "decision": "IDLE",
-         "expected": 0,
-         "operationKey": "",
-         "runRef": ""
-        },
-        "key": "bf:{{88.stream}}:phone-preview:state",
-        "overwrite": false
-       },
-       "metadata": {
+      "id": 88,
+      "mapper": {
+        "json": "{\"access\":\"HOLD\",\"owner\":\"\",\"stream\":\"\",\"untilUTC\":0}"
+      },
+      "module": "json:ParseJSON",
+      "parameters": {},
+      "version": 1,
+      "metadata": {
         "designer": {
-         "name": "Initialize this stream once",
-         "x": 900,
-         "y": -380
+          "name": "Setup | check privacy before PREVIEW",
+          "x": -300,
+          "y": 0
         }
-       },
-       "module": "datastore:AddRecord",
-       "parameters": {},
-       "version": 1
       }
-     ]
     },
     {
-     "flow": [
-      {
-       "id": 92,
-       "mapper": {
-        "key": "bf:{{88.stream}}:phone-preview:state",
-        "returnWrapped": false
-       },
-       "metadata": {
-        "designer": {
-         "name": "Check previous delivery",
-         "x": 900,
-         "y": 0
-        }
-       },
-       "module": "datastore:GetRecord",
-       "parameters": {},
-       "version": 1
+      "id": 90,
+      "mapper": {
+        "json": "{\"consent\":\"PREVIEW\",\"period\":\"sample1\"}"
       },
-      {
-       "id": 93,
-       "mapper": {
-        "key": "bf:{{88.stream}}:phone-preview:start:{{90.period}}"
-       },
-       "metadata": {
+      "metadata": {
         "designer": {
-         "name": "Block duplicate job",
-         "x": 1200,
-         "y": 0
+          "name": "One preview per sample",
+          "x": 0,
+          "y": 0
         }
-       },
-       "module": "datastore:ExistRecord",
-       "parameters": {},
-       "version": 1
       },
-      {
-       "filter": {
-        "name": "Check consent and unique job",
+      "module": "json:ParseJSON",
+      "parameters": {},
+      "version": 1,
+      "filter": {
+        "name": "Enabled preview in this private installation",
         "conditions": [
-         [
-          {
-           "a": "{{92.decision}}",
-           "b": "IDLE",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{93.exist}}",
-           "b": false,
-           "o": "boolean:equal"
-          },
-          {
-           "a": "{{90.consent}}",
-           "b": "PREVIEW",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{formatDate(now; \"YYYYMMDD\"; \"UTC\")}}",
-           "b": "{{88.untilUTC}}",
-           "o": "number:lessorequal"
-          }
-         ]
+          [
+            {
+              "a": "{{88.access}}",
+              "o": "text:equal",
+              "b": "PREVIEW"
+            },
+            {
+              "a": "{{88.owner}}",
+              "o": "text:pattern",
+              "b": "^[A-Za-z0-9]{17}$"
+            },
+            {
+              "a": "{{88.stream}}",
+              "o": "text:pattern",
+              "b": "^[a-z][a-z0-9]{7,31}$"
+            },
+            {
+              "a": "{{formatDate(now; \"YYYYMMDD\"; \"UTC\")}}",
+              "o": "number:lessorequal",
+              "b": "{{88.untilUTC}}"
+            }
+          ]
         ]
-       },
-       "id": 96,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": true,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/actors/AkZEcIWRQs0gjARzF"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Check live version and pricing",
-         "x": 1500,
-         "y": 0
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
+      }
+    },
+    {
+      "id": 204,
+      "mapper": {
+        "key": "bf:{{88.stream}}:phone-preview:state"
       },
-      {
-       "id": 97,
-       "mapper": {
-        "name": "terms",
-        "scope": "roundtrip",
-        "value": "{{first(sort(96.data.data.pricingInfos; \"desc\"; \"startedAt\"))}}"
-       },
-       "metadata": {
+      "metadata": {
         "designer": {
-         "name": "Select the current tariff",
-         "x": 1800,
-         "y": 0
+          "name": "Look for this stream only",
+          "x": 300,
+          "y": 0
         }
-       },
-       "module": "util:SetVariable2",
-       "parameters": {},
-       "version": 1
       },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{96.data.data.id}}",
-           "b": "AkZEcIWRQs0gjARzF",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{96.data.data.defaultRunOptions.build}}",
-           "b": "latest",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{96.data.data.taggedBuilds.latest.buildId}}",
-           "b": "wLtpbdotLEUbnYQOW",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{97.terms.pricingModel}}",
-           "b": "PAY_PER_EVENT",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{length(toArray(97.terms.pricingPerEvent.actorChargeEvents))}}",
-           "b": 1,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{get(97.terms.pricingPerEvent.actorChargeEvents; \"report-delivered.eventPriceUsd\")}}",
-           "b": 0.09,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{97.terms.startedAt}}",
-           "b": "{{now}}",
-           "o": "date:lessorequal"
-          }
-         ]
-        ],
-        "name": "One verified report at the approved tariff"
-       },
-       "id": 98,
-       "mapper": {
-        "allowRedirects": false,
-        "contentType": "json",
-        "inputMethod": "jsonString",
-        "jsonStringBodyContent": "{\"acceptCharge\":false,\"data\":{\"csv\":\"id,phone\\nA-1,(202) 555-0101\\nA-2,202.555.0190\",\"defaultCountry\":\"US\",\"rightsConfirmed\":true},\"mode\":\"preview\"}",
-        "method": "post",
-        "parseResponse": true,
-        "queryParameters": [
-         {
-          "name": "build",
-          "value": "0.1.1"
-         }
-        ],
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/actors/AkZEcIWRQs0gjARzF/validate-input"
-       },
-       "metadata": {
+      "module": "datastore:ExistRecord",
+      "parameters": {},
+      "version": 1
+    },
+    {
+      "id": 206,
+      "mapper": {},
+      "metadata": {
         "designer": {
-         "name": "Check the exact input without starting a run",
-         "x": 2100,
-         "y": 0
+          "name": "Initialize, launch if idle, reconcile",
+          "x": 600,
+          "y": 0
         }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
       },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{98.statusCode}}",
-           "b": 200,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{98.data.valid}}",
-           "b": true,
-           "o": "boolean:equal"
-          }
-         ]
-        ],
-        "name": "Reject invalid input and UTC rollover"
-       },
-       "id": 99,
-       "mapper": {
-        "data": {
-         "decision": "RESERVED",
-         "expected": 0,
-         "operationKey": "{{90.period}}",
-         "runRef": ""
-        },
-        "key": "bf:{{88.stream}}:phone-preview:start:{{90.period}}",
-        "overwrite": false
-       },
-       "metadata": {
-        "designer": {
-         "name": "Reserve one daily charge",
-         "x": 2400,
-         "y": 0
-        }
-       },
-       "module": "datastore:AddRecord",
-       "parameters": {},
-       "version": 1
-      },
-      {
-       "id": 101,
-       "mapper": {
-        "data": {
-         "decision": "START_UNKNOWN",
-         "expected": 0,
-         "operationKey": "{{90.period}}",
-         "runRef": ""
-        },
-        "key": "bf:{{88.stream}}:phone-preview:state",
-        "overwrite": true
-       },
-       "metadata": {
-        "designer": {
-         "name": "Freeze this stream before the request",
-         "x": 2700,
-         "y": 0
-        }
-       },
-       "module": "datastore:AddRecord",
-       "parameters": {},
-       "version": 1
-      },
-      {
-       "id": 102,
-       "mapper": {
-        "allowRedirects": false,
-        "contentType": "json",
-        "inputMethod": "jsonString",
-        "jsonStringBodyContent": "{\"acceptCharge\":false,\"data\":{\"csv\":\"id,phone\\nA-1,(202) 555-0101\\nA-2,202.555.0190\",\"defaultCountry\":\"US\",\"rightsConfirmed\":true},\"mode\":\"preview\"}",
-        "method": "post",
-        "parseResponse": true,
-        "queryParameters": [
-         {
-          "name": "build",
-          "value": "0.1.1"
-         },
-         {
-          "name": "maxTotalChargeUsd",
-          "value": "0.09"
-         },
-         {
-          "name": "memory",
-          "value": "512"
-         },
-         {
-          "name": "timeout",
-          "value": "240"
-         },
-         {
-          "name": "forcePermissionLevel",
-          "value": "LIMITED_PERMISSIONS"
-         },
-         {
-          "name": "restartOnError",
-          "value": "false"
-         }
-        ],
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/actors/AkZEcIWRQs0gjARzF/runs"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Start once with cap and no restart",
-         "x": 3000,
-         "y": 0
-        }
-       },
-       "module": "http:MakeRequest",
-       "onerror": [
+      "module": "builtin:BasicRouter",
+      "parameters": {},
+      "routes": [
         {
-         "id": 105,
-         "mapper": {},
-         "metadata": {
-          "designer": {
-           "name": "Keep any ambiguous start on hold",
-           "x": 3000,
-           "y": 160
-          }
-         },
-         "module": "builtin:Commit",
-         "parameters": {},
-         "version": 1
-        }
-       ],
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{102.statusCode}}",
-           "b": 201,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{102.data.data.actId}}",
-           "b": "AkZEcIWRQs0gjARzF",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{102.data.data.userId}}",
-           "b": "{{88.owner}}",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{102.data.data.buildId}}",
-           "b": "wLtpbdotLEUbnYQOW",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{102.data.data.options.maxTotalChargeUsd}}",
-           "b": 0.09,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{length(102.data.data.id)}}",
-           "b": 17,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{102.data.data.options.timeoutSecs}}",
-           "b": 240,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{102.data.data.options.memoryMbytes}}",
-           "b": 512,
-           "o": "number:equal"
-          }
-         ]
-        ],
-        "name": "Bind caller version and limit"
-       },
-       "id": 104,
-       "mapper": {
-        "data": {
-         "decision": "BOUND",
-         "expected": 0,
-         "operationKey": "{{90.period}}",
-         "runRef": "{{102.data.data.id}}"
+          "flow": [
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{204.exist}}",
+                      "b": false,
+                      "o": "boolean:equal"
+                    }
+                  ]
+                ],
+                "name": "New stream"
+              },
+              "id": 205,
+              "mapper": {
+                "data": {
+                  "decision": "IDLE",
+                  "expected": 0,
+                  "operationKey": "",
+                  "runRef": ""
+                },
+                "key": "bf:{{88.stream}}:phone-preview:state",
+                "overwrite": false
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Initialize this stream once",
+                  "x": 900,
+                  "y": -380
+                }
+              },
+              "module": "datastore:AddRecord",
+              "parameters": {},
+              "version": 1
+            }
+          ]
         },
-        "key": "bf:{{88.stream}}:phone-preview:state",
-        "overwrite": true
-       },
-       "metadata": {
-        "designer": {
-         "name": "Save acknowledged ID before any polling",
-         "x": 3300,
-         "y": 0
-        }
-       },
-       "module": "datastore:AddRecord",
-       "parameters": {},
-       "version": 1
-      }
-     ]
-    },
-    {
-     "flow": [
-      {
-       "id": 91,
-       "mapper": {
-        "key": "bf:{{88.stream}}:phone-preview:state",
-        "returnWrapped": false
-       },
-       "metadata": {
-        "designer": {
-         "name": "Load the pending ID automatically",
-         "x": 900,
-         "y": 380
-        }
-       },
-       "module": "datastore:GetRecord",
-       "parameters": {},
-       "version": 1
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{91.decision}}",
-           "b": "BOUND",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{length(91.runRef)}}",
-           "b": 17,
-           "o": "number:equal"
-          }
-         ]
-        ],
-        "name": "Only a confirmed run ID"
-       },
-       "id": 109,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": true,
-        "queryParameters": [
-         {
-          "name": "waitForFinish",
-          "value": "22"
-         }
-        ],
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/actor-runs/{{91.runRef}}"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Wait for the acknowledged run",
-         "x": 1200,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{109.data.data.status}}",
-           "b": "SUCCEEDED",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{109.data.data.id}}",
-           "b": "{{91.runRef}}",
-           "o": "text:equal"
-          }
-         ]
-        ],
-        "name": "Wait only after success"
-       },
-       "id": 108,
-       "mapper": {
-        "duration": "22"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Let the delivery counter settle",
-         "x": 1500,
-         "y": 380
-        }
-       },
-       "module": "util:FunctionSleep",
-       "parameters": {},
-       "version": 1
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{109.data.data.status}}",
-           "b": "SUCCEEDED",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{109.data.data.id}}",
-           "b": "{{91.runRef}}",
-           "o": "text:equal"
-          }
-         ]
-        ],
-        "name": "Only a completed run"
-       },
-       "id": 110,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": true,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/actor-runs/{{91.runRef}}"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Read event accounting",
-         "x": 1800,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{110.data.data.id}}",
-           "b": "{{91.runRef}}",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{110.data.data.userId}}",
-           "b": "{{88.owner}}",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{110.data.data.actId}}",
-           "b": "AkZEcIWRQs0gjARzF",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{110.data.data.buildId}}",
-           "b": "wLtpbdotLEUbnYQOW",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{110.data.data.status}}",
-           "b": "SUCCEEDED",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{110.data.data.options.maxTotalChargeUsd}}",
-           "b": 0.09,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{ifempty(get(110.data.data.chargedEventCounts; \"report-delivered\"); 0)}}",
-           "b": 0,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{ifempty(get(110.data.data.accountedChargedEventCounts; \"report-delivered\"); 0)}}",
-           "b": 0,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{110.data.data.options.timeoutSecs}}",
-           "b": 240,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{110.data.data.options.memoryMbytes}}",
-           "b": 512,
-           "o": "number:equal"
-          }
-         ]
-        ],
-        "name": "Confirmed delivery event"
-       },
-       "id": 111,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": true,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/datasets/{{110.data.data.defaultDatasetId}}"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Check private datasets",
-         "x": 2100,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{111.data.data.userId}}",
-           "b": "{{88.owner}}",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{111.data.data.id}}",
-           "b": "{{110.data.data.defaultDatasetId}}",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{111.data.data.generalAccess}}",
-           "b": "RESTRICTED",
-           "o": "text:equal"
-          }
-         ]
-        ],
-        "name": "Restricted to caller"
-       },
-       "id": 112,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": true,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": false,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/datasets/{{110.data.data.defaultDatasetId}}"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Confirm anonymous denial for datasets",
-         "x": 2400,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "noAuth",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{112.statusCode}}",
-           "b": 403,
-           "o": "number:equal"
-          }
-         ]
-        ],
-        "name": "Anonymous request denied"
-       },
-       "id": 113,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": true,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/request-queues/{{110.data.data.defaultRequestQueueId}}"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Check private request-queues",
-         "x": 2700,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{113.data.data.userId}}",
-           "b": "{{88.owner}}",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{113.data.data.id}}",
-           "b": "{{110.data.data.defaultRequestQueueId}}",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{113.data.data.generalAccess}}",
-           "b": "RESTRICTED",
-           "o": "text:equal"
-          }
-         ]
-        ],
-        "name": "Restricted to caller"
-       },
-       "id": 114,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": true,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": false,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/request-queues/{{110.data.data.defaultRequestQueueId}}"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Confirm anonymous denial for request-queues",
-         "x": 3000,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "noAuth",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{114.statusCode}}",
-           "b": 403,
-           "o": "number:equal"
-          }
-         ]
-        ],
-        "name": "Anonymous request denied"
-       },
-       "id": 115,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": true,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Check private key-value-stores",
-         "x": 3300,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{115.data.data.userId}}",
-           "b": "{{88.owner}}",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{115.data.data.id}}",
-           "b": "{{110.data.data.defaultKeyValueStoreId}}",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{115.data.data.generalAccess}}",
-           "b": "RESTRICTED",
-           "o": "text:equal"
-          }
-         ]
-        ],
-        "name": "Restricted to caller"
-       },
-       "id": 116,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": true,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": false,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Confirm anonymous denial for key-value-stores",
-         "x": 3600,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "noAuth",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{116.statusCode}}",
-           "b": 403,
-           "o": "number:equal"
-          }
-         ]
-        ],
-        "name": "Anonymous request denied"
-       },
-       "id": 121,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": true,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/RUN_SUMMARY"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Read private receipt",
-         "x": 3900,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "id": 122,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": true,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/MANIFEST"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Read manifest",
-         "x": 4200,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "id": 119,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": true,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/DELIVERY_STATE"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Read delivery completion",
-         "x": 4500,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{119.data.stage}}",
-           "b": "complete",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{119.data.run}}",
-           "b": "{{91.runRef}}",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{119.data.receipt.manifestSha256}}",
-           "b": "{{121.data.manifestSha256}}",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{121.data.mode}}",
-           "b": "preview",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{121.data.runId}}",
-           "b": "{{91.runRef}}",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{121.data.events}}",
-           "b": 0,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{121.data.replay}}",
-           "b": false,
-           "o": "boolean:equal"
-          },
-          {
-           "a": "{{122.data.product}}",
-           "b": "phone-number-formatter-crm",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{122.data.mode}}",
-           "b": "preview",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{122.data.runId}}",
-           "b": "{{91.runRef}}",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{length(toArray(122.data.files))}}",
-           "b": 4,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{121.data.decision}}",
-           "b": "READY",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{121.data.units}}",
-           "b": 2,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{121.data.findings}}",
-           "b": 0,
-           "o": "number:equal"
-          }
-         ]
-        ],
-        "name": "Complete original report only"
-       },
-       "id": 123,
-       "mapper": {
-        "name": "canonical",
-        "scope": "roundtrip",
-        "value": "{\"files\":{\"audit.csv\":{\"sha256\":\"{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"audit.csv\")); \"sha256\")}}\",\"size\":{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"audit.csv\")); \"size\")}}},\"ready.json\":{\"sha256\":\"{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"ready.json\")); \"sha256\")}}\",\"size\":{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"ready.json\")); \"size\")}}},\"review.csv\":{\"sha256\":\"{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"review.csv\")); \"sha256\")}}\",\"size\":{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"review.csv\")); \"size\")}}},\"summary.json\":{\"sha256\":\"{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"summary.json\")); \"sha256\")}}\",\"size\":{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"summary.json\")); \"size\")}}}},\"mode\":\"preview\",\"product\":\"phone-number-formatter-crm\",\"runId\":\"{{91.runRef}}\"}"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Rebuild canonical manifest",
-         "x": 4800,
-         "y": 380
-        }
-       },
-       "module": "util:SetVariable2",
-       "parameters": {},
-       "version": 1
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{sha256(123.canonical; \"hex\")}}",
-           "b": "{{121.data.manifestSha256}}",
-           "o": "text:equal"
-          }
-         ]
-        ],
-        "name": "Receipt authenticates this manifest"
-       },
-       "id": 130,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": false,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/audit.csv"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Read and verify audit.csv",
-         "x": 5100,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{130.statusCode}}",
-           "b": 200,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{if(length(ifempty(130.data; emptystring)) = 0; 0; length(toBinary(130.data)))}}",
-           "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"audit.csv\")); \"size\")}}",
-           "o": "number:equal"
-          },
-          {
-           "a": "{{if(length(ifempty(130.data; emptystring)) = 0; sha256(emptystring; \"hex\"); sha256(toBinary(130.data); \"hex\"))}}",
-           "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"audit.csv\")); \"sha256\")}}",
-           "o": "text:equal"
-          }
-         ]
-        ],
-        "name": "Verify byte length and digest"
-       },
-       "id": 133,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": false,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/ready.json"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Read and verify ready.json",
-         "x": 5400,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{133.statusCode}}",
-           "b": 200,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{if(length(ifempty(133.data; emptystring)) = 0; 0; length(toBinary(133.data)))}}",
-           "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"ready.json\")); \"size\")}}",
-           "o": "number:equal"
-          },
-          {
-           "a": "{{if(length(ifempty(133.data; emptystring)) = 0; sha256(emptystring; \"hex\"); sha256(toBinary(133.data); \"hex\"))}}",
-           "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"ready.json\")); \"sha256\")}}",
-           "o": "text:equal"
-          }
-         ]
-        ],
-        "name": "Verify byte length and digest"
-       },
-       "id": 136,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": false,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/review.csv"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Read and verify review.csv",
-         "x": 5700,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{136.statusCode}}",
-           "b": 200,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{if(length(ifempty(136.data; emptystring)) = 0; 0; length(toBinary(136.data)))}}",
-           "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"review.csv\")); \"size\")}}",
-           "o": "number:equal"
-          },
-          {
-           "a": "{{if(length(ifempty(136.data; emptystring)) = 0; sha256(emptystring; \"hex\"); sha256(toBinary(136.data); \"hex\"))}}",
-           "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"review.csv\")); \"sha256\")}}",
-           "o": "text:equal"
-          }
-         ]
-        ],
-        "name": "Verify byte length and digest"
-       },
-       "id": 139,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": false,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/summary.json"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Read and verify summary.json",
-         "x": 6000,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "filter": {
-        "conditions": [
-         [
-          {
-           "a": "{{139.statusCode}}",
-           "b": 200,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{if(length(ifempty(139.data; emptystring)) = 0; 0; length(toBinary(139.data)))}}",
-           "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"summary.json\")); \"size\")}}",
-           "o": "number:equal"
-          },
-          {
-           "a": "{{if(length(ifempty(139.data; emptystring)) = 0; sha256(emptystring; \"hex\"); sha256(toBinary(139.data); \"hex\"))}}",
-           "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"summary.json\")); \"sha256\")}}",
-           "o": "text:equal"
-          }
-         ]
-        ],
-        "name": "Verify byte length and digest"
-       },
-       "id": 142,
-       "mapper": {
-        "allowRedirects": false,
-        "method": "get",
-        "parseResponse": false,
-        "requestCompressedContent": true,
-        "shareCookies": false,
-        "stopOnHttpError": true,
-        "timeout": "39",
-        "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/review.html"
-       },
-       "metadata": {
-        "designer": {
-         "name": "Read and verify review.html",
-         "x": 6300,
-         "y": 380
-        }
-       },
-       "module": "http:MakeRequest",
-       "parameters": {
-        "authenticationType": "apiKeyConnection",
-        "tlsType": ""
-       },
-       "version": 4
-      },
-      {
-       "id": 151,
-       "module": "http:MakeRequest",
-       "version": 4,
-       "parameters": {
-        "tlsType": "",
-        "authenticationType": "oAuth"
-       },
-       "mapper": {
-        "url": "https://content.dropboxapi.com/2/files/upload",
-        "method": "post",
-        "parseResponse": true,
-        "stopOnHttpError": true,
-        "timeout": "35",
-        "allowRedirects": false,
-        "shareCookies": false,
-        "requestCompressedContent": true,
-        "headers": [
-         {
-          "name": "Dropbox-API-Arg",
-          "value": "{\"autorename\":false,\"mode\":\"add\",\"mute\":true,\"path\":\"/{{88.stream}}-preview-{{91.runRef}}-review.html\",\"strict_conflict\":true}"
-         }
-        ],
-        "contentType": "custom",
-        "contentTypeValue": "application/octet-stream",
-        "rawBodyContent": "{{toBinary(142.data)}}"
-       },
-       "metadata": {
-        "designer": {
-         "x": 6600,
-         "y": 380,
-         "name": "Save without replacing review.html"
-        }
-       },
-       "filter": {
-        "name": "Review digest in RUN_SUMMARY",
-        "conditions": [
-         [
-          {
-           "a": "{{142.statusCode}}",
-           "b": 200,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{sha256(toBinary(142.data); \"hex\")}}",
-           "b": "{{121.data.reviewSha256}}",
-           "o": "text:equal"
-          },
-          {
-           "a": "{{121.data.reviewSha256}}",
-           "b": "{{119.data.receipt.reviewSha256}}",
-           "o": "text:equal"
-          }
-         ]
-        ]
-       }
-      },
-      {
-       "id": 152,
-       "module": "http:MakeRequest",
-       "version": 4,
-       "parameters": {
-        "tlsType": "",
-        "authenticationType": "oAuth"
-       },
-       "mapper": {
-        "url": "https://content.dropboxapi.com/2/files/download",
-        "method": "post",
-        "parseResponse": false,
-        "stopOnHttpError": true,
-        "timeout": "35",
-        "allowRedirects": false,
-        "shareCookies": false,
-        "requestCompressedContent": true,
-        "headers": [
-         {
-          "name": "Dropbox-API-Arg",
-          "value": "{\"path\":\"/{{88.stream}}-preview-{{91.runRef}}-review.html\"}"
-         }
-        ]
-       },
-       "metadata": {
-        "designer": {
-         "x": 6900,
-         "y": 380,
-         "name": "Read back review.html"
-        }
-       },
-       "filter": {
-        "name": "Created original name only",
-        "conditions": [
-         [
-          {
-           "a": "{{151.statusCode}}",
-           "b": 200,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{151.data.path_display}}",
-           "b": "/{{88.stream}}-preview-{{91.runRef}}-review.html",
-           "o": "text:equal"
-          }
-         ]
-        ]
-       }
-      },
-      {
-       "filter": {
-        "name": "Compare reread bytes to the verified original",
-        "conditions": [
-         [
-          {
-           "a": "{{152.statusCode}}",
-           "b": 200,
-           "o": "number:equal"
-          },
-          {
-           "a": "{{sha256(toBinary(152.data); \"hex\")}}",
-           "b": "{{sha256(toBinary(142.data); \"hex\")}}",
-           "o": "text:equal"
-          }
-         ]
-        ]
-       },
-       "id": 160,
-       "mapper": {
-        "data": {
-         "decision": "{{121.data.decision}}",
-         "expected": 0,
-         "operationKey": "{{121.data.manifestSha256}}",
-         "runRef": "{{91.runRef}}"
+        {
+          "flow": [
+            {
+              "id": 92,
+              "mapper": {
+                "key": "bf:{{88.stream}}:phone-preview:state",
+                "returnWrapped": false
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Check previous delivery",
+                  "x": 900,
+                  "y": 0
+                }
+              },
+              "module": "datastore:GetRecord",
+              "parameters": {},
+              "version": 1
+            },
+            {
+              "id": 93,
+              "mapper": {
+                "key": "bf:{{88.stream}}:phone-preview:start:{{90.period}}"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Block duplicate job",
+                  "x": 1200,
+                  "y": 0
+                }
+              },
+              "module": "datastore:ExistRecord",
+              "parameters": {},
+              "version": 1
+            },
+            {
+              "filter": {
+                "name": "Check consent and unique job",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{92.decision}}",
+                      "b": "IDLE",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{93.exist}}",
+                      "b": false,
+                      "o": "boolean:equal"
+                    },
+                    {
+                      "a": "{{90.consent}}",
+                      "b": "PREVIEW",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{formatDate(now; \"YYYYMMDD\"; \"UTC\")}}",
+                      "b": "{{88.untilUTC}}",
+                      "o": "number:lessorequal"
+                    }
+                  ]
+                ]
+              },
+              "id": 96,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": true,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/actors/AkZEcIWRQs0gjARzF"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Check live version and pricing",
+                  "x": 1500,
+                  "y": 0
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "id": 97,
+              "mapper": {
+                "name": "terms",
+                "scope": "roundtrip",
+                "value": "{{first(sort(96.data.data.pricingInfos; \"desc\"; \"startedAt\"))}}"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Select the current tariff",
+                  "x": 1800,
+                  "y": 0
+                }
+              },
+              "module": "util:SetVariable2",
+              "parameters": {},
+              "version": 1
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{96.data.data.id}}",
+                      "b": "AkZEcIWRQs0gjARzF",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{97.terms.pricingModel}}",
+                      "b": "PAY_PER_EVENT",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "b": "^[A-Za-z0-9]{17}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "b": "^[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{get(get(96.data.data.taggedBuilds; join(add(emptyarray; \"bf1\"; lower(get(96.data.data.taggedBuilds; \"integration-stable.buildId\"))); \"-\")); \"buildId\")}}",
+                      "b": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{get(get(96.data.data.taggedBuilds; join(add(emptyarray; \"bf1\"; lower(get(96.data.data.taggedBuilds; \"integration-stable.buildId\"))); \"-\")); \"buildNumber\")}}",
+                      "b": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{96.data.data.actorPermissionLevel}}",
+                      "b": "LIMITED_PERMISSIONS",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{96.data.data.isPublic}}",
+                      "b": true,
+                      "o": "boolean:equal"
+                    },
+                    {
+                      "a": "{{ifempty(get(first(sort(96.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"pricingPerEvent.actorChargeEvents.report-delivered.eventTieredPricingUsd\"); \"none\")}}",
+                      "b": "none",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{ifempty(get(first(sort(96.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"isPPEPlatformUsagePaidByUser\"); false)}}",
+                      "b": false,
+                      "o": "boolean:equal"
+                    },
+                    {
+                      "a": "{{length(toArray(97.terms.pricingPerEvent.actorChargeEvents))}}",
+                      "b": 1,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{get(97.terms.pricingPerEvent.actorChargeEvents; \"report-delivered.eventPriceUsd\")}}",
+                      "b": 0.09,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{97.terms.startedAt}}",
+                      "b": "{{now}}",
+                      "o": "date:lessorequal"
+                    },
+                    {
+                      "a": "{{96.data.data.name}}",
+                      "b": "phone-number-formatter-crm",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{96.data.data.username}}",
+                      "b": "beyondforge",
+                      "o": "text:equal"
+                    }
+                  ]
+                ],
+                "name": "One verified report at the approved tariff"
+              },
+              "id": 98,
+              "mapper": {
+                "allowRedirects": false,
+                "contentType": "json",
+                "inputMethod": "jsonString",
+                "jsonStringBodyContent": "{\"acceptCharge\":false,\"data\":{\"csv\":\"id,phone\\nA-1,(202) 555-0101\\nA-2,202.555.0190\",\"defaultCountry\":\"US\",\"rightsConfirmed\":true},\"mode\":\"preview\"}",
+                "method": "post",
+                "parseResponse": true,
+                "queryParameters": [
+                  {
+                    "name": "build",
+                    "value": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}"
+                  }
+                ],
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/actors/AkZEcIWRQs0gjARzF/validate-input"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Check the exact input without starting a run",
+                  "x": 2100,
+                  "y": 0
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{98.statusCode}}",
+                      "b": 200,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{98.data.valid}}",
+                      "b": true,
+                      "o": "boolean:equal"
+                    }
+                  ]
+                ],
+                "name": "Reject invalid input and UTC rollover"
+              },
+              "id": 99,
+              "mapper": {
+                "data": {
+                  "decision": "RESERVED",
+                  "expected": 0,
+                  "operationKey": "{{90.period}}",
+                  "runRef": ""
+                },
+                "key": "bf:{{88.stream}}:phone-preview:start:{{90.period}}",
+                "overwrite": false
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Reserve one daily charge",
+                  "x": 2400,
+                  "y": 0
+                }
+              },
+              "module": "datastore:AddRecord",
+              "parameters": {},
+              "version": 1
+            },
+            {
+              "id": 101,
+              "mapper": {
+                "data": {
+                  "decision": "START_UNKNOWN",
+                  "expected": 0,
+                  "operationKey": "{{90.period}}",
+                  "runRef": ""
+                },
+                "key": "bf:{{88.stream}}:phone-preview:state",
+                "overwrite": true
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Freeze this stream before the request",
+                  "x": 2700,
+                  "y": 0
+                }
+              },
+              "module": "datastore:AddRecord",
+              "parameters": {},
+              "version": 1
+            },
+            {
+              "id": 102,
+              "mapper": {
+                "allowRedirects": false,
+                "contentType": "json",
+                "inputMethod": "jsonString",
+                "jsonStringBodyContent": "{\"acceptCharge\":false,\"data\":{\"csv\":\"id,phone\\nA-1,(202) 555-0101\\nA-2,202.555.0190\",\"defaultCountry\":\"US\",\"rightsConfirmed\":true},\"mode\":\"preview\"}",
+                "method": "post",
+                "parseResponse": true,
+                "queryParameters": [
+                  {
+                    "name": "build",
+                    "value": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}"
+                  },
+                  {
+                    "name": "maxTotalChargeUsd",
+                    "value": "0.09"
+                  },
+                  {
+                    "name": "memory",
+                    "value": "512"
+                  },
+                  {
+                    "name": "timeout",
+                    "value": "240"
+                  },
+                  {
+                    "name": "forcePermissionLevel",
+                    "value": "LIMITED_PERMISSIONS"
+                  },
+                  {
+                    "name": "restartOnError",
+                    "value": "false"
+                  }
+                ],
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/actors/AkZEcIWRQs0gjARzF/runs"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Start once with cap and no restart",
+                  "x": 3000,
+                  "y": 0
+                }
+              },
+              "module": "http:MakeRequest",
+              "onerror": [
+                {
+                  "id": 105,
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "name": "Keep any ambiguous start on hold",
+                      "x": 3000,
+                      "y": 160
+                    }
+                  },
+                  "module": "builtin:Commit",
+                  "parameters": {},
+                  "version": 1
+                }
+              ],
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{102.statusCode}}",
+                      "b": 201,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{102.data.data.actId}}",
+                      "b": "AkZEcIWRQs0gjARzF",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{102.data.data.userId}}",
+                      "b": "{{88.owner}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{102.data.data.buildId}}",
+                      "b": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{102.data.data.options.maxTotalChargeUsd}}",
+                      "b": 0.09,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{length(102.data.data.id)}}",
+                      "b": 17,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{102.data.data.options.timeoutSecs}}",
+                      "b": 240,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{102.data.data.options.memoryMbytes}}",
+                      "b": 512,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{102.data.data.id}}",
+                      "b": "^[A-Za-z0-9]{17}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{ifempty(102.data.data.buildNumber; get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\"))}}",
+                      "b": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ],
+                "name": "Bind caller version and limit"
+              },
+              "id": 104,
+              "mapper": {
+                "data": {
+                  "decision": "BOUND",
+                  "expected": 0,
+                  "operationKey": "{{90.period}}",
+                  "runRef": "{{102.data.data.id}}~{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}~{{get(96.data.data.taggedBuilds; \"integration-stable.buildId\")}}"
+                },
+                "key": "bf:{{88.stream}}:phone-preview:state",
+                "overwrite": true
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Save acknowledged ID before any polling",
+                  "x": 3300,
+                  "y": 0
+                }
+              },
+              "module": "datastore:AddRecord",
+              "parameters": {},
+              "version": 1
+            }
+          ]
         },
-        "key": "bf:{{88.stream}}:phone-preview:delivered:{{91.operationKey}}",
-        "overwrite": false
-       },
-       "metadata": {
-        "designer": {
-         "name": "Commit only a verified delivery",
-         "x": 7200,
-         "y": 380
+        {
+          "flow": [
+            {
+              "id": 91,
+              "mapper": {
+                "key": "bf:{{88.stream}}:phone-preview:state",
+                "returnWrapped": false
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Load the pending ID automatically",
+                  "x": 900,
+                  "y": 380
+                }
+              },
+              "module": "datastore:GetRecord",
+              "parameters": {},
+              "version": 1
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{91.decision}}",
+                      "b": "BOUND",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{length(get(split(91.runRef; \"~\"); 1))}}",
+                      "b": 17,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{91.runRef}}",
+                      "b": "^[A-Za-z0-9]{17}(~[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}~[A-Za-z0-9]{17})?$",
+                      "o": "text:pattern"
+                    }
+                  ]
+                ],
+                "name": "Only a confirmed run ID"
+              },
+              "id": 109,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": true,
+                "queryParameters": [
+                  {
+                    "name": "waitForFinish",
+                    "value": "22"
+                  }
+                ],
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/actor-runs/{{get(split(91.runRef; \"~\"); 1)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Wait for the acknowledged run",
+                  "x": 1200,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{109.data.data.status}}",
+                      "b": "SUCCEEDED",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{109.data.data.id}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ],
+                "name": "Wait only after success"
+              },
+              "id": 108,
+              "mapper": {
+                "duration": "22"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Let the delivery counter settle",
+                  "x": 1500,
+                  "y": 380
+                }
+              },
+              "module": "util:FunctionSleep",
+              "parameters": {},
+              "version": 1
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{109.data.data.status}}",
+                      "b": "SUCCEEDED",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{109.data.data.id}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ],
+                "name": "Only a completed run"
+              },
+              "id": 110,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": true,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/actor-runs/{{get(split(91.runRef; \"~\"); 1)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Read event accounting",
+                  "x": 1800,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{110.data.data.id}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.userId}}",
+                      "b": "{{88.owner}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.actId}}",
+                      "b": "AkZEcIWRQs0gjARzF",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.status}}",
+                      "b": "SUCCEEDED",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.options.maxTotalChargeUsd}}",
+                      "b": 0.09,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{ifempty(get(110.data.data.chargedEventCounts; \"report-delivered\"); 0)}}",
+                      "b": 0,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{ifempty(get(110.data.data.accountedChargedEventCounts; \"report-delivered\"); 0)}}",
+                      "b": 0,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.options.timeoutSecs}}",
+                      "b": 240,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.options.memoryMbytes}}",
+                      "b": 512,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{91.runRef}}",
+                      "b": "{{110.data.data.id}}~{{110.data.data.buildNumber}}~{{110.data.data.buildId}}",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{110.data.data.id}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.userId}}",
+                      "b": "{{88.owner}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.actId}}",
+                      "b": "AkZEcIWRQs0gjARzF",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.buildId}}",
+                      "b": "wLtpbdotLEUbnYQOW",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.status}}",
+                      "b": "SUCCEEDED",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.options.maxTotalChargeUsd}}",
+                      "b": 0.09,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{ifempty(get(110.data.data.chargedEventCounts; \"report-delivered\"); 0)}}",
+                      "b": 0,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{ifempty(get(110.data.data.accountedChargedEventCounts; \"report-delivered\"); 0)}}",
+                      "b": 0,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.options.timeoutSecs}}",
+                      "b": 240,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.options.memoryMbytes}}",
+                      "b": 512,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{91.runRef}}",
+                      "b": "{{110.data.data.id}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.buildNumber}}",
+                      "b": "0.1.1",
+                      "o": "text:equal"
+                    }
+                  ]
+                ],
+                "name": "Recover the exact bound run and build · legacy receipts by approved pair only"
+              },
+              "id": 111,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": true,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/datasets/{{110.data.data.defaultDatasetId}}"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Check private datasets",
+                  "x": 2100,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{111.data.data.userId}}",
+                      "b": "{{88.owner}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{111.data.data.id}}",
+                      "b": "{{110.data.data.defaultDatasetId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{111.data.data.generalAccess}}",
+                      "b": "RESTRICTED",
+                      "o": "text:equal"
+                    }
+                  ]
+                ],
+                "name": "Restricted to caller"
+              },
+              "id": 112,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": true,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": false,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/datasets/{{110.data.data.defaultDatasetId}}"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Confirm anonymous denial for datasets",
+                  "x": 2400,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "noAuth",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{112.statusCode}}",
+                      "b": 403,
+                      "o": "number:equal"
+                    }
+                  ]
+                ],
+                "name": "Anonymous request denied"
+              },
+              "id": 113,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": true,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/request-queues/{{110.data.data.defaultRequestQueueId}}"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Check private request-queues",
+                  "x": 2700,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{113.data.data.userId}}",
+                      "b": "{{88.owner}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{113.data.data.id}}",
+                      "b": "{{110.data.data.defaultRequestQueueId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{113.data.data.generalAccess}}",
+                      "b": "RESTRICTED",
+                      "o": "text:equal"
+                    }
+                  ]
+                ],
+                "name": "Restricted to caller"
+              },
+              "id": 114,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": true,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": false,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/request-queues/{{110.data.data.defaultRequestQueueId}}"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Confirm anonymous denial for request-queues",
+                  "x": 3000,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "noAuth",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{114.statusCode}}",
+                      "b": 403,
+                      "o": "number:equal"
+                    }
+                  ]
+                ],
+                "name": "Anonymous request denied"
+              },
+              "id": 115,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": true,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Check private key-value-stores",
+                  "x": 3300,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{115.data.data.userId}}",
+                      "b": "{{88.owner}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{115.data.data.id}}",
+                      "b": "{{110.data.data.defaultKeyValueStoreId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{115.data.data.generalAccess}}",
+                      "b": "RESTRICTED",
+                      "o": "text:equal"
+                    }
+                  ]
+                ],
+                "name": "Restricted to caller"
+              },
+              "id": 116,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": true,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": false,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Confirm anonymous denial for key-value-stores",
+                  "x": 3600,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "noAuth",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{116.statusCode}}",
+                      "b": 403,
+                      "o": "number:equal"
+                    }
+                  ]
+                ],
+                "name": "Anonymous request denied"
+              },
+              "id": 121,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": true,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/RUN_SUMMARY"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Read private receipt",
+                  "x": 3900,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "id": 122,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": true,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/MANIFEST"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Read manifest",
+                  "x": 4200,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "id": 119,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": true,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/DELIVERY_STATE"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Read delivery completion",
+                  "x": 4500,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{119.data.stage}}",
+                      "b": "complete",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{119.data.run}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{119.data.receipt.manifestSha256}}",
+                      "b": "{{121.data.manifestSha256}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{121.data.mode}}",
+                      "b": "preview",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{121.data.runId}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{121.data.events}}",
+                      "b": 0,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{121.data.replay}}",
+                      "b": false,
+                      "o": "boolean:equal"
+                    },
+                    {
+                      "a": "{{122.data.product}}",
+                      "b": "phone-number-formatter-crm",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{122.data.mode}}",
+                      "b": "preview",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{122.data.runId}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{length(toArray(122.data.files))}}",
+                      "b": 4,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{121.data.decision}}",
+                      "b": "READY",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{121.data.units}}",
+                      "b": 2,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{121.data.findings}}",
+                      "b": 0,
+                      "o": "number:equal"
+                    }
+                  ]
+                ],
+                "name": "Complete original report only"
+              },
+              "id": 123,
+              "mapper": {
+                "name": "canonical",
+                "scope": "roundtrip",
+                "value": "{\"files\":{\"audit.csv\":{\"sha256\":\"{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"audit.csv\")); \"sha256\")}}\",\"size\":{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"audit.csv\")); \"size\")}}},\"ready.json\":{\"sha256\":\"{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"ready.json\")); \"sha256\")}}\",\"size\":{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"ready.json\")); \"size\")}}},\"review.csv\":{\"sha256\":\"{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"review.csv\")); \"sha256\")}}\",\"size\":{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"review.csv\")); \"size\")}}},\"summary.json\":{\"sha256\":\"{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"summary.json\")); \"sha256\")}}\",\"size\":{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"summary.json\")); \"size\")}}}},\"mode\":\"preview\",\"product\":\"phone-number-formatter-crm\",\"runId\":\"{{get(split(91.runRef; \"~\"); 1)}}\"}"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Rebuild canonical manifest",
+                  "x": 4800,
+                  "y": 380
+                }
+              },
+              "module": "util:SetVariable2",
+              "parameters": {},
+              "version": 1
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{sha256(123.canonical; \"hex\")}}",
+                      "b": "{{121.data.manifestSha256}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ],
+                "name": "Receipt authenticates this manifest"
+              },
+              "id": 130,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": false,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/audit.csv"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Read and verify audit.csv",
+                  "x": 5100,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{130.statusCode}}",
+                      "b": 200,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{if(length(ifempty(130.data; emptystring)) = 0; 0; length(toBinary(130.data)))}}",
+                      "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"audit.csv\")); \"size\")}}",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{if(length(ifempty(130.data; emptystring)) = 0; sha256(emptystring; \"hex\"); sha256(toBinary(130.data); \"hex\"))}}",
+                      "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"audit.csv\")); \"sha256\")}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ],
+                "name": "Verify byte length and digest"
+              },
+              "id": 133,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": false,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/ready.json"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Read and verify ready.json",
+                  "x": 5400,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{133.statusCode}}",
+                      "b": 200,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{if(length(ifempty(133.data; emptystring)) = 0; 0; length(toBinary(133.data)))}}",
+                      "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"ready.json\")); \"size\")}}",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{if(length(ifempty(133.data; emptystring)) = 0; sha256(emptystring; \"hex\"); sha256(toBinary(133.data); \"hex\"))}}",
+                      "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"ready.json\")); \"sha256\")}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ],
+                "name": "Verify byte length and digest"
+              },
+              "id": 136,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": false,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/review.csv"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Read and verify review.csv",
+                  "x": 5700,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{136.statusCode}}",
+                      "b": 200,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{if(length(ifempty(136.data; emptystring)) = 0; 0; length(toBinary(136.data)))}}",
+                      "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"review.csv\")); \"size\")}}",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{if(length(ifempty(136.data; emptystring)) = 0; sha256(emptystring; \"hex\"); sha256(toBinary(136.data); \"hex\"))}}",
+                      "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"review.csv\")); \"sha256\")}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ],
+                "name": "Verify byte length and digest"
+              },
+              "id": 139,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": false,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/summary.json"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Read and verify summary.json",
+                  "x": 6000,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "filter": {
+                "conditions": [
+                  [
+                    {
+                      "a": "{{139.statusCode}}",
+                      "b": 200,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{if(length(ifempty(139.data; emptystring)) = 0; 0; length(toBinary(139.data)))}}",
+                      "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"summary.json\")); \"size\")}}",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{if(length(ifempty(139.data; emptystring)) = 0; sha256(emptystring; \"hex\"); sha256(toBinary(139.data); \"hex\"))}}",
+                      "b": "{{get(first(map(toArray(122.data.files); \"value\"; \"key\"; \"summary.json\")); \"sha256\")}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ],
+                "name": "Verify byte length and digest"
+              },
+              "id": 142,
+              "mapper": {
+                "allowRedirects": false,
+                "method": "get",
+                "parseResponse": false,
+                "requestCompressedContent": true,
+                "shareCookies": false,
+                "stopOnHttpError": true,
+                "timeout": "39",
+                "url": "https://api.apify.com/v2/key-value-stores/{{110.data.data.defaultKeyValueStoreId}}/records/review.html"
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Read and verify review.html",
+                  "x": 6300,
+                  "y": 380
+                }
+              },
+              "module": "http:MakeRequest",
+              "parameters": {
+                "authenticationType": "apiKeyConnection",
+                "tlsType": ""
+              },
+              "version": 4
+            },
+            {
+              "id": 151,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/upload",
+                "method": "post",
+                "parseResponse": true,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"autorename\":false,\"mode\":\"add\",\"mute\":true,\"path\":\"/{{88.stream}}-preview-{{get(split(91.runRef; \"~\"); 1)}}-review.html\",\"strict_conflict\":true}"
+                  }
+                ],
+                "contentType": "custom",
+                "contentTypeValue": "application/octet-stream",
+                "rawBodyContent": "{{toBinary(142.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 6600,
+                  "y": 380,
+                  "name": "Save without replacing review.html"
+                }
+              },
+              "filter": {
+                "name": "Review digest in RUN_SUMMARY",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{142.statusCode}}",
+                      "b": 200,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{sha256(toBinary(142.data); \"hex\")}}",
+                      "b": "{{121.data.reviewSha256}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{121.data.reviewSha256}}",
+                      "b": "{{119.data.receipt.reviewSha256}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 152,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "parseResponse": false,
+                "stopOnHttpError": true,
+                "timeout": "35",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/{{88.stream}}-preview-{{get(split(91.runRef; \"~\"); 1)}}-review.html\"}"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 6900,
+                  "y": 380,
+                  "name": "Read back review.html"
+                }
+              },
+              "filter": {
+                "name": "Created original name only",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{151.statusCode}}",
+                      "b": 200,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{151.data.path_display}}",
+                      "b": "/{{88.stream}}-preview-{{get(split(91.runRef; \"~\"); 1)}}-review.html",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "filter": {
+                "name": "Compare reread bytes to the verified original",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{152.statusCode}}",
+                      "b": 200,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{sha256(toBinary(152.data); \"hex\")}}",
+                      "b": "{{sha256(toBinary(142.data); \"hex\")}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "id": 160,
+              "mapper": {
+                "data": {
+                  "decision": "{{121.data.decision}}",
+                  "expected": 0,
+                  "operationKey": "{{121.data.manifestSha256}}",
+                  "runRef": "{{91.runRef}}"
+                },
+                "key": "bf:{{88.stream}}:phone-preview:delivered:{{91.operationKey}}",
+                "overwrite": false
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Commit only a verified delivery",
+                  "x": 7200,
+                  "y": 380
+                }
+              },
+              "module": "datastore:AddRecord",
+              "parameters": {},
+              "version": 1
+            },
+            {
+              "id": 161,
+              "mapper": {
+                "data": {
+                  "decision": "IDLE",
+                  "expected": 0,
+                  "operationKey": "{{91.operationKey}}",
+                  "runRef": "{{91.runRef}}"
+                },
+                "key": "bf:{{88.stream}}:phone-preview:state",
+                "overwrite": true
+              },
+              "metadata": {
+                "designer": {
+                  "name": "Allow next period after delivery",
+                  "x": 7500,
+                  "y": 380
+                }
+              },
+              "module": "datastore:AddRecord",
+              "parameters": {},
+              "version": 1
+            }
+          ]
         }
-       },
-       "module": "datastore:AddRecord",
-       "parameters": {},
-       "version": 1
-      },
-      {
-       "id": 161,
-       "mapper": {
-        "data": {
-         "decision": "IDLE",
-         "expected": 0,
-         "operationKey": "{{91.operationKey}}",
-         "runRef": "{{91.runRef}}"
-        },
-        "key": "bf:{{88.stream}}:phone-preview:state",
-        "overwrite": true
-       },
-       "metadata": {
-        "designer": {
-         "name": "Allow next period after delivery",
-         "x": 7500,
-         "y": 380
-        }
-       },
-       "module": "datastore:AddRecord",
-       "parameters": {},
-       "version": 1
-      }
-     ]
+      ],
+      "version": 1
     }
-   ],
-   "version": 1
-  }
- ],
- "metadata": {
-  "designer": {
-   "orphans": []
+  ],
+  "metadata": {
+    "designer": {
+      "orphans": []
+    },
+    "scenario": {
+      "autoCommit": true,
+      "autoCommitTriggerLast": false,
+      "confidential": true,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false,
+      "maxErrors": 1,
+      "roundtrips": 1,
+      "sequential": true
+    },
+    "version": 1
   },
-  "scenario": {
-   "autoCommit": true,
-   "autoCommitTriggerLast": false,
-   "confidential": true,
-   "dataloss": false,
-   "dlq": false,
-   "freshVariables": false,
-   "maxErrors": 1,
-   "roundtrips": 1,
-   "sequential": true
-  },
-  "version": 1
- },
- "name": "Review phone numbers before importing a sample CRM file"
+  "name": "Review phone numbers before importing a sample CRM file"
 }

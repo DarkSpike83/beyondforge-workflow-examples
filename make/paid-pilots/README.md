@@ -1,5 +1,7 @@
 # Controlled paid pilots for Make
 
+> **Existing installation?** [Keep your ledger and finish pending jobs safely](../STABLE.md). New jobs check a tested integration release, which can differ from the latest Store documentation. Keep scheduling off until checks pass.
+
 > **Choose a result, then choose your route.** For one job, start on Apify. For repeat work choose an individual Make kit with the blueprint inside, a native schedule, n8n where available, or the API. [All 21 guides](../../start/README.md) · [Download all 14 controlled Make pilots](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/BeyondForge.zip) · [Costs and scheduling](../../start/REPEAT.md) · [Italiano](../../start/ITALIANO.md)
 
 **Check one business result before scheduling anything.** Use your own data to catch a feed error, compare two price lists, route a document for review or publish only changed content to your private staging folder. The workflows run in your Make account. You keep the files and the decision about what happens next.

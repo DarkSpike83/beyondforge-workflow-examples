@@ -8,7 +8,7 @@
 
 **Look for these fields in Input** · 1 · One to four CSV files · 2 · Allow reading your upload storage · 3 · I have permission to process these files
 
-1. Open Input in your Apify account. Check **0.2.1**, pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
+1. Open Input in your Apify account. Check the active build (tested baseline **0.2.1**), pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
 2. Try 25 rows with consent off, even if the displayed ceiling is $0.99. Paid accepts up to four supported sources, 10,000 rows and 8 MiB total. Confirm matching keys and review ambiguous groups.
 3. **$0.99/review** in USD at the reference settings. Check the actual run limit, permissions, remaining credit and total plan costs before pressing Start. Storage, retries and external services can cost extra. Never grant general access to fix an error.
 4. Open the run's Output and Storage. Compare the source and item counts with the files, dataset and charges. Save the original result privately. Resolve incomplete or ambiguous runs before paying again.
@@ -32,3 +32,5 @@ Compare a genuinely revised dataset. Do not treat groups as an automatic merge. 
 The kit uses only sku,qty. Choose the direct Actor for other supported columns and rules.
 
 [Illustrative input](../../make/paid-pilots/samples/duplicate-stock.csv). Process locally first. Paid mode can charge even for examples.
+
+[Upgrade safely](../../make/STABLE.md) · Retain the original ledger. New jobs resolve one admitted version. Retain the full run reference, including its build suffix, for recovery. Never move a pending job to an older template.

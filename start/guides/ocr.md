@@ -8,7 +8,7 @@
 
 **Look for these fields in Input** · Your scans · PNG or JPEG · Allow reading your scan storage
 
-1. Open Input in your Apify account. Check **0.3.9**, pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
+1. Open Input in your Apify account. Check the active build (tested baseline **0.3.9**), pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
 2. Preview one scan with charging off. Use original printed English PNG or JPEG files on Apify. For 2–30 scans choose one eligible paid batch. Observe 3 MB and 9 MP per image, 45 MP and 8 MB encoded overall. Allow 2 GB memory for large jobs. Check every uncertain field against the original.
 3. **$0.12/batch** in USD at the reference settings. Check the actual run limit, permissions, remaining credit and total plan costs before pressing Start. Storage, retries and external services can cost extra. Never grant general access to fix an error.
 4. Open the run's Output and Storage. Compare the source and item counts with the files, dataset and charges. Save the original result privately. Resolve incomplete or ambiguous runs before paying again.
@@ -32,3 +32,5 @@ Prefer one eligible batch over paying for each image in Make. Stage the next doc
 [Illustrative input](../../make/paid-pilots/samples/invoice.png). Process locally first. Paid mode can charge even for examples.
 
 For the current Make kit use the link above. Older gallery copies may reference previous builds. Never replace a live installation with an empty ledger.
+
+[Upgrade safely](../../make/STABLE.md) · Retain the original ledger. New jobs resolve one admitted version. Retain the full run reference, including its build suffix, for recovery. Never move a pending job to an older template.

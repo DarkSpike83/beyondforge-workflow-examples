@@ -1,5 +1,7 @@
 # Make workflows for ecommerce, files and reporting
 
+> **Existing installation?** [Keep your ledger and finish pending jobs safely](STABLE.md). New jobs check a tested integration release, which can differ from the latest Store documentation. Keep scheduling off until checks pass.
+
 > **Choose a result, then choose your route.** For one job, start on Apify. For repeat work choose an individual Make kit with the blueprint inside, a native schedule, n8n where available, or the API. [All 21 guides](../start/README.md) · [Download all 14 controlled Make pilots](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/BeyondForge.zip) · [Costs and scheduling](../start/REPEAT.md) · [Italiano](../start/ITALIANO.md)
 
 > **[Explore 14 controlled paid pilots for Make](paid-pilots/README.md)** · Check your own feed, compare supplier lists or deliver changed pages. Review costs offline and import with spending disabled. Independent paid delivery is still unverified.

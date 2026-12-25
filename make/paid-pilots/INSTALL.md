@@ -1,5 +1,7 @@
 # Install one controlled pilot
 
+> **Existing installation?** [Keep your ledger and finish pending jobs safely](../STABLE.md). New jobs check a tested integration release, which can differ from the latest Store documentation. Keep scheduling off until checks pass.
+
 > **New installation?** Pick one result, download that product’s ZIP and open the extracted Start file. The blueprint, samples and settings checker are included. [All 21 guides](../../start/README.md) · [Download all 14 controlled Make pilots](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/BeyondForge.zip) · [Costs and scheduling](../../start/REPEAT.md) · [Italiano](../../start/ITALIANO.md)
 
 [Prices and formats](README.md) · [Local setup page](configure.html) · [Recovery](RECOVERY.md)

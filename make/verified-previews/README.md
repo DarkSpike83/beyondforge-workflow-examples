@@ -1,5 +1,7 @@
 # Try invoice review, product prices or website changes in Make
 
+> **Existing installation?** [Keep your ledger and finish pending jobs safely](../STABLE.md). New jobs check a tested integration release, which can differ from the latest Store documentation. Keep scheduling off until checks pass.
+
 **Invoice OCR 0.3.9 · direct import recommended.** [Download the clean preview](ocr.json) for a one-image test. Gallery 25895 checks an earlier build. Use [the offline setup page](setup.html) only for a separate, personalized preview. A generated export contains your own settings and will differ from the clean template. No paid upgrade is enabled by the preview.
 
 **OCR privacy check.** Set general resource access to Restricted in the Apify account that runs the preview. Keep sharing off. For each dataset, request queue and key-value store, the preview checks the owner and the exact storage ID from that run. It accepts an explicit restriction or the inherited account setting only if an anonymous request returns HTTP 403 for each resource. Leave the three anonymous checks unconnected. If any check fails, keep scheduling off, review access and resume the same run with the same installation name. Do not start a second job.

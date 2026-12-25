@@ -49,8 +49,9 @@ class MerchantAPI(Apify):
         self.opener = verified_opener()
 
     def start(self, flow, payload, budget):
-        query = urlencode({"maxTotalChargeUsd": budget, "restartOnError": "false", "memory": 256})
-        return self.request(ACTOR_PATH + "/runs?" + query, payload)["data"]["id"]
+        if flow != "merchant":
+            raise Incomplete("Merchant only.")
+        return super().start(flow, payload, budget)
 
 
 def offer_keys(payload):

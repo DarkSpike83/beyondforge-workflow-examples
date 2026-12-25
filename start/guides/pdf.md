@@ -8,7 +8,7 @@
 
 **Look for these fields in Input** · 1 · Digital PDFs · 2 · Allow reading your upload storage · 3 · I have permission to process these files
 
-1. Open Input in your Apify account. Check **0.2.3**, pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
+1. Open Input in your Apify account. Check the active build (tested baseline **0.2.3**), pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
 2. Upload one digital PDF up to 120 KB and three pages on Free, metered. Paid accepts up to 12 files and 60 selected pages each, 2 MB per file and 4 MB encoded overall. One shared selection. Grant only the indicated file access. No OCR.
 3. **$0.00005/start + $0.0015/extracted page** in USD at the reference settings. Check the actual run limit, permissions, remaining credit and total plan costs before pressing Start. Storage, retries and external services can cost extra. Never grant general access to fix an error.
 4. Open the run's Output and Storage. Compare the source and item counts with the files, dataset and charges. Save the original result privately. Resolve incomplete or ambiguous runs before paying again.
@@ -27,4 +27,6 @@ Track each file and page before retrying. Partial extractions and empty pages ma
 
 ## n8n
 
-[Guide](../../n8n/portfolio/guides/pdf.md). Check the pinned version, plan, credentials and private tables before enabling. No editorial approval implied.
+[Guide](../../n8n/portfolio/guides/pdf.md). Check the integration release, plan, credentials and private tables before enabling. No editorial approval implied.
+
+[Upgrade safely](../../make/STABLE.md) · Retain the original ledger. New jobs resolve one admitted version. Retain the full run reference, including its build suffix, for recovery. Never move a pending job to an older template.

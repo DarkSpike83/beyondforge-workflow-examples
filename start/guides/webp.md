@@ -8,7 +8,7 @@
 
 **Look for these fields in Input** · 1 · PNG or JPEG · 2 · Allow reading your upload storage · 3 · I have permission to process these files
 
-1. Open Input in your Apify account. Check **0.2.1**, pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
+1. Open Input in your Apify account. Check the active build (tested baseline **0.2.1**), pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
 2. Preview one image with charging off. Direct Paid accepts 1–24 authorized PNG or JPEG images and up to four widths, within the pixel and byte limits shown in Input. No upscaling.
 3. **$0.09/batch** in USD at the reference settings. Check the actual run limit, permissions, remaining credit and total plan costs before pressing Start. Storage, retries and external services can cost extra. Never grant general access to fix an error.
 4. Open the run's Output and Storage. Compare the source and item counts with the files, dataset and charges. Save the original result privately. Resolve incomplete or ambiguous runs before paying again.
@@ -30,3 +30,5 @@ Use one eligible batch on Apify for multiple images. In Make supply one new PNG 
 - Prepare START once. Paste settings in module 88, save, export and verify before Run once. Check the result, receipt and charges before considering a repeat. [Recover without another start](../../make/paid-pilots/RECOVERY.md). Treat independent paid completion as unverified. These files are separate from Make editorial listings.
 
 [Illustrative input](../../make/paid-pilots/samples/product.png). Process locally first. Paid mode can charge even for examples.
+
+[Upgrade safely](../../make/STABLE.md) · Retain the original ledger. New jobs resolve one admitted version. Retain the full run reference, including its build suffix, for recovery. Never move a pending job to an older template.

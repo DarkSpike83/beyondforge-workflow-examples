@@ -364,19 +364,34 @@
                       "o": "text:equal"
                     },
                     {
-                      "a": "{{96.data.data.defaultRunOptions.build}}",
-                      "b": "0.2.1",
-                      "o": "text:equal"
-                    },
-                    {
-                      "a": "{{96.data.data.taggedBuilds.latest.buildId}}",
-                      "b": "XOJveUmg1wkEzcVyP",
-                      "o": "text:equal"
-                    },
-                    {
                       "a": "{{97.terms.pricingModel}}",
                       "b": "PAY_PER_EVENT",
                       "o": "text:equal"
+                    },
+                    {
+                      "a": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "b": "^[A-Za-z0-9]{17}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "b": "^[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{get(get(96.data.data.taggedBuilds; join(add(emptyarray; \"bf1\"; lower(get(96.data.data.taggedBuilds; \"integration-stable.buildId\"))); \"-\")); \"buildId\")}}",
+                      "b": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{get(get(96.data.data.taggedBuilds; join(add(emptyarray; \"bf1\"; lower(get(96.data.data.taggedBuilds; \"integration-stable.buildId\"))); \"-\")); \"buildNumber\")}}",
+                      "b": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{96.data.data.isPublic}}",
+                      "b": true,
+                      "o": "boolean:equal"
                     },
                     {
                       "a": "{{length(toArray(97.terms.pricingPerEvent.actorChargeEvents))}}",
@@ -417,6 +432,16 @@
                       "a": "{{ifempty(get(97.terms.pricingPerEvent.actorChargeEvents; \"review-delivered.eventTieredPricingUsd\"); \"none\")}}",
                       "o": "text:equal",
                       "b": "none"
+                    },
+                    {
+                      "a": "{{96.data.data.name}}",
+                      "b": "dataset-duplicate-review",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{96.data.data.username}}",
+                      "b": "beyondforge",
+                      "o": "text:equal"
                     }
                   ]
                 ],
@@ -433,7 +458,7 @@
                 "queryParameters": [
                   {
                     "name": "build",
-                    "value": "0.2.1"
+                    "value": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}"
                   }
                 ],
                 "requestCompressedContent": true,
@@ -559,7 +584,7 @@
                 "queryParameters": [
                   {
                     "name": "build",
-                    "value": "0.2.1"
+                    "value": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}"
                   },
                   {
                     "name": "maxTotalChargeUsd",
@@ -639,7 +664,7 @@
                     },
                     {
                       "a": "{{102.data.data.buildId}}",
-                      "b": "XOJveUmg1wkEzcVyP",
+                      "b": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
                       "o": "text:equal"
                     },
                     {
@@ -661,6 +686,16 @@
                       "a": "{{102.data.data.options.memoryMbytes}}",
                       "b": 512,
                       "o": "number:equal"
+                    },
+                    {
+                      "a": "{{102.data.data.id}}",
+                      "b": "^[A-Za-z0-9]{17}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{ifempty(102.data.data.buildNumber; get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\"))}}",
+                      "b": "{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "o": "text:equal"
                     }
                   ]
                 ],
@@ -672,7 +707,7 @@
                   "decision": "BOUND",
                   "expected": 1,
                   "operationKey": "{{90.period}}",
-                  "runRef": "{{102.data.data.id}}"
+                  "runRef": "{{102.data.data.id}}~{{get(96.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}~{{get(96.data.data.taggedBuilds; \"integration-stable.buildId\")}}"
                 },
                 "key": "bf:{{88.stream}}:duplicate-professional:state",
                 "overwrite": true
@@ -719,7 +754,7 @@
                       "o": "text:equal"
                     },
                     {
-                      "a": "{{length(91.runRef)}}",
+                      "a": "{{length(get(split(91.runRef; \"~\"); 1))}}",
                       "b": 17,
                       "o": "number:equal"
                     },
@@ -729,9 +764,14 @@
                       "b": 1
                     },
                     {
-                      "a": "{{91.runRef}}",
+                      "a": "{{get(split(91.runRef; \"~\"); 1)}}",
                       "o": "text:pattern",
                       "b": "^[A-Za-z0-9]{17}$"
+                    },
+                    {
+                      "a": "{{91.runRef}}",
+                      "b": "^[A-Za-z0-9]{17}(~[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}~[A-Za-z0-9]{17})?$",
+                      "o": "text:pattern"
                     }
                   ]
                 ],
@@ -752,7 +792,7 @@
                 "shareCookies": false,
                 "stopOnHttpError": true,
                 "timeout": "39",
-                "url": "https://api.apify.com/v2/actor-runs/{{91.runRef}}"
+                "url": "https://api.apify.com/v2/actor-runs/{{get(split(91.runRef; \"~\"); 1)}}"
               },
               "metadata": {
                 "designer": {
@@ -779,7 +819,7 @@
                     },
                     {
                       "a": "{{109.data.data.id}}",
-                      "b": "{{91.runRef}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
                       "o": "text:equal"
                     }
                   ]
@@ -812,7 +852,7 @@
                     },
                     {
                       "a": "{{109.data.data.id}}",
-                      "b": "{{91.runRef}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
                       "o": "text:equal"
                     }
                   ]
@@ -828,7 +868,7 @@
                 "shareCookies": false,
                 "stopOnHttpError": true,
                 "timeout": "39",
-                "url": "https://api.apify.com/v2/actor-runs/{{91.runRef}}"
+                "url": "https://api.apify.com/v2/actor-runs/{{get(split(91.runRef; \"~\"); 1)}}"
               },
               "metadata": {
                 "designer": {
@@ -886,7 +926,95 @@
                     },
                     {
                       "a": "{{110.data.data.id}}",
-                      "b": "{{91.runRef}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.userId}}",
+                      "b": "{{88.owner}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.actId}}",
+                      "b": "FppLOpP6re4wz7V9B",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.status}}",
+                      "b": "SUCCEEDED",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.options.maxTotalChargeUsd}}",
+                      "b": 0.99,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{get(110.data.data.chargedEventCounts; \"review-delivered\")}}",
+                      "b": 1,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{get(110.data.data.accountedChargedEventCounts; \"review-delivered\")}}",
+                      "b": 1,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.options.timeoutSecs}}",
+                      "b": 120,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.options.memoryMbytes}}",
+                      "b": 512,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{91.runRef}}",
+                      "b": "{{110.data.data.id}}~{{110.data.data.buildNumber}}~{{110.data.data.buildId}}",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{110.data.data.chargedEventCounts}}",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "{{length(keys(110.data.data.chargedEventCounts))}}",
+                      "o": "number:equal",
+                      "b": 1
+                    },
+                    {
+                      "a": "{{get(110.data.data.chargedEventCounts; \"review-delivered\")}}",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "{{get(110.data.data.chargedEventCounts; \"review-delivered\")}}",
+                      "o": "text:pattern",
+                      "b": "^[1-9][0-9]{0,3}$"
+                    },
+                    {
+                      "a": "{{110.data.data.accountedChargedEventCounts}}",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "{{length(keys(110.data.data.accountedChargedEventCounts))}}",
+                      "o": "number:equal",
+                      "b": 1
+                    },
+                    {
+                      "a": "{{get(110.data.data.accountedChargedEventCounts; \"review-delivered\")}}",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "{{get(110.data.data.accountedChargedEventCounts; \"review-delivered\")}}",
+                      "o": "text:pattern",
+                      "b": "^[1-9][0-9]{0,3}$"
+                    },
+                    {
+                      "a": "{{110.data.data.id}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
                       "o": "text:equal"
                     },
                     {
@@ -933,10 +1061,20 @@
                       "a": "{{110.data.data.options.memoryMbytes}}",
                       "b": 512,
                       "o": "number:equal"
+                    },
+                    {
+                      "a": "{{91.runRef}}",
+                      "b": "{{110.data.data.id}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.data.data.buildNumber}}",
+                      "b": "0.2.1",
+                      "o": "text:equal"
                     }
                   ]
                 ],
-                "name": "Confirmed delivery event"
+                "name": "Recover the exact bound run and build · legacy receipts by approved pair only"
               },
               "id": 111,
               "mapper": {
@@ -1365,7 +1503,7 @@
                     },
                     {
                       "a": "{{119.data.receipt.runId}}",
-                      "b": "{{91.runRef}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
                       "o": "text:equal"
                     },
                     {
@@ -1380,7 +1518,7 @@
                     },
                     {
                       "a": "{{121.data.runId}}",
-                      "b": "{{91.runRef}}",
+                      "b": "{{get(split(91.runRef; \"~\"); 1)}}",
                       "o": "text:equal"
                     },
                     {
@@ -1753,7 +1891,7 @@
                 "headers": [
                   {
                     "name": "Dropbox-API-Arg",
-                    "value": "{\"autorename\":false,\"mode\":\"add\",\"mute\":true,\"path\":\"/{{88.stream}}-professional-{{91.runRef}}-review.html\",\"strict_conflict\":true}"
+                    "value": "{\"autorename\":false,\"mode\":\"add\",\"mute\":true,\"path\":\"/{{88.stream}}-professional-{{get(split(91.runRef; \"~\"); 1)}}-review.html\",\"strict_conflict\":true}"
                   }
                 ],
                 "contentType": "custom",
@@ -1810,7 +1948,7 @@
                 "headers": [
                   {
                     "name": "Dropbox-API-Arg",
-                    "value": "{\"path\":\"/{{88.stream}}-professional-{{91.runRef}}-review.html\"}"
+                    "value": "{\"path\":\"/{{88.stream}}-professional-{{get(split(91.runRef; \"~\"); 1)}}-review.html\"}"
                   }
                 ]
               },
@@ -1832,7 +1970,7 @@
                     },
                     {
                       "a": "{{151.data.path_display}}",
-                      "b": "/{{88.stream}}-professional-{{91.runRef}}-review.html",
+                      "b": "/{{88.stream}}-professional-{{get(split(91.runRef; \"~\"); 1)}}-review.html",
                       "o": "text:equal"
                     }
                   ],

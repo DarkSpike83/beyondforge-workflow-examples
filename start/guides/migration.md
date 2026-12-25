@@ -8,7 +8,7 @@
 
 **Look for these fields in Input** · Approved URL map (Paid) · Current HTTP evidence (Paid) · Previous HTTP evidence (Paid, optional)
 
-1. Open Input in your Apify account. Check **0.1.1**, pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
+1. Open Input in your Apify account. Check the active build (tested baseline **0.1.1**), pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
 2. Try the included sample with paid demo off. Paid needs a URL map and actual crawl observations. Allow up to 5,000 mappings and 20,000 observations per capture within 4 MiB. Supply your own crawl.
 3. **$2.75/audit** in USD at the reference settings. Check the actual run limit, permissions, remaining credit and total plan costs before pressing Start. Storage, retries and external services can cost extra. Never grant general access to fix an error.
 4. Open the run's Output and Storage. Compare the source and item counts with the files, dataset and charges. Save the original result privately. Resolve incomplete or ambiguous runs before paying again.
@@ -33,6 +33,8 @@ Keep the map. Add the previous crawl, recrawl after fixes and supply the new obs
 
 ## n8n
 
-[Guide](../../n8n/portfolio/guides/migration.md). Check the pinned version, plan, credentials and private tables before enabling. No editorial approval implied.
+[Guide](../../n8n/portfolio/guides/migration.md). Check the integration release, plan, credentials and private tables before enabling. No editorial approval implied.
 
 For the current Make kit use the link above. Older gallery copies may reference previous builds. Never replace a live installation with an empty ledger.
+
+[Upgrade safely](../../make/STABLE.md) · Retain the original ledger. New jobs resolve one admitted version. Retain the full run reference, including its build suffix, for recovery. Never move a pending job to an older template.

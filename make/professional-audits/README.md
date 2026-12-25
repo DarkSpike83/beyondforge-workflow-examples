@@ -1,5 +1,7 @@
 # Professional audits with Make and Dropbox
 
+> **Existing installation?** [Keep your ledger and finish pending jobs safely](../STABLE.md). New jobs check a tested integration release, which can differ from the latest Store documentation. Keep scheduling off until checks pass.
+
 **Supplier 0.2.5 · direct import recommended.** Use [the current JSON](supplier-catalog-reconciliation.json) instead of starting from gallery 25894. Buying teams can check which SKUs changed price, disappeared, ran out or returned before a reorder. Supply the previous and current export from the same supplier. Confirm the currency, pack sizes and report before placing an order.
 
 Keep one writer and the same private App Folder for every revision. Before migrating, stop the schedule, preserve reservations and recover outstanding jobs first. An existing binding may read its exact 0.2.4 build. New starts use 0.2.5. Replacing the complete input with a new pair can purchase another report. Switch scheduling off and return authorization to HOLD to stop.

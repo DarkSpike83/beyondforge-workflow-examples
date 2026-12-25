@@ -8,7 +8,7 @@
 
 **Look for these fields in Input** · 1 · JSON, JSONL or NDJSON · 2 · Allow reading your upload storage · 3 · I have permission to process these files
 
-1. Open Input in your Apify account. Check **0.2.1**, pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
+1. Open Input in your Apify account. Check the active build (tested baseline **0.2.1**), pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
 2. Try one metered table with up to 15 records. Load JSON or NDJSON. Paid allows 40 tables up to 1,000 records each, 100 columns and 500 KB per CSV, within 4 MB prepared.
 3. **$0.00005/start + $0.006/table** in USD at the reference settings. Check the actual run limit, permissions, remaining credit and total plan costs before pressing Start. Storage, retries and external services can cost extra. Never grant general access to fix an error.
 4. Open the run's Output and Storage. Compare the source and item counts with the files, dataset and charges. Save the original result privately. Resolve incomplete or ambiguous runs before paying again.
@@ -27,4 +27,6 @@ Review required columns and renamed fields with every schema change. [Decide whe
 
 ## n8n
 
-[Guide](../../n8n/portfolio/guides/json.md). Check the pinned version, plan, credentials and private tables before enabling. No editorial approval implied.
+[Guide](../../n8n/portfolio/guides/json.md). Check the integration release, plan, credentials and private tables before enabling. No editorial approval implied.
+
+[Upgrade safely](../../make/STABLE.md) · Retain the original ledger. New jobs resolve one admitted version. Retain the full run reference, including its build suffix, for recovery. Never move a pending job to an older template.

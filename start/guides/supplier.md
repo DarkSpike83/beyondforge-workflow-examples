@@ -8,7 +8,7 @@
 
 **Look for these fields in Input** · 1 · Previous price list · 2 · New price list · 3 · Allow reading both lists
 
-1. Open Input in your Apify account. Check **0.2.5**, pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
+1. Open Input in your Apify account. Check the active build (tested baseline **0.2.5**), pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
 2. Start with the included sample and paid demo off. For your own data use Paid and upload previous and new CSV or TSV directly. Up to 5,000 rows per side within 4 MiB combined. Check column choices, currency, pack and unit before accepting.
 3. **$0.85/report** in USD at the reference settings. Check the actual run limit, permissions, remaining credit and total plan costs before pressing Start. Storage, retries and external services can cost extra. Never grant general access to fix an error.
 4. Open the run's Output and Storage. Compare the source and item counts with the files, dataset and charges. Save the original result privately. Resolve incomplete or ambiguous runs before paying again.
@@ -35,8 +35,10 @@ After review use the accepted new list as the next baseline. Keep the two lists 
 
 ## n8n
 
-[Guide](../../n8n/portfolio/guides/supplier.md). Check the pinned version, plan, credentials and private tables before enabling. No editorial approval implied.
+[Guide](../../n8n/portfolio/guides/supplier.md). Check the integration release, plan, credentials and private tables before enabling. No editorial approval implied.
 
 **Check both lists before export.** Match the unit (for example, *Unità di misura*) and pack size on both sides. If several headings match, choose by column. Omit discards that detail. If one side lacks it, check the source first. A change from kg to g is preserved without conversion. A new selection requires a fresh confirmation.
 
 For the current Make kit use the link above. Older gallery copies may reference previous builds. Never replace a live installation with an empty ledger.
+
+[Upgrade safely](../../make/STABLE.md) · Retain the original ledger. New jobs resolve one admitted version. Retain the full run reference, including its build suffix, for recovery. Never move a pending job to an older template.

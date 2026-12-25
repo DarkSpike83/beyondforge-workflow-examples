@@ -143,7 +143,7 @@ def immutable_report(flow, done, folder, *, body, run, prefix, extension, reserv
     flow[idx:]=[pre,exists,router]
 
 def merchant_output(flow, done, folder):
-    immutable_report(flow,done,folder,body="22.json",run="5.runRef",prefix="merchant",
+    immutable_report(flow,done,folder,body="22.json",run='get(split(5.runRef; "~"); 1)',prefix="merchant",
                      extension="json",reservation_key=done["mapper"]["key"],entry_filter=done["filter"])
 
 def register_output(flow, actor, folder):

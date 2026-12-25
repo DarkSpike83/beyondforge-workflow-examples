@@ -20,6 +20,7 @@ ACTORS = {
     "rss": "rss-revision-ledger",
     "migration": "migration-redirect-audit",
 }
+STABLE = {'merchant': ('kiyhZwamPiGAxKkcw', '0.3.3', '0rVmwjQ4yDSKNQIj3', {'apify-actor-start': 5e-05, 'offer-audited': 0.0009}), 'rss': ('IkKwNzFXmvdbhkRSg', '0.3.1', 'sr43L2e5l2MNwJSVY', {'apify-actor-start': 5e-05, 'feed-change': 0.001, 'comparison-receipt': 0.001}), 'migration': ('tZh0FR034Xgdebm3S', '0.1.1', 'U6YOm9VaEI1xnJWyV', {'migration-audited': 2.75})}
 TERMINAL_ERRORS = {"FAILED", "TIMED-OUT", "ABORTED"}
 
 
@@ -93,6 +94,15 @@ class SameEndpoint(urllib.request.HTTPRedirectHandler):
         raise Incomplete("The official API redirected. Review the operation before continuing.")
 
 
+class BoundStart(str):
+    """String-compatible receipt. Keep the approved release with this operation."""
+
+    def __new__(cls, run_id, number, build_id, actor):
+        value = super().__new__(cls, run_id)
+        value.release = (number, build_id, actor)
+        return value
+
+
 class Apify:
     def __init__(self, token):
         if not token:
@@ -109,6 +119,8 @@ class Apify:
                 raw = response.read(12_000_001)
                 if len(raw) > 12_000_000:
                     raise Incomplete("API response exceeded the local client limit.")
+                if not raw.strip() and "/validate-input?" in path and response.status in (200, 204):
+                    return {}
                 return json.loads(raw)
         except urllib.error.HTTPError as error:
             raise Incomplete(f"Apify API returned HTTP {error.code}.") from None
@@ -116,8 +128,39 @@ class Apify:
             raise Incomplete("No valid API response. Preserve the operation journal.") from None
 
     def start(self, flow, payload, budget):
-        query = urllib.parse.urlencode({"maxTotalChargeUsd": budget, "restartOnError": "false"})
-        return self.request(f"acts/beyondforge~{ACTORS[flow]}/runs?{query}", payload)["data"]["id"]
+        actor, _, _, expected = STABLE[flow]
+        path = "acts/" + actor
+        info = self.request(path)["data"]
+        pin = info.get("taggedBuilds", {}).get("integration-stable", {})
+        version = pin.get("buildNumber")
+        build_id = pin.get("buildId")
+        approval = info.get("taggedBuilds", {}).get("bf1-" + str(build_id).lower(), {})
+        if (info.get("id") != actor or info.get("username") != "beyondforge"
+                or info.get("name") != ACTORS[flow] or info.get("isPublic") is not True
+                or info.get("actorPermissionLevel") != "LIMITED_PERMISSIONS"
+                or not isinstance(version, str) or not re.fullmatch(r"[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}", version)
+                or not isinstance(build_id, str) or not re.fullmatch(r"[A-Za-z0-9]{17}", build_id)
+                or approval.get("buildId") != build_id or approval.get("buildNumber") != version):
+            raise Incomplete("Stop. Check the Actor and the approved integration build.")
+        terms = max(info.get("pricingInfos", []), key=lambda x: x.get("startedAt", ""), default={})
+        prices = terms.get("pricingPerEvent", {}).get("actorChargeEvents", {})
+        if (terms.get("pricingModel") != "PAY_PER_EVENT" or terms.get("isPPEPlatformUsagePaidByUser")
+                or not terms.get("startedAt") or terms["startedAt"][:19] > time.strftime("%Y-%m-%dT%H:%M:%S",time.gmtime())
+                or set(prices) != set(expected) or any(row.get("eventTieredPricingUsd")
+                or row.get("eventPriceUsd") != expected[key] for key,row in prices.items())):
+            raise Incomplete("Stop. Check current events and prices.")
+        verdict = self.request(path + "/validate-input?build=" + version, payload)
+        if verdict.get("valid") is not True:
+            raise Incomplete("The selected build did not confirm the input.")
+        query = urllib.parse.urlencode({"maxTotalChargeUsd": budget, "restartOnError": "false",
+                                       "build": version, "forcePermissionLevel": "LIMITED_PERMISSIONS"})
+        if flow == "merchant":
+            query += "&memory=256"
+        result = self.request(path + "/runs?" + query, payload)["data"]
+        if (result.get("actId") != actor or result.get("buildId") != build_id
+                or result.get("buildNumber", version) != version):
+            raise Incomplete("Unexpected start receipt. Preserve your claim and reconcile once.")
+        return BoundStart(identifier(result["id"]), version, build_id, actor)
 
     def status(self, run_id):
         return self.request("actor-runs/" + identifier(run_id))["data"]
@@ -216,6 +259,9 @@ def open_journal(path):
           run_id TEXT, result TEXT, PRIMARY KEY (flow, scope, operation));
         CREATE UNIQUE INDEX IF NOT EXISTS active_scope ON operations(flow,scope)
           WHERE state IN ('submitting','started');
+        CREATE TABLE IF NOT EXISTS bound_releases (
+          flow TEXT, scope TEXT, operation TEXT, run_id TEXT NOT NULL, build_num TEXT NOT NULL,
+          build_id TEXT NOT NULL, actor TEXT NOT NULL, PRIMARY KEY (flow,scope,operation));
         CREATE TABLE IF NOT EXISTS checkpoints (
           scope TEXT PRIMARY KEY, value TEXT NOT NULL);
     """)
@@ -256,13 +302,20 @@ def execute(db, api, flow, scope, operation, payload, budget, wait=120):
                        (*key, signature))
             run_id = None
     if run_id is None:
-        run_id = identifier(api.start(flow, payload, budget))
+        receipt = api.start(flow, payload, budget)
+        run_id = identifier(receipt)
         with db:
             db.execute("UPDATE operations SET state='started',run_id=? WHERE flow=? AND scope=? AND operation=?",
                        (run_id, *key))
+            if isinstance(receipt, BoundStart):
+                db.execute("INSERT INTO bound_releases VALUES (?,?,?,?,?,?,?)", (*key, run_id, *receipt.release))
+    binding = db.execute("SELECT run_id,build_num,build_id,actor FROM bound_releases "
+                         "WHERE flow=? AND scope=? AND operation=?", key).fetchone()
     deadline = time.monotonic() + wait
     while True:
         run = api.status(run_id)
+        if binding and tuple(binding) != tuple(run.get(field) for field in ("id","buildNumber","buildId","actId")):
+            raise Incomplete("Unexpected build on the original run. Stop without restarting.")
         if run.get("id") != run_id:
             raise Incomplete("Unexpected run identity.")
         if run["status"] == "SUCCEEDED":

@@ -1,5 +1,7 @@
 # Deliver a verified SKU image preview ZIP and manifest to Dropbox
 
+> **Existing installation?** [Keep your ledger and finish pending jobs safely](../STABLE.md). New jobs check a tested integration release, which can differ from the latest Store documentation. Keep scheduling off until checks pass.
+
 A catalog coordinator can check one authorized product image before handing it to the merchandising team. On your chosen schedule, Make reads a JSON export from your Dropbox App Folder. It downloads the image through BeyondForge Product Image Handoff, checks its SKU and gallery position, then delivers a ZIP, a manifest and a receipt. An identical input reuses the recorded delivery.
 
 ## Set up once

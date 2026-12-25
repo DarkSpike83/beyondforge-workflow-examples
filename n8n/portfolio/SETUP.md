@@ -1,5 +1,7 @@
 # Set up a private n8n automation
 
+> **Existing installation?** [Keep your ledger and finish pending jobs safely](../../make/STABLE.md). New jobs check a tested integration release, which can differ from the latest Store documentation. Keep scheduling off until checks pass.
+
 Import one workflow JSON from disk into a **new, inactive workflow** on your own always-on n8n instance. The customer owns the data, the Apify run and the delivered files. Merchant has its own setup guide. The other workflows use the steps below.
 
 1. **Prepare the source.** Use the product guide for the source format. Connect an existing scheduled export, feed or private Dropbox inbox. The schedule checks every six hours at minute five UTC. For faster intake of separate documents, choose a suitable interval and spending allowance. Keep one stream and one source per workflow.

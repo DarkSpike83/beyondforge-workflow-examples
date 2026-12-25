@@ -75,8 +75,16 @@ el("form").onsubmit=async ev=>{
     el("result").textContent="Verifica della build pubblica in corso…";
     const res=await fetch("https://api.apify.com/v2/actors/beyondforge~"+slug,{credentials:"omit",redirect:"error",cache:"no-store"});
     check(res.ok,"Metadati pubblici Apify indisponibili.");const actor=(await res.json()).data;
-    const build=actor.taggedBuilds?.[actor.defaultRunOptions?.build];
-    check(actor.username==="beyondforge"&&actor.name===slug&&actor.isPublic===true&&build?.buildNumber===release.buildNumber&&await publicDigest(actor.id+"|"+build.buildId)===release.publicPin,"La build o l’identità dell’Actor è cambiata. Riesamina il prezzo e la compatibilità.");
+    const build=/^(albo-|rui-)/.test(slug)?actor.taggedBuilds?.[actor.defaultRunOptions?.build]:actor.taggedBuilds?.["integration-stable"];
+    function contractOK(actor,build,release) {
+      const permit=actor.taggedBuilds?.["bf1-"+String(build?.buildId).toLowerCase()];
+      return actor.id===release.contractActor && actor.actorPermissionLevel==="LIMITED_PERMISSIONS" &&
+        /^[A-Za-z0-9]{17}$/.test(build?.buildId || "") && /^[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}$/.test(build?.buildNumber || "") &&
+        permit?.buildId===build.buildId && permit?.buildNumber===build.buildNumber;
+    }
+    check(actor.username==="beyondforge"&&actor.name===slug&&actor.isPublic===true&&(/^(albo-|rui-)/.test(slug)
+      ? (build?.buildNumber===release.buildNumber&&await publicDigest(actor.id+"|"+build.buildId)===release.publicPin)
+      : contractOK(actor,build,release)),"La build o l’identità dell’Actor è cambiata. Riesamina il prezzo e la compatibilità.");
     const active=(actor.pricingInfos||[]).filter(p=>Date.parse(p.startedAt)<=Date.now()).sort((a,b)=>Date.parse(b.startedAt)-Date.parse(a.startedAt))[0];
     const events=active?.pricingPerEvent?.actorChargeEvents||{};
     check(active?.pricingModel==="PAY_PER_EVENT"&&(active.minimalMaxTotalChargeUsd||0)<=release.cap&&Object.keys(events).length===Object.keys(release.eventMicros).length&&Object.entries(release.eventMicros).every(([k,v])=>Number.isFinite(events[k]?.eventPriceUsd)&&Math.abs(events[k].eventPriceUsd*1000000-v)<0.000001&&!events[k].eventTieredPricingUsd),"Il listino attivo è cambiato. Controlla gli eventi e il cap prima dell’installazione.");

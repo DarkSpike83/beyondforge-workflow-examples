@@ -105,7 +105,7 @@ def _generate(actor,source,dest,profiles):
                 arg='Dropbox-API-Arg'
             else:
                 raise ValueError('Choose a supported Merchant destination')
-            name='/merchant-{{5.runRef}}.json'
+            name='/merchant-{{get(split(5.runRef; "~"); 1)}}.json'
             if 'filter' in m:up['filter']=copy.deepcopy(m['filter'])
             up['mapper'].update(headers=[{'name':arg,'value':json.dumps({'path':name,'mode':'add','autorename':False,'strict_conflict':True})}],contentType='custom',contentTypeValue='application/octet-stream',rawBodyContent='{{22.json}}',stopOnHttpError=False)
             rd['filter']={'name':'New delivery or immutable conflict','conditions':[[{'a':'{{20024.statusCode}}','o':'number:equal','b':v}] for v in (200,409)]}
