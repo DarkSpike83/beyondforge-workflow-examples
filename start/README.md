@@ -34,4 +34,4 @@
 
 **Existing users** · [All Make options](../make/README.md) · [n8n portfolio](../n8n/portfolio/README.md) · [Installation](../make/paid-pilots/INSTALL.md) · [Recovery](../make/paid-pilots/RECOVERY.md). On hold means keep the integration off. API only means no dedicated n8n kit here.
 
-Kit 1.0 · [Build and verify](VERIFY.md). Downloads are local guides and setup tools. Processing uses your Apify account.
+Kit 1.1 · [Build and verify](VERIFY.md). Downloads are local guides and setup tools. Processing uses your Apify account.

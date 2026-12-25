@@ -181,14 +181,29 @@ function setup(k,c,d,source,gid){
   let selects=fields.map(f=>{
    let l=document.createElement('label');l.textContent=f+(['unit','packSize','location'].includes(f)?'':' *');
    let m=document.createElement('select');m.add(new Option(['unit','packSize','location'].includes(f)?'Omit':'Choose…','-1'));
-   tab.head.forEach((h,j)=>m.add(new Option(h,''+j)));let g=guesses(tab.head,f);m.value=g.length===1?String(g[0]):'-1';l.append(m);wrap.append(l);return m
+   const g=guesses(tab.head,f);
+   if(g.length>1)m.add(new Option('Choose between matches…','-2'));
+   tab.head.forEach((h,j)=>m.add(new Option((g.length>1&&g.includes(j)?'• ':'')+h,''+j)));
+   m.value=g.length===1?String(g[0]):g.length>1?'-2':'-1';l.append(m);wrap.append(l);return m
   });
   selections[i]=()=>mapped(tab,fields,selects.map(x=>+x.value));
   if(k==='supplier'){let l=document.createElement('label');l.textContent='Decimal mark';
    let el=document.createElement('select');el.add(new Option('Point · 12.50','.'));el.add(new Option('Comma · 12,50',','));
-   if(selects[1].value!=='-1'&&tab.rows.some(r=>r[+selects[1].value].includes(',')))el.value=',';
+   if(Number(selects[1].value)>=0&&tab.rows.some(r=>r[+selects[1].value].includes(',')))el.value=',';
    dec[i]=el;l.append(el);wrap.append(l)}
-  put('count'+i,tab.rows.length+' rows · Check the suggested columns before continuing.');
+  const summary=$('count'+i);summary.setAttribute('role','status');
+  function explain(){
+   const messages=[tab.rows.length+' rows · Check the suggested columns before continuing.'];
+   const advice={unit:'Unit omitted. Differences such as kg versus g will be lost.',packSize:'Pack size omitted. Changes in pieces per pack will be lost.',location:'Location omitted. Redirect destinations cannot be checked from this column.'};
+   selects.forEach((m,j)=>{
+    const f=fields[j],multiple=m.value==='-2';
+    m.setAttribute('aria-invalid',String(multiple));
+    if(multiple)messages.push('Several columns match '+f+'. Choose the right column marked • or map another one.');
+    if(m.value==='-1'&&advice[f])messages.push(advice[f]);
+   });
+   put('count'+i,messages.join(' '),messages.length>1?'warn':'');
+  }
+  wrap.oninput=explain;explain();
  }
  if(pair)labels.forEach((_,i)=>$('part'+i).onchange=async e=>{
   const file=e.target.files[0];tables[i]=selections[i]=dec[i]=null;$('map'+i).replaceChildren();put('count'+i,'');

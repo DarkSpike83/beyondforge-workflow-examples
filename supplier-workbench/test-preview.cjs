@@ -20,6 +20,8 @@ for(const delimiter of [',',';','|','\t']){
  const rows=s.detect(['SKU','Qty','Unit cost','CCY'].join(delimiter)+'\r\n'+['"a""b"','0','0.1001','EUR'].join(delimiter));
  ok('quoted '+JSON.stringify(delimiter),rows.delim===delimiter&&rows.data[0][0]==='a"b'&&s.options(rows.header,'stock')[0]===1);
 }
+ok('Italian unit and pack size',s.options(['Unità di misura','Confezione'],'unit')[0]===0&&s.options(['Unità di misura','Confezione'],'packSize')[0]===1);
+ok('ambiguous units',s.options(['Unità di misura','UOM','Unit2','Unit%'],'unit').length===2);
 ok('ambiguous headers',s.options(['Cost','Unit Price','Availability'],'price').length===2);
 ok('accented headers',s.options(['Quantità'],'stock')[0]===0);
 const b=read('001;3;10,1111;eur\n002;1;9;EUR',','),i=read('001;0;12.99;EUR\n002;1;9;EUR');

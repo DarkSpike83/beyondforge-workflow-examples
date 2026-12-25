@@ -46,8 +46,16 @@ function table(raw,max){
  return {head,rows};
 }
 const aliases={sku:'sku|id|itemcode|productcode|code|codice|codicearticolo',price:'price|prezzo|unitprice|prezzounitario',currency:'currency|valuta|iso',stock:'stock|quantity|qty|giacenza|available|disponibilita',unit:'unit|unita|unita di misura|uom',packSize:'packsize|pack|confezione|pezzi',source:'source|oldurl|from|origine',expected:'expected|newurl|target|destinazione',url:'url|address|indirizzo',status:'status|statuscode|httpstatus|stato',location:'location|redirecturl|redirectto'};
-function guesses(head,f){return head.map((x,i)=>aliases[f].split('|').includes(x.normalize('NFD').toLowerCase().replace(/[^a-z]/g,''))?i:-1).filter(x=>x>=0)}
+function aliasKey(s){
+ // Ignore accents and common word separators. Keep numbers and symbols significant.
+ return s.trim().normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[\s._\/\u2010-\u2013-]+/g,'');
+}
+function guesses(head,f){
+ const accepted=new Set(aliases[f].split('|').map(aliasKey));
+ return head.flatMap((h,i)=>accepted.has(aliasKey(h))?[i]:[]);
+}
 function mapped(t,fields,idx){
+ check(idx.length===fields.length&&idx.every(n=>Number.isInteger(n)&&n>=-1&&n<t.head.length),'Choose one of the matching columns for each highlighted field.');
  let chosen=idx.filter(n=>n>=0);check(unique(chosen),'Use a different column for each field.');
  fields.forEach((f,i)=>check(idx[i]>=0||['unit','packSize','location'].includes(f),'Choose the column for '+f+'.'));
  return t.rows.map(c=>Object.fromEntries(fields.flatMap((f,i)=>idx[i]<0?[]:[[f,c[idx[i]]]])));
@@ -86,7 +94,7 @@ function pairInput(k,sets,decimals){
  if(k==='supplier'){
   let [a,b]=sets.map((x,i)=>supplier(x,decimals[i]));
   check(JSON.stringify(a)!==JSON.stringify(b),'Lists are identical. Confirm dates and check the new revision first.');
-  check(['packSize','unit'].every(f=>(a[0][f]===undefined)===(b[0][f]===undefined)),'Use the same unit and pack fields in both lists.');
+  check(['packSize','unit'].every(f=>(a[0][f]===undefined)===(b[0][f]===undefined)),'Match unit and pack size on both lists. If one file is missing a field, check the source before omitting it from both.');
   result={baseline:{rows:a},incoming:{rows:b}};
  }else result={redirectMap:audit(sets[0],true),observations:audit(sets[1]),...(sets[2]?{previousObservations:audit(sets[2])}:{})};
  const file=JSON.stringify(result);check(sizeOf(file)+2048<=4194304,'Split upstream into smaller coherent batches or check the direct Actor limit. Leave room for options.');return file;

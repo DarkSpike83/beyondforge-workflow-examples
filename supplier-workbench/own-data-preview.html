@@ -119,8 +119,8 @@ const fields={
  price:['Unit price','price','unitprice','cost','netprice','unitcost','wholesaleprice','purchaseprice','prezzo','prezzounitario','prezzonetto','prix','precio','preis'],
  currency:['Currency','currency','currencycode','valuta','ccy','devise','moneda','wahrung'],
  stock:['Stock','stock','qty','quantity','available','instock','availablequantity','stockqty','onhand','inventory','quantityonhand','availability','quantita','giacenza','disponibilita','bestandsmenge'],
- unit:['Unit (optional)','unit','uom','unitofmeasure','unita','um'],
- packSize:['Pack size (optional)','packsize','unitsperpack','casepack','piecesperpack','pezzi']
+ unit:['Unit (optional)','unit','uom','unitofmeasure','unita','unita di misura','um'],
+ packSize:['Pack size (optional)','packsize','unitsperpack','casepack','piecesperpack','pezzi','confezione']
 };
 function detect(text,delim='auto'){
  if(delim!=='auto')return {...parseCsv(text,delim),delim};
@@ -130,9 +130,13 @@ function detect(text,delim='auto'){
  }
  need(matches.length===1,'Select the separator explicitly. Check for four or more columns, consistent row widths and up to 5,000 rows.');return matches[0]
 }
+function aliasKey(s){
+ // Ignore accents and common word separators. Keep numbers and symbols significant.
+ return s.trim().normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[\s._\/\u2010-\u2013-]+/g,'');
+}
 function options(header,k){
- const names=fields[k].slice(1);
- return header.flatMap((h,i)=>names.includes(h.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,''))?[i]:[])
+ const names=fields[k].slice(1).map(aliasKey);
+ return header.flatMap((h,i)=>names.includes(aliasKey(h))?[i]:[])
 }
 function clean(sheet,map,dot){
  const used=Object.values(map).filter(v=>v!=='');
@@ -171,9 +175,9 @@ function review(i){
   for(const k in fields){const field=$(k+i);need(field.value!=='?', 'Several possible columns for '+fields[k][0]+'. Choose the right one.');mapping[k]=field.value}
   b.out=clean(b.sheet,mapping,$('decimal'+i).value);
   const x=b.out.rows[0];
-  const info=b.out.duplicates?' · '+b.out.duplicates+' identical repeats counted once':'';
+  const info=(mapping.unit===''?' · Unit omitted. Changes of unit will be lost.':'')+(mapping.packSize===''?' · Pack size omitted. Changes of pack will be lost.':'')+(b.out.duplicates?' · '+b.out.duplicates+' identical repeats counted once':'');
   note($('status'+i),b.name+' · '+b.sheet.data.length+' rows · '+({',':'comma',';':'semicolon','\t':'tab','|':'bar'})[b.sheet.delim]+info,info?'warn':'');
-  first.textContent='First row · '+x.sku+' · '+x.currency+' '+x.price+' · stock '+x.stock;
+  first.textContent='First row · '+x.sku+' · '+x.currency+' '+x.price+' · stock '+x.stock+(x.unit?' · unit '+x.unit:'')+(x.packSize?' · pack '+x.packSize:'');
  }catch(e){note($('status'+i),e.message,'warn')}
 }
 function mapFile(i){

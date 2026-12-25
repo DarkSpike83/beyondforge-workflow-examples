@@ -37,4 +37,6 @@ After review use the accepted new list as the next baseline. Keep the two lists 
 
 [Guide](../../n8n/portfolio/guides/supplier.md). Check the pinned version, plan, credentials and private tables before enabling. No editorial approval implied.
 
+**Check both lists before export.** Match the unit (for example, *Unità di misura*) and pack size on both sides. If several headings match, choose by column. Omit discards that detail. If one side lacks it, check the source first. A change from kg to g is preserved without conversion. A new selection requires a fresh confirmation.
+
 For the current Make kit use the link above. Older gallery copies may reference previous builds. Never replace a live installation with an empty ledger.

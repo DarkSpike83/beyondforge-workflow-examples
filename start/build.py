@@ -29,7 +29,7 @@ def sha(b):
 def encode(b):
     return base64.b64encode(b).decode('ascii')
 
-release='1.0'
+release='1.1'
 root='https://github.com/DarkSpike83/beyondforge-workflow-examples'
 raw='https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/'
 legacy=read(paid/'configure.html').split('<script>')[1].split('// UI')[0]
@@ -170,6 +170,8 @@ for k in products:
         text+=f"\n## Existing Make option\n\n[{p['status']}](../../{p['make']}). Inspect the linked setup, exact version, credentials and limits. It is separate from the 14 controlled paid kits.\n"
     if npath: text+=f"\n## n8n\n\n[{label}](../../{npath}). Check the pinned version, plan, credentials and private tables before enabling. No editorial approval implied.\n"
     if hold:text+="\n**Solo verifica societaria.** Lascia disattivati i percorsi Make e n8n. I collegamenti sono riferimenti storici. Usa la fonte ufficiale per confermare ogni esito.\n"
+    if k=='supplier':
+        text+="\n**Check both lists before export.** Match the unit (for example, *Unità di misura*) and pack size on both sides. If several headings match, choose by column. Omit discards that detail. If one side lacks it, check the source first. A change from kg to g is preserved without conversion. A new selection requires a fresh confirmation.\n"
     if k in ('supplier','merchant','migration','ocr'):text+="\nFor the current Make kit use the link above. Older gallery copies may reference previous builds. Never replace a live installation with an empty ledger.\n"
     output(f'guides/{k}.md','\n'.join(line.rstrip() for line in text.splitlines())+'\n')
 index[-1]+='\n'+'\n'.join(table)
