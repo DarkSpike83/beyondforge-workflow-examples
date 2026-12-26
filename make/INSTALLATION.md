@@ -4,6 +4,10 @@
 
 Use **Download raw file** on GitHub if your browser displays code. Save the HTML on your computer. Open it locally in an up-to-date desktop browser. It contains all 19 starters. It needs no account, token or internet connection. Keep your exports private.
 
+## Check the product before connecting
+
+Leave **Product and template number** empty to identify an unconnected file. If you have chosen a template, check the name, number and edition. A mismatch blocks the repair download. Choose the correct file or use **Check this file as…** to review the detected edition. Confirming a different edition only checks your file. It cannot change your spending mode or run a job. Changing the menu clears the result and cancels any pending check. Choose the file again to recheck it.
+
 ## Start here
 
 | Your situation | What to do |

@@ -114,29 +114,62 @@ function download(name,data){
 }
 const choices=catalog.editions.filter(r=>r.edition==='gallery').sort((a,b)=>a.title.localeCompare(b.title));
 for(const [i,r] of choices.entries())el('pick').add(new Option(r.title+' · '+r.slot,i));
-function change(){
+function updateChoice(){
  const r=choices[el('pick').value];el('original').disabled=!r;
  el('cap').textContent=r?'Tested reference '+r.version+' · $'+r.cap.toFixed(2)+' event cap per start. '+(['supplier','migration'].includes(r.key)?'Professional report. ':'Check your mode and limits. ')+'Make credits and platform costs can apply.':'';
  el('notice').textContent=''
 }
+function change(){reset();updateChoice()}
 el('pick').onchange=change;change();
 el('original').onclick=async()=>{
- const r=choices[el('pick').value];if(!r)return;
- try{const b=await starter(r);if(r!==choices[el('pick').value])return;download(r.key+'-original',b);el('notice').textContent='Original ready. Import in a new inactive scenario. Use the export check below.'}
- catch{el('notice').textContent='Could not verify the download. Use a current desktop browser. Do not activate.'}
+ const id=ticket,r=choices[el('pick').value];if(!r)return;
+ try{const b=await starter(r);if(id!==ticket||r!==choices[el('pick').value])return;download(r.key+'-original',b);el('notice').textContent='Original ready. Import in a new inactive scenario. Use the export check below.'}
+ catch{if(id===ticket)el('notice').textContent='Could not verify the download. Use a current desktop browser. Do not activate.'}
 };
 function clear(){
- ticket++;el('repair').hidden=true;el('repair').onclick=null;el('rows').replaceChildren();el('list').hidden=true;
+ ticket++;
+ for(const name of ['repair','confirm']){
+  const btn=el(name);btn.hidden=true;btn.disabled=true;btn.onclick=null
+ }
+ el('confirm').textContent='';el('rows').replaceChildren();el('list').hidden=true;
  for(const k of ['product','result','price'])el(k).textContent='';
  el('panel').className=''
 }
-el('source').onchange=async e=>{
- clear();const id=ticket,f=e.target.files[0];if(!f)return;
+function reset(){
+ el('source').value='';el('notice').textContent='';clear()
+}
+async function check(f){
+ clear();el('notice').textContent='';
+ if(!f)return;
+ const id=ticket,selection=el('pick').value,selected=choices[selection];
+ const current=()=>id===ticket&&selection===el('pick').value&&el('source').files[0]===f;
  el('result').textContent='Checking locally…';
  try{
   if(f.size>3000000)throw Error();
   const a=await review(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await f.arrayBuffer()));
-  if(id!==ticket)return;
+  if(!current())return;
+  // Only an exact edition can satisfy an explicit choice. Equivalent aliases
+  // have the same source hash, product and protected settings.
+  if(a.status!=='stop'&&selected&&
+     (a.ref.key!==selected.key||a.ref.sha256!==selected.sha256||a.ref.profile!==selected.profile)){
+   const index=choices.findIndex(r=>r.key===a.ref.key&&r.sha256===a.ref.sha256&&r.profile===a.ref.profile);
+   const btn=el('confirm');
+   el('panel').className='mismatch';
+   el('product').textContent='Different product or edition';
+   el('result').textContent='You selected '+selected.title+' (Make template '+selected.slot+
+    '), but this file belongs to '+a.title+'. Choose the matching file above or confirm a new check.'+
+    (index<0?' This edition is outside the starter list. Confirming clears your selection.':'')+
+    ' Nothing will be connected, run or charged.';
+   btn.textContent='Check this file as '+a.title;
+   btn.disabled=false;btn.hidden=false;
+   btn.onclick=()=>{
+    if(!current())return;
+    el('pick').value=index<0?'':String(index);
+    updateChoice();
+    return check(f)
+   };
+   return
+  }
   el('product').textContent=a.title||'';el('price').textContent=a.cost||'';el('result').textContent=a.message;el('panel').className=a.status;
   if(a.status==='stop')return;
   el('list').hidden=false;
@@ -148,10 +181,12 @@ el('source').onchange=async e=>{
    if(a.diff.includes(k))row.className='attention';el('rows').appendChild(row)
   }
   if(a.corrected){
-   el('repair').hidden=false;
-   el('repair').onclick=()=>{if(id===ticket){download(a.ref.key+'-'+a.ref.edition+'-corrected',a.corrected);el('result').textContent='Corrected copy ready. Keep the original off. Import the new file into an empty inactive scenario. Save, reopen, export and check again here.'}}
+   el('repair').disabled=false;el('repair').hidden=false;
+   el('repair').onclick=()=>{if(current()){download(a.ref.key+'-'+a.ref.edition+'-corrected',a.corrected);el('result').textContent='Corrected copy ready. Keep the original off. Import the new file into an empty inactive scenario. Save, reopen, export and check again here.'}}
   }
- }catch{if(id===ticket){el('panel').className='stop';el('result').textContent='Cannot verify. Choose a valid unconnected Make JSON export under 3 MB. Do not activate this copy.'}}
+ }catch{if(current()){clear();el('panel').className='stop';el('result').textContent='Cannot verify. Choose a valid unconnected Make JSON export under 3 MB. Do not activate this copy.'}}
 };
-el('clear').onclick=()=>{el('source').value='';clear();el('source').focus()};
-window.addEventListener('pagehide',()=>{el('source').value='';clear()});
+el('source').onchange=e=>check(e.target.files[0]);
+el('source').oncancel=reset;
+el('clear').onclick=()=>{reset();el('source').focus()};
+window.addEventListener('pagehide',reset);

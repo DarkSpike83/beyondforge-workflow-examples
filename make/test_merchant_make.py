@@ -6,6 +6,8 @@ from math import floor
 from pathlib import Path
 import re
 import ssl
+import sys
+from types import SimpleNamespace
 from uuid import uuid4
 import threading
 import unittest
@@ -371,7 +373,7 @@ class IntegrationTests(unittest.TestCase):
     def test_windows_verifier_is_shared_with_apify_and_keeps_redirects_blocked(self):
         native = Mock()
         native.SSLContext.side_effect = ssl.SSLContext
-        with patch.object(integration.sys, "platform", "win32"), patch.object(
+        with patch.object(integration, "sys", SimpleNamespace(platform="win32")), patch.object(
             integration, "import_module", return_value=native
         ) as imported:
             client = integration.MerchantAPI("fixture-only")
@@ -391,10 +393,15 @@ class IntegrationTests(unittest.TestCase):
     def test_optional_native_package_and_portable_default(self):
         absent = ModuleNotFoundError("absent in fixture", name="truststore")
         for platform in ("win32", "linux", "darwin"):
-            with self.subTest(platform=platform), patch.object(integration.sys, "platform", platform), patch.object(
+            with self.subTest(platform=platform), patch.object(integration, "sys", SimpleNamespace(platform=platform)), patch.object(
                 integration, "import_module", side_effect=absent
             ) as imported, patch.object(ssl, "create_default_context", wraps=ssl.create_default_context) as default:
-                integration.verified_opener()
+                # Keep the platform used by the real SSL certificate loader intact.
+                self.assertIsNot(integration.sys, sys)
+                opener = integration.verified_opener()
+                handler, = [h for h in opener.handlers if isinstance(h, integration.request.HTTPSHandler)]
+                self.assertTrue(handler._context.check_hostname)
+                self.assertEqual(handler._context.verify_mode, ssl.CERT_REQUIRED)
                 self.assertEqual(imported.call_count, int(platform == "win32"))
                 default.assert_called_once_with()
 
@@ -414,13 +421,13 @@ class IntegrationTests(unittest.TestCase):
 
     def test_windows_refuses_broken_or_unverified_native_configuration(self):
         broken = ModuleNotFoundError("invalid in fixture", name="internal_missing_component")
-        with patch.object(integration.sys, "platform", "win32"), patch.object(
+        with patch.object(integration, "sys", SimpleNamespace(platform="win32")), patch.object(
             integration, "import_module", side_effect=broken
         ), self.assertRaises(Incomplete):
             integration.verified_opener()
         native = Mock()
         native.SSLContext.return_value.check_hostname = False
-        with patch.object(integration.sys, "platform", "win32"), patch.object(
+        with patch.object(integration, "sys", SimpleNamespace(platform="win32")), patch.object(
             integration, "import_module", return_value=native
         ), self.assertRaises(Incomplete):
             integration.verified_opener()

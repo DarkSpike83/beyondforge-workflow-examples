@@ -50,12 +50,23 @@ def build():
                 raise ValueError('Base profile drift '+file.name)
     blobs={}
     accepted={}
+    seen={}
+    slots=set()
+    products=set()
     for entry in db['editions']:
         path=(MAKE/entry['file']).resolve()
         if not path.is_relative_to(MAKE) or path.suffix!='.json': raise ValueError('Bad path')
         raw=path.read_bytes().replace(b'\r\n',b'\n')
         doc=validate(entry,raw,db['profiles'])
         uid=entry['sha256']
+        identity=(entry['key'],entry['profile'],entry.get('cap'),entry['version'])
+        if seen.setdefault(uid,identity)!=identity:
+            raise ValueError('Conflicting product or price for identical files')
+        if entry['edition']=='gallery':
+            if not entry.get('slot') or entry['slot'] in slots or entry['key'] in products:
+                raise ValueError('Starter must identify a unique template and product')
+            slots.add(entry['slot'])
+            products.add(entry['key'])
         entry['source']=digest(canonical(doc))
         for fp in {entry['source'],entry.get('reopened')} - {None}:
             if accepted.setdefault(fp,uid)!=uid: raise ValueError('Ambiguous edition')
