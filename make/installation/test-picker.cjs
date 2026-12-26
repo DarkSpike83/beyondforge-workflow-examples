@@ -36,6 +36,24 @@ async function run(extra){
  const count={products:choices.length,pairs:choices.length*(choices.length-1),valid:0,wrongReady:0,wrongRepair:0,stale:0,blockedValid:0,blockedRepair:0,invalidated:0,automatic:0,editions:0,sameProductMismatch:0};
  for(const [i,entry] of choices.entries()){
   const raw=new TextDecoder().decode(await starter(entry)),doc=JSON.parse(raw);
+  if(entry.key==='image'&&!before){
+   assert.equal(entry.revision,'receipt-2');assert.equal(entry.distribution,'direct');
+   const original=JSON.parse(raw);
+   const receipt=original.flow.find(n=>n.id===106).routes.find(r=>r.flow.at(-1).id===115).flow;
+   assert.deepEqual(receipt.map(n=>n.id),[110,111,112,113,114,116,115]);
+   assert.equal(receipt.at(-2).mapper.method,'get');
+   assert.equal(receipt.at(-1).filter.conditions.length,2);
+   for(const mutate of [
+    r=>r.splice(-2,1),r=>r.at(-2).mapper.method='post',
+    r=>r.at(-2).filter.conditions[0].pop(),r=>r.at(-1).filter.conditions[1].pop()
+   ]){
+    const altered=structuredClone(receipt);mutate(altered);
+    const broken=structuredClone(original);
+    broken.flow.find(n=>n.id===106).routes.find(r=>r.flow.at(-1).id===115).flow=altered;
+    const result=await review(JSON.stringify(broken));
+    assert.equal(result.status,'stop');assert(!result.corrected)
+   }
+  }
   Object.assign(doc.metadata.scenario,catalog.profiles.protected.repairFrom);
   const damaged=JSON.stringify(doc);
   select(i);await load(raw);assert.equal(type(),'pass');count.valid++;

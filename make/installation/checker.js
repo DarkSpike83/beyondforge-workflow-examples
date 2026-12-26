@@ -50,13 +50,17 @@ async function assess(doc){
  });
  const ref=refs[0];
  if(!ref||new Set(refs.map(v=>v.sha256)).size!==1){
-  const legacy=Object.hasOwn(catalog.previous,await digest(doc.flow,true));
+  const flowHash=await digest(doc.flow,true);
+  const legacy=Object.hasOwn(catalog.previous,flowHash);
+  if(legacy&&catalog.previous[flowHash].startsWith('Product Image Handoff (42 modules,')){
+   return {status:'stop',message:'Earlier Product Image receipt check. For a new installation, choose Product Image Handoff above and import the updated original in an empty inactive scenario. For a connected copy keep your ledger, binding, files and receipts. Check the recovery guide before any change. Never restart an existing job.'}
+  }
   return {status:'stop',message:(legacy?'Historical edition. Keep your original ledger and receipts. ':'Unknown or changed file. ')+deny}
  }
  const policy=catalog.profiles[ref.profile], expected=policy.expected;
  const diff=Object.keys(expected).filter(k=>flags[k]!==expected[k]);
  if(diff.length&&(!editable||ref.profile!=='protected'||!different.length))return {status:'stop',message:deny};
- const mode=ref.edition==='pilot'?'Paid pilot · opt-in only':ref.edition==='receipt'?'Receipt only · no Actor start':ref.slot?'Make template '+ref.slot:'Direct file';
+ const mode=ref.revision==='receipt-2'?'Updated receipt check · '+(ref.slot?'starter '+ref.slot:'direct file'):ref.edition==='pilot'?'Paid pilot · opt-in only':ref.edition==='receipt'?'Receipt only · no Actor start':ref.slot?'Make template '+ref.slot:'Direct file';
  const title=ref.title+' · '+ref.version+' reference · '+mode;
  const cost=ref.cap?'Apify event ceiling $'+ref.cap.toFixed(2)+' per start. This is not a total quote. Make credits and platform costs can apply.':'Make credits can apply.';
  return {status:diff.length?'repair':'pass',ref,expected,diff,title,cost,message:diff.length?
@@ -116,7 +120,7 @@ const choices=catalog.editions.filter(r=>r.edition==='gallery').sort((a,b)=>a.ti
 for(const [i,r] of choices.entries())el('pick').add(new Option(r.title+' · '+r.slot,i));
 function updateChoice(){
  const r=choices[el('pick').value];el('original').disabled=!r;
- el('cap').textContent=r?'Tested reference '+r.version+' · $'+r.cap.toFixed(2)+' event cap per start. '+(['supplier','migration'].includes(r.key)?'Professional report. ':'Check your mode and limits. ')+'Make credits and platform costs can apply.':'';
+ el('cap').textContent=r?(r.revision==='receipt-2'?'Use the updated 43-module download here. Confirming an existing receipt uses one more Make operation to verify the original run. ':'')+'Tested reference '+r.version+' · $'+r.cap.toFixed(2)+' event cap per start. '+(['supplier','migration'].includes(r.key)?'Professional report. ':'Check your mode and limits. ')+'Make credits and platform costs can apply.':'';
  el('notice').textContent=''
 }
 function change(){reset();updateChoice()}

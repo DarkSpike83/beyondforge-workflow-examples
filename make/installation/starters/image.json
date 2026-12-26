@@ -2146,32 +2146,100 @@
               }
             },
             {
+              "id": 116,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/actor-runs/{{get(split(toString(114.data); \"~\"); 1)}}",
+                "method": "get",
+                "parseResponse": true,
+                "stopOnHttpError": false,
+                "timeout": "75",
+                "allowRedirects": false,
+                "shareCookies": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3380,
+                  "y": 300,
+                  "name": "Read the original bound run",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              },
+              "filter": {
+                "name": "Receipt, immutable revisions and bound ID agree",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{length(get(split(toString(114.data); \"~\"); 1))}}",
+                      "o": "number:equal",
+                      "b": "17"
+                    },
+                    {
+                      "a": "{{length(replace(get(split(toString(114.data); \"~\"); 1); \"/[^a-zA-Z0-9]/g\"; emptystring))}}",
+                      "o": "number:equal",
+                      "b": "17"
+                    },
+                    {
+                      "a": "{{toString(114.data)}}",
+                      "b": "^[A-Za-z0-9]{17}(~[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}~[A-Za-z0-9]{17})?$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{111.run}}",
+                      "b": "{{get(split(toString(114.data); \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{110.statusCode}}",
+                      "b": 200,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{112.statusCode}}",
+                      "b": 200,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{113.statusCode}}",
+                      "b": 200,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{114.statusCode}}",
+                      "b": 200,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{111.archiveSha256}}",
+                      "o": "text:equal",
+                      "b": "{{sha256(112.data)}}"
+                    },
+                    {
+                      "a": "{{111.manifestSha256}}",
+                      "o": "text:equal",
+                      "b": "{{sha256(113.data)}}"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
               "id": 115,
               "module": "util:SetVariable2",
               "version": 1,
               "parameters": {},
-              "filter": {
-                "name": "Confirm existing handoff without writing",
-                "conditions": [
-                  [
-                    {
-                      "a": "{{111.run}}",
-                      "b": "{{toString(114.data)}}",
-                      "o": "text:equal"
-                    },
-                    {
-                      "a": "{{111.archiveSha256}}",
-                      "b": "{{sha256(112.data)}}",
-                      "o": "text:equal"
-                    },
-                    {
-                      "a": "{{111.manifestSha256}}",
-                      "b": "{{sha256(113.data)}}",
-                      "o": "text:equal"
-                    }
-                  ]
-                ]
-              },
               "mapper": {
                 "name": "verified",
                 "scope": "roundtrip",
@@ -2179,10 +2247,109 @@
               },
               "metadata": {
                 "designer": {
-                  "x": 3380,
+                  "x": 3640,
                   "y": 300,
-                  "name": "Confirm existing handoff without writing"
+                  "name": "Confirm the original receipt"
                 }
+              },
+              "filter": {
+                "name": "Confirm same caller, Actor, run, cap and build without writing",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{116.data.data.id}}",
+                      "o": "text:equal",
+                      "b": "{{get(split(toString(114.data); \"~\"); 1)}}"
+                    },
+                    {
+                      "a": "{{116.data.data.status}}",
+                      "o": "text:equal",
+                      "b": "SUCCEEDED"
+                    },
+                    {
+                      "a": "{{116.data.data.userId}}",
+                      "o": "text:equal",
+                      "b": "{{100.ownerId}}"
+                    },
+                    {
+                      "a": "{{116.data.data.actId}}",
+                      "o": "text:equal",
+                      "b": "3tkfgBQFtAupWefGT"
+                    },
+                    {
+                      "a": "{{116.data.data.options.maxTotalChargeUsd}}",
+                      "o": "number:equal",
+                      "b": "0.79"
+                    },
+                    {
+                      "a": "{{toString(114.data)}}",
+                      "b": "{{116.data.data.id}}~{{116.data.data.buildNumber}}~{{116.data.data.buildId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{116.statusCode}}",
+                      "b": 200,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{116.data.data.id}}",
+                      "b": "{{111.run}}",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{116.data.data.id}}",
+                      "o": "text:equal",
+                      "b": "{{get(split(toString(114.data); \"~\"); 1)}}"
+                    },
+                    {
+                      "a": "{{116.data.data.status}}",
+                      "o": "text:equal",
+                      "b": "SUCCEEDED"
+                    },
+                    {
+                      "a": "{{116.data.data.userId}}",
+                      "o": "text:equal",
+                      "b": "{{100.ownerId}}"
+                    },
+                    {
+                      "a": "{{116.data.data.actId}}",
+                      "o": "text:equal",
+                      "b": "3tkfgBQFtAupWefGT"
+                    },
+                    {
+                      "a": "{{116.data.data.buildId}}",
+                      "o": "text:equal",
+                      "b": "LCTnqnL9dVo3nYcpm"
+                    },
+                    {
+                      "a": "{{116.data.data.options.maxTotalChargeUsd}}",
+                      "o": "number:equal",
+                      "b": "0.79"
+                    },
+                    {
+                      "a": "{{toString(114.data)}}",
+                      "b": "{{116.data.data.id}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{116.data.data.buildNumber}}",
+                      "b": "0.1.1",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{116.statusCode}}",
+                      "b": 200,
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{116.data.data.id}}",
+                      "b": "{{111.run}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
               }
             }
           ]

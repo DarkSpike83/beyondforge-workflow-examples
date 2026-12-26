@@ -18,11 +18,41 @@ def modules(flow):
         yield item
         for route in item.get('routes',[]): yield from modules(route['flow'])
         yield from modules(item.get('onerror',[]))
+def receipt_guards(doc, label):
+    """Check receipt-vs-binding comparisons before packaging any installation."""
+    items=list(modules(doc['flow']))
+    for node in items:
+        for branch in node.get('filter',{}).get('conditions',[]):
+            for term in branch:
+                if term.get('o')!='text:equal': continue
+                pair=(str(term.get('a','')),str(term.get('b','')))
+                for receipt, binding in (pair,pair[::-1]):
+                    if not re.fullmatch(r'\{\{\d+\.(?:run|runId)\}\}',receipt,re.I): continue
+                    if re.fullmatch(r'\{\{(?:toString\(\d+\.data\)|\d+\.data)\}\}',binding):
+                        if any('}}~{{' in canonical(n.get('mapper')).decode() for n in items):
+                            raise ValueError(f'{label} module {node["id"]}: compare the receipt with the run ID and verify the full binding separately')
+def image_recovery(nodes):
+    steps={n['id']:n for n in nodes}
+    if len(steps)!=len(nodes): raise ValueError('Duplicate module ID')
+    check=steps[116]
+    parts=steps[106]['routes']
+    if sum([n['id'] for n in r['flow']]==[110,111,112,113,114,116,115] for r in parts)!=1:
+        raise ValueError('Image recovery path changed')
+    if check['mapper']['method']!='get' or check['parameters']['authenticationType']!='apiKey':
+        raise ValueError('Verify the original run with the customer connection')
+    # Reviewed filters and static request. Updates require a new receipt test.
+    contract=[{k:steps[i].get(k) for k in ('module','version','parameters','mapper','filter')}
+              for i in [6,21,110,111,112,113,114,116,115]]
+    if digest(canonical(contract))!='62a80887db61b9bd6984363c97719c78efaa1e5ec70047a851498e7eb73c7769':
+        raise ValueError('Review the image receipt and build checks before releasing')
+
 def validate(entry, original, profiles):
     if digest(original)!=entry['sha256']: raise ValueError('Unapproved source '+entry['file'])
     doc=json.loads(original)
     if canonical(doc['metadata']['scenario'])!=canonical(profiles[entry['profile']]['expected']): raise ValueError('Profile drift')
     nodes=list(modules(doc['flow']))
+    receipt_guards(doc,entry['file'])
+    if entry['key']=='image': image_recovery(nodes)
     if not nodes or len(nodes)!=entry['modules']: raise ValueError('Modules changed')
     if entry['profile']=='protected':
         setup=json.loads(nodes[0]['mapper']['json'])

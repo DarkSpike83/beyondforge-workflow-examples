@@ -95,11 +95,13 @@
       "title": "Product Image Handoff",
       "version": "0.1.1",
       "file": "installation/starters/image.json",
-      "sha256": "698bd6f0e18712a32f4843b8e75a164294f73f2b9a8427b78bea87d151780cb6",
-      "modules": 42,
+      "sha256": "0c5d6e80d1729fd13486186babce0bfda513f7d056f9e00c4af55a1ff1a5fa25",
+      "modules": 43,
       "cap": 0.79,
       "slot": "25973",
-      "reopened": "d9b83a215ccb8aec19f2de906da78ad7d1e1a1e4a71556a72fccb414c8b5d956"
+      "reopened": "db31ef0a4e1d132cdc1f39a512481fae5e8c451bb89d8b424e9be3a1860cfe39",
+      "revision": "receipt-2",
+      "distribution": "direct"
     },
     {
       "key": "json",
@@ -290,10 +292,11 @@
       "title": "Product Image Handoff",
       "version": "0.1.1",
       "file": "product-image-preview/sku-image-preview.blueprint.json",
-      "sha256": "1d9dbc1f0997b863d4df51fbe3ba0b83c0cc298ac94d649ae495b1e2852d7879",
-      "modules": 42,
+      "sha256": "f18ccbca2415932186001f38f6ebac298af499364a4a8e75ef5668714edab4a1",
+      "modules": 43,
       "cap": 0.79,
-      "slot": null
+      "slot": null,
+      "revision": "receipt-2"
     },
     {
       "key": "migration",
@@ -739,6 +742,7 @@
     "5f25c1125eda7b68f072c1e5705e479192115eb63914b38149e7a0d684f2826f": "Compare two daily RSS feed snapshots and deliver a receipt (previous)",
     "5d9af2cbd272eb295b373b7c464d1b4ce7cdead709f198d59c97c0d1d8e213fd": "Compare two daily RSS feed snapshots and deliver a receipt (previous)",
     "16f79759e180617177c85234cb8fd9c7f71e9a4c939216aec23a017335f274bd": "Create responsive WebP images and a srcset ZIP from one Dropbox PNG (previous)",
-    "89ae699513705b00866d3ce1f666636a0a09d432c48129a09f835c1741b71d89": "Create responsive WebP images and a srcset ZIP from one Dropbox PNG (previous)"
+    "89ae699513705b00866d3ce1f666636a0a09d432c48129a09f835c1741b71d89": "Create responsive WebP images and a srcset ZIP from one Dropbox PNG (previous)",
+    "d1a6a88e5bb5523ff2107d808a95187dbe3adca7ba69a68a64fa33dfe5b9257e": "Product Image Handoff (42 modules, previous recovery)"
   }
 }
