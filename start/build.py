@@ -29,7 +29,7 @@ def sha(b):
 def encode(b):
     return base64.b64encode(b).decode('ascii')
 
-release='1.3'
+release='1.4'
 root='https://github.com/DarkSpike83/beyondforge-workflow-examples'
 raw='https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/'
 legacy=read(paid/'configure.html').split('<script>')[1].split('// UI')[0]
@@ -38,7 +38,7 @@ db=data(src/'releases.json')
 products=data(src/'products.json')
 if len(products)!=21 or set(products)!=set(db) or len(cat)!=14:
     raise ValueError('Check catalog coverage')
-options=dict(confidential=True,sequential=True,maxErrors=1,autoCommitTriggerLast=False,autoCommit=True,dlq=False,dataloss=False,roundtrips=1,freshVariables=False)
+options=data(repo/'make/installation/profiles.json')['profiles']['protected']['expected']
 def walk(flow):
     for m in flow:
         yield m
@@ -109,6 +109,7 @@ index=["# What would you like to do?",
 f"**[Download the offline chooser and all 14 Make pilots]({raw}BeyondForge.zip)** · [Check downloads](download/SHA256SUMS.txt) · [Italiano](ITALIANO.md)",
 "**For one job**, open the guide for the result you need. Use your own Apify account. No Make, Dropbox or coding needed on the direct route. See input limits and preview charges before starting. **For a repeating job**, compare native scheduling, Make, n8n and [API or Python](REPEAT.md).",
 "**Prefer a single Make kit?** Download one ZIP below, extract it and open Start in your browser. The blueprint is already inside. Setup runs locally. A configured scenario can spend money. Controlled pilots have no verified independent paid delivery yet. Use a computer for installation. [Keep an existing setup](../make/paid-pilots/README.md).",
+"**Make installation** · [Get the original or repair a blank template](../make/INSTALLATION.md). For personalized kits use the check inside Start. Never put a configured export into the blank template checker.",
 "| Result and guide | Direct on Apify · USD per event | Make | n8n |\n|---|---|---|---|"]
 table=[]
 for k in products:
@@ -157,6 +158,7 @@ for k in products:
 
 **[Download {p['title']} only]({link})** · [SHA-256](../download/SHA256SUMS.txt) · [Classic manual path](../../make/paid-pilots/INSTALL.md)
 
+- [Check installation and recovery](../../make/INSTALLATION.md). Use Start to check your saved export against your own HOLD file. If it differs, keep scheduling off and import the same HOLD file in a new blank scenario.
 - Extract the ZIP and open **Start-{k}.html** locally. Use your paid Apify plan and Make account. {auth} {folder}
 - {p['pilot']} """+('Use the installer to check the file. CSV and measurement, snapshot, review and file-list objects in this kit must fit 120,000 bytes.' if k in ('light','play','bulk','green','duplicate','quality','phone') else '')+f"""
 - From **HOLD**, import in a new inactive scenario. Save, reopen and export. Verify all **{p['count']} modules** locally before adding credentials. Follow the indicated connections and compare the bound export again.

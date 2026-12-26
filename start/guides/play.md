@@ -23,6 +23,7 @@ Refresh your pseudonymized export after each release. No public review collectio
 
 **[Download Google Play Review Analysis only](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/play.zip)** · [SHA-256](../download/SHA256SUMS.txt) · [Classic manual path](../../make/paid-pilots/INSTALL.md)
 
+- [Check installation and recovery](../../make/INSTALLATION.md). Use Start to check your saved export against your own HOLD file. If it differs, keep scheduling off and import the same HOLD file in a new blank scenario.
 - Extract the ZIP and open **Start-play.html** locally. Use your paid Apify plan and Make account. Keep your generated stream name. Use a private Dropbox App Folder and a dedicated Make Data Store.
 - Place your sanitized app review export in /STREAM-reviews.json with current and rightsConfirmed. Up to 20,000 reviews subject to the tighter byte limit. Use the installer to check the file. CSV and measurement, snapshot, review and file-list objects in this kit must fit 120,000 bytes.
 - From **HOLD**, import in a new inactive scenario. Save, reopen and export. Verify all **42 modules** locally before adding credentials. Follow the indicated connections and compare the bound export again.

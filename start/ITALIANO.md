@@ -1,5 +1,7 @@
 # Da dove cominciare
 
+> **Per chi usa Make** · [Scarica il verificatore offline](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/make/check-installation.html). Aprilo sul computer. Per una copia vuota scegli il modello originale oppure controlla quella salvata. Se la copia è riconosciuta e correggibile, scarica il file corretto e importalo in un nuovo scenario inattivo. Per un file personalizzato usa il controllo del tuo kit. Non sostituire una copia già collegata.
+
 [Catalogo dei 21 prodotti](README.md) · [Scarica il kit completo](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/BeyondForge.zip)
 
 **Per un solo lavoro**, scegli il risultato nel catalogo e apri il collegamento Apify. Controlla la versione, la modalità, i permessi e il costo. Prova prima l’esempio pertinente. Anche con il piano Free alcuni esempi consumano credito. Consulta il rapporto della stessa elaborazione prima di riprovare.

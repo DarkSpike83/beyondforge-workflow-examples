@@ -23,6 +23,7 @@ Start with Monitor on Apify for a recurring source. Keep its private history and
 
 **[Download Product Price Tracker only](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/price.zip)** · [SHA-256](../download/SHA256SUMS.txt) · [Classic manual path](../../make/paid-pilots/INSTALL.md)
 
+- [Check installation and recovery](../../make/INSTALLATION.md). Use Start to check your saved export against your own HOLD file. If it differs, keep scheduling off and import the same HOLD file in a new blank scenario.
 - Extract the ZIP and open **Start-price.html** locally. Use your paid Apify plan and Make account. Keep your generated stream name. Use a private Dropbox App Folder and a dedicated Make Data Store.
 - Specify 1–50 unique, authorized static product pages on the same host. Include SKU, currency and target. Use direct HTTPS pages with supported Product markup.
 - From **HOLD**, import in a new inactive scenario. Save, reopen and export. Verify all **36 modules** locally before adding credentials. Follow the indicated connections and compare the bound export again.

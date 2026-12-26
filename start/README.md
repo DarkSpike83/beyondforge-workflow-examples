@@ -6,6 +6,8 @@
 
 **Prefer a single Make kit?** Download one ZIP below, extract it and open Start in your browser. The blueprint is already inside. Setup runs locally. A configured scenario can spend money. Controlled pilots have no verified independent paid delivery yet. Use a computer for installation. [Keep an existing setup](../make/paid-pilots/README.md).
 
+**Make installation** · [Get the original or repair a blank template](../make/INSTALLATION.md). For personalized kits use the check inside Start. Never put a configured export into the blank template checker.
+
 | Result and guide | Direct on Apify · USD per event | Make | n8n |
 |---|---|---|---|
 | [Catch problems before you publish a shopping feed](guides/merchant.md) | [Open](https://apify.com/beyondforge/merchant-feed-preflight) · $0.00005/start at 256 MB + $0.0009/offer. $0.90005 for 1,000. | [Get ZIP](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/merchant.zip) | [Guide](../n8n/portfolio/guides/merchant.md) |
@@ -34,4 +36,4 @@
 
 **Existing users** · [All Make options](../make/README.md) · [n8n portfolio](../n8n/portfolio/README.md) · [Installation](../make/paid-pilots/INSTALL.md) · [Recovery](../make/paid-pilots/RECOVERY.md). On hold means keep the integration off. API only means no dedicated n8n kit here.
 
-Kit 1.3 · [Build and verify](VERIFY.md). Downloads are local guides and setup tools. Processing uses your Apify account.
+Kit 1.4 · [Build and verify](VERIFY.md). Downloads are local guides and setup tools. Processing uses your Apify account.

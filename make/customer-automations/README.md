@@ -1,10 +1,12 @@
 # Make automations for BeyondForge Actors
 
+> **Check your edition first.** [Installation and recovery](../INSTALLATION.md). A blank template can be checked and repaired offline before you connect services. For a tailored file keep the matching installer and your original settings. Never replace a connected scenario with a blank file or reset the ledger to retry a job.
+
 > **Existing installation?** [Keep your ledger and finish pending jobs safely](../STABLE.md). New jobs check a tested integration release, which can differ from the latest Store documentation. Keep scheduling off until checks pass.
 
 > **Albo and RUI are paused in Make.** Keep previous scenarios off. All references to registry checks below are historical. For current Merchant, PDF and JSON pilots, [start with the installation check](direct/README.md).
 
-Use the [Google Drive installer](drive-delivery/README.md) for Migration, RSS, PDF and HTML. Its older Supplier and JSON paths use build 0.1.1. Keep both inactive. For new jobs with Dropbox, use the [Supplier comparison](../professional-audits/README.md) or [JSON export](direct/README.md).
+Use the [Google Drive installer](drive-delivery/README.md) for Migration, RSS, PDF and HTML. The current generator also contains Supplier and JSON with tested integration references. These combinations need a private delivery check before scheduling. An earlier installation can still point to 0.1.1. For new jobs with Dropbox, use the [Supplier comparison](../professional-audits/README.md) or [JSON export](direct/README.md).
 
 For your own Google Drive folder, follow the [Merchant report delivery guide](merchant-google-drive.md) and download the [private-copy installer](merchant-google-drive.html).
 
@@ -40,3 +42,12 @@ Cloud checks used a Free Apify caller. The file pilots handle one eligible job p
 ## Version and recovery
 
 The [local installer](configura.html) checks Merchant 0.3.3 and JSON CSV Export 0.2.1 against the live build and price list. Merchant reads your authorized HTTPS feed. JSON reads one export from your Dropbox app folder. Start with an inactive scenario and keep the same private register and installation ID when recovering an existing job. The USD 0.01 event cap per start excludes Make credits and separate platform usage.
+
+## When Make asks for a data structure
+
+Only use this step if your blank workflow contains these **Create JSON** modules. Open the sample folder for [HTML](strutture/html-markdown-batch), [PDF](strutture/pdf-text-pages), [JSON](strutture/json-csv-export), [RSS](strutture/rss-revision-ledger) or [Merchant](strutture/merchant-feed-preflight). Keep the scenario off. In each relevant module choose a matching structure in your team or create one with **Add → Generate** from the matching sample. Check field names, types and arrays before saving. For JSON match the columns of your own synthetic example. Never use live records in the generator.
+
+- Use the sample numbered 940 or 402 for the corresponding first envelope, then 56 for the input envelope.
+- Use the same structure from `moduli-4-8.json` in **both** 4 and 8. Use 22 for the receipt. Follow the sample names for your exact version.
+- On a connected copy, **Data structure: Value must not be empty** means the setup is unfinished. Stop, select the missing structures, save and reopen. A private Task that appears in the Console can still return 403 in Make. Verify the specific Task's read permission and the intended owner. Do not select an unrelated Task. If a temporary verification store is missing, use only a private resource the product guide accepts.
+- For RSS keep two actual consecutive UTC observations. Never relabel a sample as an earlier capture.

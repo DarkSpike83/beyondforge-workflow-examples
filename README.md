@@ -1,5 +1,7 @@
 # BeyondForge Apify workflow examples for Python and n8n
 
+> **New Make installation?** [Download the offline installation checker](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/make/check-installation.html) and open the HTML file on your computer. Choose your template, download its original and import into a blank, inactive scenario. Save, reopen and check its export before connecting anything. No JSON editing. [Already connected?](make/STABLE.md#already-installed)
+
 > **Choose a result, then choose your route.** For one job, start on Apify. For repeat work choose an individual Make kit with the blueprint inside, a native schedule, n8n where available, or the API. [All 21 guides](start/README.md) · [Download all 14 controlled Make pilots](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/BeyondForge.zip) · [Costs and scheduling](start/REPEAT.md) · [Italiano](start/ITALIANO.md)
 
 > **[Explore 14 controlled paid pilots for Make](make/paid-pilots/README.md)** · Check your own feed, compare supplier lists or deliver changed pages. Review costs offline and import with spending disabled. Independent paid delivery is still unverified.

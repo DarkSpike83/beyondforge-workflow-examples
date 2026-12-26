@@ -19,6 +19,15 @@ The number in a starter guide is the tested baseline. Compatible updates can be 
 
 ## Already installed?
 
+**Keep a working installation.** There is no migration deadline. A new template release leaves your existing connections, inputs, receipts and schedules in place. Do not feed a connected export into the blank starter checker.
+
+1. Review the current options in Make against [the profile for your edition](INSTALLATION.md#after-connecting). Check the original guide for a legacy edition. The receipt webhook has its own settings.
+2. If everything matches, keep using the installed copy. If privacy or ordering has changed, keep new sensitive data out and avoid starting new work while you investigate. Check the queue, reservations and the last receipt. Save a private snapshot of the scenario and ledger.
+3. At a safe boundary, with no overlapping job, correct only the affected **Scenario settings** in place. Keep the same account, connections, permissions, stream, consent, spending limits and folder. Save, reopen and compare the export privately. Check receipts before resuming new work. If the check fails, keep the same ledger and recover the same job. Never reset a reservation.
+4. If you choose a different edition, follow the optional transfer below. Do not run two writers against the same source. If in-place editing is unavailable, keep the working original while you test a separate isolated copy.
+
+### Optional transfer
+
 1. Disable the timer and save a private export and ledger snapshot. Keep the old copy off. Record the last confirmed delivery and every open job.
 2. Finish pending jobs on the original recovery path using the same account, journal, run ID and release. A missing response does not prove that nothing started. Never erase a reservation, change the stream or start over to get around a stop.
 3. Import the new edition in a separate inactive copy. Repeat the checks above. Reuse the same journal, keys, stream and delivery folder after checking compatibility. Compare the most recent receipt. Keep exactly one writer. If schema, price, output, consent or bindings differ, stop for review.

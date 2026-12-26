@@ -23,6 +23,7 @@ Keep the map. Add the previous crawl, recrawl after fixes and supply the new obs
 
 **[Download Migration Redirect Audit only](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/migration.zip)** · [SHA-256](../download/SHA256SUMS.txt) · [Classic manual path](../../make/paid-pilots/INSTALL.md)
 
+- [Check installation and recovery](../../make/INSTALLATION.md). Use Start to check your saved export against your own HOLD file. If it differs, keep scheduling off and import the same HOLD file in a new blank scenario.
 - Extract the ZIP and open **Start-migration.html** locally. Use your paid Apify plan and Make account. Create a private, unscheduled identity Task. Use a private Dropbox App Folder and its own isolated ledger.
 - Save /migration-redirect-audit-input.json with redirectMap and observations from your own crawler. Add previousObservations to measure fixes.
 - From **HOLD**, import in a new inactive scenario. Save, reopen and export. Verify all **54 modules** locally before adding credentials. Follow the indicated connections and compare the bound export again.

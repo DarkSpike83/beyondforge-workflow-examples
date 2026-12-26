@@ -23,6 +23,7 @@ Save one stable URL per store. Each check can cost money even if nothing changed
 
 **[Download Merchant Feed Preflight only](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/merchant.zip)** · [SHA-256](../download/SHA256SUMS.txt) · [Classic manual path](../../make/paid-pilots/INSTALL.md)
 
+- [Check installation and recovery](../../make/INSTALLATION.md). Use Start to check your saved export against your own HOLD file. If it differs, keep scheduling off and import the same HOLD file in a new blank scenario.
 - Extract the ZIP and open **Start-merchant.html** locally. Use your paid Apify plan and Make account. Create a private, unscheduled identity Task. Use a separate Make Data Store per shop.
 - Use one direct public Google Shopping XML feed that you control, 1–1,000 unique IDs, serialized input below 4 MB. No credentials in the URL. Keep a separate ledger for each store.
 - From **HOLD**, import in a new inactive scenario. Save, reopen and export. Verify all **62 modules** locally before adding credentials. Follow the indicated connections and compare the bound export again.

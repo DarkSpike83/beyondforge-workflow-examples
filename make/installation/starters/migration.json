@@ -1,0 +1,2435 @@
+{
+  "name": "Audit a website migration redirect map and deliver crawl findings to Dropbox",
+  "flow": [
+    {
+      "id": 1,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "json": "{\"authorization\":\"HOLD\",\"ownerId\":\"\",\"privateTaskId\":\"\",\"privateTaskName\":\"\",\"sourceFile\":\"/migration-redirect-audit-input.json\"}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 250,
+          "y": 0,
+          "name": "Installation settings"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "tlsType": "",
+        "authenticationType": "apiKey"
+      },
+      "filter": {
+        "name": "Confirm private Task and caller",
+        "conditions": [
+          [
+            {
+              "a": "{{1.authorization}}",
+              "b": "ENABLE",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{length(1.ownerId)}}",
+              "b": "17",
+              "o": "number:equal"
+            },
+            {
+              "a": "{{length(1.privateTaskId)}}",
+              "b": "17",
+              "o": "number:equal"
+            },
+            {
+              "a": "{{replace(1.privateTaskName; \"/[^a-z0-9-]/g\"; emptystring)}}",
+              "b": "{{1.privateTaskName}}",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{1.privateTaskName}}",
+              "o": "exist"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "url": "https://api.apify.com/v2/actor-tasks/~{{1.privateTaskName}}",
+        "method": "get",
+        "timeout": "35",
+        "shareCookies": false,
+        "parseResponse": true,
+        "allowRedirects": false,
+        "stopOnHttpError": true,
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 500,
+          "y": 0,
+          "name": "Confirm private Task and caller",
+          "messages": [
+            {
+              "category": "setupreq",
+              "severity": "error",
+              "message": "Credentials: Value must not be empty."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "tlsType": "",
+        "authenticationType": "oAuth"
+      },
+      "filter": {
+        "name": "Read the current business export",
+        "conditions": [
+          [
+            {
+              "a": "{{2.data.data.userId}}",
+              "b": "{{1.ownerId}}",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{2.data.data.id}}",
+              "b": "{{1.privateTaskId}}",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{2.data.data.actId}}",
+              "b": "tZh0FR034Xgdebm3S",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{2.data.data.isPublic}}",
+              "o": "exist"
+            },
+            {
+              "a": "{{2.data.data.name}}",
+              "b": "{{1.privateTaskName}}",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{2.data.data.isPublic}}",
+              "b": false,
+              "o": "boolean:equal"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "url": "https://content.dropboxapi.com/2/files/download",
+        "method": "post",
+        "headers": [
+          {
+            "name": "Dropbox-API-Arg",
+            "value": "{\"path\":\"{{1.sourceFile}}\"}"
+          }
+        ],
+        "timeout": "35",
+        "shareCookies": false,
+        "parseResponse": false,
+        "allowRedirects": false,
+        "stopOnHttpError": true,
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 750,
+          "y": 0,
+          "name": "Read the current business export",
+          "messages": [
+            {
+              "category": "setupreq",
+              "severity": "error",
+              "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "json": "{{toString(3.data)}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1000,
+          "y": 0,
+          "name": "Read custom input"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "tlsType": "",
+        "authenticationType": "oAuth"
+      },
+      "filter": {
+        "name": "Find the verified receipt",
+        "conditions": [
+          [
+            {
+              "a": "{{4.redirectMap}}",
+              "o": "exist"
+            },
+            {
+              "a": "{{4.observations}}",
+              "o": "exist"
+            },
+            {
+              "a": "{{4.demoCase}}",
+              "o": "notexist"
+            },
+            {
+              "a": "{{4.billDemoReport}}",
+              "o": "notexist"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "url": "https://api.dropboxapi.com/2/files/get_metadata",
+        "method": "post",
+        "timeout": "35",
+        "contentType": "json",
+        "inputMethod": "jsonString",
+        "shareCookies": false,
+        "parseResponse": true,
+        "allowRedirects": false,
+        "stopOnHttpError": false,
+        "jsonStringBodyContent": "{\"path\":\"/bf-migration-redirect-audit-{{1.ownerId}}-{{sha256(3.data)}}-receipt.json\"}",
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 1250,
+          "y": 0,
+          "name": "Find the verified receipt",
+          "messages": [
+            {
+              "category": "setupreq",
+              "severity": "error",
+              "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "tlsType": "",
+        "authenticationType": "oAuth"
+      },
+      "mapper": {
+        "url": "https://api.dropboxapi.com/2/files/get_metadata",
+        "method": "post",
+        "timeout": "35",
+        "contentType": "json",
+        "inputMethod": "jsonString",
+        "shareCookies": false,
+        "parseResponse": true,
+        "allowRedirects": false,
+        "stopOnHttpError": false,
+        "jsonStringBodyContent": "{\"path\":\"/bf-migration-redirect-audit-{{1.ownerId}}-{{sha256(3.data)}}-run.txt\"}",
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 0,
+          "name": "Find the reserved run binding",
+          "messages": [
+            {
+              "category": "setupreq",
+              "severity": "error",
+              "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 7,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 1750,
+          "y": 0,
+          "name": "Start, recover or confirm"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 8,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "filter": {
+                "name": "Check deployed Actor",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.statusCode}}",
+                      "b": "409",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{5.data.error_summary}}",
+                      "b": "path/not_found",
+                      "o": "text:startwith"
+                    },
+                    {
+                      "a": "{{6.statusCode}}",
+                      "b": "409",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{6.data.error_summary}}",
+                      "b": "path/not_found",
+                      "o": "text:startwith"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/actors/tZh0FR034Xgdebm3S",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2000,
+                  "y": 0,
+                  "name": "Check deployed Actor",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 9,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "filter": {
+                "name": "Validate the customer export",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{8.data.data.id}}",
+                      "b": "tZh0FR034Xgdebm3S",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{get(8.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "b": "^[A-Za-z0-9]{17}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{get(8.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "b": "^[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{get(get(8.data.data.taggedBuilds; join(add(emptyarray; \"bf1\"; lower(get(8.data.data.taggedBuilds; \"integration-stable.buildId\"))); \"-\")); \"buildId\")}}",
+                      "b": "{{get(8.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{get(get(8.data.data.taggedBuilds; join(add(emptyarray; \"bf1\"; lower(get(8.data.data.taggedBuilds; \"integration-stable.buildId\"))); \"-\")); \"buildNumber\")}}",
+                      "b": "{{get(8.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{8.data.data.actorPermissionLevel}}",
+                      "b": "LIMITED_PERMISSIONS",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{8.data.data.isPublic}}",
+                      "b": true,
+                      "o": "boolean:equal"
+                    },
+                    {
+                      "a": "{{get(first(sort(8.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"pricingModel\")}}",
+                      "b": "PAY_PER_EVENT",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{get(first(sort(8.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"startedAt\")}}",
+                      "b": "{{now}}",
+                      "o": "date:lessorequal"
+                    },
+                    {
+                      "a": "{{length(toArray(get(first(sort(8.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"pricingPerEvent.actorChargeEvents\")))}}",
+                      "b": "1",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{get(first(sort(8.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"pricingPerEvent.actorChargeEvents.migration-audited.eventPriceUsd\")}}",
+                      "b": "2.75",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{ifempty(get(first(sort(8.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"pricingPerEvent.actorChargeEvents.migration-audited.eventTieredPricingUsd\"); \"none\")}}",
+                      "b": "none",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{ifempty(get(first(sort(8.data.data.pricingInfos; \"desc\"; \"startedAt\")); \"isPPEPlatformUsagePaidByUser\"); false)}}",
+                      "b": false,
+                      "o": "boolean:equal"
+                    },
+                    {
+                      "a": "{{8.data.data.name}}",
+                      "b": "migration-redirect-audit",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{8.data.data.username}}",
+                      "b": "beyondforge",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/actors/tZh0FR034Xgdebm3S/validate-input?build={{get(8.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                "method": "post",
+                "timeout": "35",
+                "contentType": "json",
+                "inputMethod": "jsonString",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "jsonStringBodyContent": "{{toString(3.data)}}",
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2250,
+                  "y": 0,
+                  "name": "Validate the customer export",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 10,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "filter": {
+                "name": "Claim the input before charging",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{9.data.valid}}",
+                      "b": true,
+                      "o": "boolean:equal"
+                    },
+                    {
+                      "a": "{{9.statusCode}}",
+                      "b": "200",
+                      "o": "number:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/upload",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/bf-migration-redirect-audit-{{1.ownerId}}-{{sha256(3.data)}}-reserve.txt\",\"mode\":\"add\",\"autorename\":false,\"strict_conflict\":true,\"mute\":true}"
+                  }
+                ],
+                "timeout": "35",
+                "contentType": "custom",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "rawBodyContent": "{{sha256(3.data)}}",
+                "stopOnHttpError": true,
+                "contentTypeValue": "application/octet-stream",
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2500,
+                  "y": 0,
+                  "name": "Claim the input before charging",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 11,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "filter": {
+                "name": "Start one capped audit",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{10.statusCode}}",
+                      "b": "200",
+                      "o": "number:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/actors/tZh0FR034Xgdebm3S/runs?build={{get(8.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}&memory=256&timeout=90&waitForFinish=0&restartOnError=false&forcePermissionLevel=LIMITED_PERMISSIONS&maxTotalChargeUsd=2.75",
+                "method": "post",
+                "timeout": "35",
+                "contentType": "json",
+                "inputMethod": "jsonString",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "jsonStringBodyContent": "{{toString(3.data)}}",
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2750,
+                  "y": 0,
+                  "name": "Start one capped audit",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              },
+              "onerror": [
+                {
+                  "id": 99,
+                  "module": "builtin:Commit",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 24750,
+                      "y": 0,
+                      "name": "Retain reservation for reconciliation"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 12,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "filter": {
+                "name": "Bind the run to this input",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{11.data.data.userId}}",
+                      "b": "{{1.ownerId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{11.data.data.actId}}",
+                      "b": "tZh0FR034Xgdebm3S",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{length(11.data.data.id)}}",
+                      "b": "17",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{11.data.data.buildId}}",
+                      "b": "{{get(8.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{11.data.data.id}}",
+                      "b": "^[A-Za-z0-9]{17}$",
+                      "o": "text:pattern"
+                    },
+                    {
+                      "a": "{{ifempty(11.data.data.buildNumber; get(8.data.data.taggedBuilds; \"integration-stable.buildNumber\"))}}",
+                      "b": "{{get(8.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/upload",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/bf-migration-redirect-audit-{{1.ownerId}}-{{sha256(3.data)}}-run.txt\",\"mode\":\"add\",\"autorename\":false,\"strict_conflict\":true,\"mute\":true}"
+                  }
+                ],
+                "timeout": "35",
+                "contentType": "custom",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "rawBodyContent": "{{11.data.data.id}}~{{get(8.data.data.taggedBuilds; \"integration-stable.buildNumber\")}}~{{get(8.data.data.taggedBuilds; \"integration-stable.buildId\")}}",
+                "stopOnHttpError": true,
+                "contentTypeValue": "application/octet-stream",
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3000,
+                  "y": 0,
+                  "name": "Bind the run to this input",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 21,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/bf-migration-redirect-audit-{{1.ownerId}}-{{sha256(3.data)}}-run.txt\"}"
+                  }
+                ],
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": false,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 5250,
+                  "y": 0,
+                  "name": "Read the persisted run binding",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 22,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "filter": {
+                "name": "Wait for the original run",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{length(get(split(toString(21.data); \"~\"); 1))}}",
+                      "b": "17",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{replace(get(split(toString(21.data); \"~\"); 1); \"/[^a-zA-Z0-9]/g\"; emptystring)}}",
+                      "b": "{{get(split(toString(21.data); \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{toString(21.data)}}",
+                      "b": "^[A-Za-z0-9]{17}(~[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}~[A-Za-z0-9]{17})?$",
+                      "o": "text:pattern"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/actor-runs/{{get(split(toString(21.data); \"~\"); 1)}}?waitForFinish=60",
+                "method": "get",
+                "timeout": "75",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 5500,
+                  "y": 0,
+                  "name": "Wait for the original run",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 40,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "noAuth"
+              },
+              "filter": {
+                "name": "Recover the exact bound run and build · legacy receipts by approved pair only",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{22.data.data.userId}}",
+                      "b": "{{1.ownerId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{22.data.data.actId}}",
+                      "b": "tZh0FR034Xgdebm3S",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{22.data.data.id}}",
+                      "b": "{{get(split(toString(21.data); \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{22.data.data.status}}",
+                      "b": "SUCCEEDED",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{22.data.data.options.maxTotalChargeUsd}}",
+                      "b": "2.75",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{toString(21.data)}}",
+                      "b": "{{22.data.data.id}}~{{22.data.data.buildNumber}}~{{22.data.data.buildId}}",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{22.data.data.userId}}",
+                      "b": "{{1.ownerId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{22.data.data.actId}}",
+                      "b": "tZh0FR034Xgdebm3S",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{22.data.data.id}}",
+                      "b": "{{get(split(toString(21.data); \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{22.data.data.status}}",
+                      "b": "SUCCEEDED",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{22.data.data.buildId}}",
+                      "b": "U6YOm9VaEI1xnJWyV",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{22.data.data.options.maxTotalChargeUsd}}",
+                      "b": "2.75",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{toString(21.data)}}",
+                      "b": "{{22.data.data.id}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{22.data.data.buildNumber}}",
+                      "b": "0.1.1",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/datasets/{{22.data.data.defaultDatasetId}}",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 10000,
+                  "y": 0,
+                  "name": "Check private access to datasets"
+                }
+              }
+            },
+            {
+              "id": 43,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/datasets/{{22.data.data.defaultDatasetId}}",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 10750,
+                  "y": 0,
+                  "name": "Verify storage owner for datasets",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 41,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "noAuth"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/key-value-stores/{{22.data.data.defaultKeyValueStoreId}}",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 10250,
+                  "y": 0,
+                  "name": "Check private access to key-value-stores"
+                }
+              }
+            },
+            {
+              "id": 44,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/key-value-stores/{{22.data.data.defaultKeyValueStoreId}}",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 11000,
+                  "y": 0,
+                  "name": "Verify storage owner for key-value-stores",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 42,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "noAuth"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/request-queues/{{22.data.data.defaultRequestQueueId}}",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 10500,
+                  "y": 0,
+                  "name": "Check private access to request-queues"
+                }
+              }
+            },
+            {
+              "id": 45,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/request-queues/{{22.data.data.defaultRequestQueueId}}",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 11250,
+                  "y": 0,
+                  "name": "Verify storage owner for request-queues",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 23,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "filter": {
+                "name": "Read the Actor completion receipt",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{40.statusCode}}",
+                      "b": "403",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{43.data.data.userId}}",
+                      "b": "{{1.ownerId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{43.data.data.id}}",
+                      "b": "{{22.data.data.defaultDatasetId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{41.statusCode}}",
+                      "b": "403",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{44.data.data.userId}}",
+                      "b": "{{1.ownerId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{44.data.data.id}}",
+                      "b": "{{22.data.data.defaultKeyValueStoreId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{42.statusCode}}",
+                      "b": "403",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{45.data.data.userId}}",
+                      "b": "{{1.ownerId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{45.data.data.id}}",
+                      "b": "{{22.data.data.defaultRequestQueueId}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/key-value-stores/{{22.data.data.defaultKeyValueStoreId}}/records/RUN_SUMMARY",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 5750,
+                  "y": 0,
+                  "name": "Read the Actor completion receipt",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 24,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "filter": {
+                "name": "Retrieve completed report",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{23.data.outcome}}",
+                      "b": "complete",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{23.data.runtimePlan}}",
+                      "b": "paid",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{23.data.outputMode}}",
+                      "b": "audit",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{23.data.eventName}}",
+                      "b": "migration-audited",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{23.data.chargedEvents}}",
+                      "b": "1",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{23.data.deliveredReports}}",
+                      "b": "1",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{length(23.data.reportSha256)}}",
+                      "b": "64",
+                      "o": "number:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/key-value-stores/{{22.data.data.defaultKeyValueStoreId}}/records/REPORT",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": false,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 6000,
+                  "y": 0,
+                  "name": "Retrieve completed report",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 25,
+              "module": "json:ParseJSON",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "json": "{{toString(24.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 6250,
+                  "y": 0,
+                  "name": "Inspect delivered audit"
+                }
+              }
+            },
+            {
+              "id": 26,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "filter": {
+                "name": "Deliver report with conflict protection",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{25.kind}}",
+                      "b": "migration-redirect-audit",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{25.outputMode}}",
+                      "b": "audit",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{25.schemaVersion}}",
+                      "b": "1",
+                      "o": "number:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/upload",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/bf-migration-redirect-audit-{{1.ownerId}}-{{sha256(3.data)}}-report.json\",\"mode\":\"add\",\"autorename\":false,\"strict_conflict\":true,\"mute\":true}"
+                  }
+                ],
+                "timeout": "35",
+                "contentType": "custom",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "rawBodyContent": "{{toBinary(24.data)}}",
+                "stopOnHttpError": true,
+                "contentTypeValue": "application/octet-stream",
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 6500,
+                  "y": 0,
+                  "name": "Deliver report with conflict protection",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 27,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"rev:{{26.data.rev}}\"}"
+                  }
+                ],
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": false,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 6750,
+                  "y": 0,
+                  "name": "Verify the exact delivered revision",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 28,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "filter": {
+                "name": "Commit the delivery receipt",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{sha256(27.data)}}",
+                      "b": "{{sha256(24.data)}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/upload",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/bf-migration-redirect-audit-{{1.ownerId}}-{{sha256(3.data)}}-receipt.json\",\"mode\":\"add\",\"autorename\":false,\"strict_conflict\":true,\"mute\":true}"
+                  }
+                ],
+                "timeout": "35",
+                "contentType": "custom",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "rawBodyContent": "{\"runId\":\"{{get(split(toString(21.data); \"~\"); 1)}}\",\"inputSha256\":\"{{sha256(3.data)}}\",\"fileSha256\":\"{{sha256(27.data)}}\",\"actorReportSha256\":\"{{23.data.reportSha256}}\",\"fileRevision\":\"{{26.data.rev}}\",\"event\":\"migration-audited\",\"nominalUsd\":\"2.75\"}",
+                "stopOnHttpError": true,
+                "contentTypeValue": "application/octet-stream",
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 7000,
+                  "y": 0,
+                  "name": "Commit the delivery receipt",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 29,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"rev:{{28.data.rev}}\"}"
+                  }
+                ],
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": false,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 7250,
+                  "y": 0,
+                  "name": "Reread the saved receipt",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 30,
+              "module": "json:ParseJSON",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "json": "{{toString(29.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 7500,
+                  "y": 0,
+                  "name": "Verify receipt contents"
+                }
+              }
+            },
+            {
+              "id": 31,
+              "module": "util:SetVariable2",
+              "version": 1,
+              "parameters": {},
+              "filter": {
+                "name": "Confirm delivery",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{30.runId}}",
+                      "b": "{{get(split(toString(21.data); \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{30.fileSha256}}",
+                      "b": "{{sha256(27.data)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{30.inputSha256}}",
+                      "b": "{{sha256(3.data)}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "name": "reportSha256",
+                "scope": "roundtrip",
+                "value": "{{sha256(27.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 7750,
+                  "y": 0,
+                  "name": "Confirm delivery"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 56,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "filter": {
+                "name": "Read the persisted run binding",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.statusCode}}",
+                      "b": "409",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{5.data.error_summary}}",
+                      "b": "path/not_found",
+                      "o": "text:startwith"
+                    },
+                    {
+                      "a": "{{6.statusCode}}",
+                      "b": "200",
+                      "o": "number:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/bf-migration-redirect-audit-{{1.ownerId}}-{{sha256(3.data)}}-run.txt\"}"
+                  }
+                ],
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": false,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 14000,
+                  "y": 0,
+                  "name": "Read the persisted run binding",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 57,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "filter": {
+                "name": "Wait for the original run",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{length(get(split(toString(56.data); \"~\"); 1))}}",
+                      "b": "17",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{replace(get(split(toString(56.data); \"~\"); 1); \"/[^a-zA-Z0-9]/g\"; emptystring)}}",
+                      "b": "{{get(split(toString(56.data); \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{toString(56.data)}}",
+                      "b": "^[A-Za-z0-9]{17}(~[0-9]{1,9}[.][0-9]{1,9}[.][0-9]{1,9}~[A-Za-z0-9]{17})?$",
+                      "o": "text:pattern"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/actor-runs/{{get(split(toString(56.data); \"~\"); 1)}}?waitForFinish=60",
+                "method": "get",
+                "timeout": "75",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 14250,
+                  "y": 0,
+                  "name": "Wait for the original run",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 75,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "noAuth"
+              },
+              "filter": {
+                "name": "Recover the exact bound run and build · legacy receipts by approved pair only",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{57.data.data.userId}}",
+                      "b": "{{1.ownerId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{57.data.data.actId}}",
+                      "b": "tZh0FR034Xgdebm3S",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{57.data.data.id}}",
+                      "b": "{{get(split(toString(56.data); \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{57.data.data.status}}",
+                      "b": "SUCCEEDED",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{57.data.data.options.maxTotalChargeUsd}}",
+                      "b": "2.75",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{toString(56.data)}}",
+                      "b": "{{57.data.data.id}}~{{57.data.data.buildNumber}}~{{57.data.data.buildId}}",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{57.data.data.userId}}",
+                      "b": "{{1.ownerId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{57.data.data.actId}}",
+                      "b": "tZh0FR034Xgdebm3S",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{57.data.data.id}}",
+                      "b": "{{get(split(toString(56.data); \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{57.data.data.status}}",
+                      "b": "SUCCEEDED",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{57.data.data.buildId}}",
+                      "b": "U6YOm9VaEI1xnJWyV",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{57.data.data.options.maxTotalChargeUsd}}",
+                      "b": "2.75",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{toString(56.data)}}",
+                      "b": "{{57.data.data.id}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{57.data.data.buildNumber}}",
+                      "b": "0.1.1",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/datasets/{{57.data.data.defaultDatasetId}}",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 18750,
+                  "y": 0,
+                  "name": "Check private access to datasets"
+                }
+              }
+            },
+            {
+              "id": 78,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/datasets/{{57.data.data.defaultDatasetId}}",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 19500,
+                  "y": 0,
+                  "name": "Verify storage owner for datasets",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 76,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "noAuth"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/key-value-stores/{{57.data.data.defaultKeyValueStoreId}}",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 19000,
+                  "y": 0,
+                  "name": "Check private access to key-value-stores"
+                }
+              }
+            },
+            {
+              "id": 79,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/key-value-stores/{{57.data.data.defaultKeyValueStoreId}}",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 19750,
+                  "y": 0,
+                  "name": "Verify storage owner for key-value-stores",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 77,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "noAuth"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/request-queues/{{57.data.data.defaultRequestQueueId}}",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": false,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 19250,
+                  "y": 0,
+                  "name": "Check private access to request-queues"
+                }
+              }
+            },
+            {
+              "id": 80,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/request-queues/{{57.data.data.defaultRequestQueueId}}",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 20000,
+                  "y": 0,
+                  "name": "Verify storage owner for request-queues",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 58,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "filter": {
+                "name": "Read the Actor completion receipt",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{75.statusCode}}",
+                      "b": "403",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{78.data.data.userId}}",
+                      "b": "{{1.ownerId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{78.data.data.id}}",
+                      "b": "{{57.data.data.defaultDatasetId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{76.statusCode}}",
+                      "b": "403",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{79.data.data.userId}}",
+                      "b": "{{1.ownerId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{79.data.data.id}}",
+                      "b": "{{57.data.data.defaultKeyValueStoreId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{77.statusCode}}",
+                      "b": "403",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{80.data.data.userId}}",
+                      "b": "{{1.ownerId}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{80.data.data.id}}",
+                      "b": "{{57.data.data.defaultRequestQueueId}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/key-value-stores/{{57.data.data.defaultKeyValueStoreId}}/records/RUN_SUMMARY",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 14500,
+                  "y": 0,
+                  "name": "Read the Actor completion receipt",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 59,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "apiKey"
+              },
+              "filter": {
+                "name": "Retrieve completed report",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{58.data.outcome}}",
+                      "b": "complete",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{58.data.runtimePlan}}",
+                      "b": "paid",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{58.data.outputMode}}",
+                      "b": "audit",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{58.data.eventName}}",
+                      "b": "migration-audited",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{58.data.chargedEvents}}",
+                      "b": "1",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{58.data.deliveredReports}}",
+                      "b": "1",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{length(58.data.reportSha256)}}",
+                      "b": "64",
+                      "o": "number:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://api.apify.com/v2/key-value-stores/{{57.data.data.defaultKeyValueStoreId}}/records/REPORT",
+                "method": "get",
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": false,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 14750,
+                  "y": 0,
+                  "name": "Retrieve completed report",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "Credentials: Value must not be empty."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 60,
+              "module": "json:ParseJSON",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "json": "{{toString(59.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 15000,
+                  "y": 0,
+                  "name": "Inspect delivered audit"
+                }
+              }
+            },
+            {
+              "id": 61,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "filter": {
+                "name": "Deliver report with conflict protection",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{60.kind}}",
+                      "b": "migration-redirect-audit",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{60.outputMode}}",
+                      "b": "audit",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{60.schemaVersion}}",
+                      "b": "1",
+                      "o": "number:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/upload",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/bf-migration-redirect-audit-{{1.ownerId}}-{{sha256(3.data)}}-report.json\",\"mode\":\"add\",\"autorename\":false,\"strict_conflict\":true,\"mute\":true}"
+                  }
+                ],
+                "timeout": "35",
+                "contentType": "custom",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "rawBodyContent": "{{toBinary(59.data)}}",
+                "stopOnHttpError": true,
+                "contentTypeValue": "application/octet-stream",
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 15250,
+                  "y": 0,
+                  "name": "Deliver report with conflict protection",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 62,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"rev:{{61.data.rev}}\"}"
+                  }
+                ],
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": false,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 15500,
+                  "y": 0,
+                  "name": "Verify the exact delivered revision",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 63,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "filter": {
+                "name": "Commit the delivery receipt",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{sha256(62.data)}}",
+                      "b": "{{sha256(59.data)}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/upload",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/bf-migration-redirect-audit-{{1.ownerId}}-{{sha256(3.data)}}-receipt.json\",\"mode\":\"add\",\"autorename\":false,\"strict_conflict\":true,\"mute\":true}"
+                  }
+                ],
+                "timeout": "35",
+                "contentType": "custom",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": false,
+                "rawBodyContent": "{\"runId\":\"{{get(split(toString(56.data); \"~\"); 1)}}\",\"inputSha256\":\"{{sha256(3.data)}}\",\"fileSha256\":\"{{sha256(62.data)}}\",\"actorReportSha256\":\"{{58.data.reportSha256}}\",\"fileRevision\":\"{{61.data.rev}}\",\"event\":\"migration-audited\",\"nominalUsd\":\"2.75\"}",
+                "stopOnHttpError": true,
+                "contentTypeValue": "application/octet-stream",
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 15750,
+                  "y": 0,
+                  "name": "Commit the delivery receipt",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 64,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"rev:{{63.data.rev}}\"}"
+                  }
+                ],
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": false,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 16000,
+                  "y": 0,
+                  "name": "Reread the saved receipt",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 65,
+              "module": "json:ParseJSON",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "json": "{{toString(64.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 16250,
+                  "y": 0,
+                  "name": "Verify receipt contents"
+                }
+              }
+            },
+            {
+              "id": 66,
+              "module": "util:SetVariable2",
+              "version": 1,
+              "parameters": {},
+              "filter": {
+                "name": "Confirm delivery",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{65.runId}}",
+                      "b": "{{get(split(toString(56.data); \"~\"); 1)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{65.fileSha256}}",
+                      "b": "{{sha256(62.data)}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{65.inputSha256}}",
+                      "b": "{{sha256(3.data)}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "name": "reportSha256",
+                "scope": "roundtrip",
+                "value": "{{sha256(62.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 16500,
+                  "y": 0,
+                  "name": "Confirm delivery"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 90,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "filter": {
+                "name": "Check prior delivery without a new charge",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.statusCode}}",
+                      "b": "200",
+                      "o": "number:equal"
+                    },
+                    {
+                      "a": "{{6.statusCode}}",
+                      "b": "200",
+                      "o": "number:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"/bf-migration-redirect-audit-{{1.ownerId}}-{{sha256(3.data)}}-receipt.json\"}"
+                  }
+                ],
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": false,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 22500,
+                  "y": 0,
+                  "name": "Check prior delivery without a new charge",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 91,
+              "module": "json:ParseJSON",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "json": "{{toString(90.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 22750,
+                  "y": 0,
+                  "name": "Read prior receipt"
+                }
+              }
+            },
+            {
+              "id": 92,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": "",
+                "authenticationType": "oAuth"
+              },
+              "filter": {
+                "name": "Verify previously delivered revision",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{91.event}}",
+                      "b": "migration-audited",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{91.inputSha256}}",
+                      "b": "{{sha256(3.data)}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://content.dropboxapi.com/2/files/download",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Dropbox-API-Arg",
+                    "value": "{\"path\":\"rev:{{91.fileRevision}}\"}"
+                  }
+                ],
+                "timeout": "35",
+                "shareCookies": false,
+                "parseResponse": false,
+                "allowRedirects": false,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 23000,
+                  "y": 0,
+                  "name": "Verify previously delivered revision",
+                  "messages": [
+                    {
+                      "category": "setupreq",
+                      "severity": "error",
+                      "message": "This module doesn't have a connection. Create a connection in the module settings to continue."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 93,
+              "module": "util:SetVariable2",
+              "version": 1,
+              "parameters": {},
+              "filter": {
+                "name": "Confirmed earlier delivery",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{sha256(92.data)}}",
+                      "b": "{{91.fileSha256}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "name": "verified",
+                "scope": "roundtrip",
+                "value": "{{91.runId}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 23250,
+                  "y": 0,
+                  "name": "Confirmed earlier delivery"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 1,
+      "autoCommit": true,
+      "autoCommitTriggerLast": false,
+      "sequential": true,
+      "confidential": true,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "eu1.make.com",
+    "notes": []
+  }
+}

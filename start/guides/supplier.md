@@ -25,6 +25,7 @@ After review use the accepted new list as the next baseline. Keep the two lists 
 
 **[Download Supplier Catalog Reconciliation only](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/supplier.zip)** · [SHA-256](../download/SHA256SUMS.txt) · [Classic manual path](../../make/paid-pilots/INSTALL.md)
 
+- [Check installation and recovery](../../make/INSTALLATION.md). Use Start to check your saved export against your own HOLD file. If it differs, keep scheduling off and import the same HOLD file in a new blank scenario.
 - Extract the ZIP and open **Start-supplier.html** locally. Use your paid Apify plan and Make account. Create a private, unscheduled identity Task. Use a private Dropbox App Folder and its own isolated ledger.
 - Save /supplier-catalog-reconciliation-input.json in the private App Folder. Provide baseline and incoming rows, with consistent SKU, currency, pack and unit.
 - From **HOLD**, import in a new inactive scenario. Save, reopen and export. Verify all **61 modules** locally before adding credentials. Follow the indicated connections and compare the bound export again.

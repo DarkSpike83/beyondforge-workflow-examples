@@ -23,6 +23,7 @@ Compare a genuinely revised dataset. Do not treat groups as an automatic merge. 
 
 **[Download Dataset Duplicate Review only](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/duplicate.zip)** · [SHA-256](../download/SHA256SUMS.txt) · [Classic manual path](../../make/paid-pilots/INSTALL.md)
 
+- [Check installation and recovery](../../make/INSTALLATION.md). Use Start to check your saved export against your own HOLD file. If it differs, keep scheduling off and import the same HOLD file in a new blank scenario.
 - Extract the ZIP and open **Start-duplicate.html** locally. Use your paid Apify plan and Make account. Keep your generated stream name. Use a private Dropbox App Folder and a dedicated Make Data Store.
 - Use /STREAM-stock.csv with sku,qty and 1–1,000 rows. Review the HTML and the detailed groups in Apify. Use the installer to check the file. CSV and measurement, snapshot, review and file-list objects in this kit must fit 120,000 bytes.
 - From **HOLD**, import in a new inactive scenario. Save, reopen and export. Verify all **41 modules** locally before adding credentials. Follow the indicated connections and compare the bound export again.

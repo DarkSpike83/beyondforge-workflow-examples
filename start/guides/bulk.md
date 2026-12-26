@@ -21,6 +21,7 @@ Include an earlier inventory if available. A repeated file list alone does not t
 
 **[Download Bulk File Downloader only](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/bulk.zip)** · [SHA-256](../download/SHA256SUMS.txt) · [Classic manual path](../../make/paid-pilots/INSTALL.md)
 
+- [Check installation and recovery](../../make/INSTALLATION.md). Use Start to check your saved export against your own HOLD file. If it differs, keep scheduling off and import the same HOLD file in a new blank scenario.
 - Extract the ZIP and open **Start-bulk.html** locally. Use your paid Apify plan and Make account. Keep your generated stream name. Use a private Dropbox App Folder and a dedicated Make Data Store.
 - Place /STREAM-files.json with site, files and rightsConfirmed in the App Folder. Use up to 50 direct HTTPS files, 4 MB per file and 20 MB overall. Use the installer to check the file. CSV and measurement, snapshot, review and file-list objects in this kit must fit 120,000 bytes.
 - From **HOLD**, import in a new inactive scenario. Save, reopen and export. Verify all **40 modules** locally before adding credentials. Follow the indicated connections and compare the bound export again.

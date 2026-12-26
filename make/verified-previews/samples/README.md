@@ -1,5 +1,7 @@
 # Try a verified file delivery in Make
 
+> **Check your edition first.** [Installation and recovery](../../INSTALLATION.md). A blank template can be checked and repaired offline before you connect services. For a tailored file keep the matching installer and your original settings. Never replace a connected scenario with a blank file or reset the ledger to retry a job.
+
 Download one example to see a business decision and a file in your private Dropbox App Folder. The inputs are built in. There is no live crawl, account sync or subscription. Each scenario checks the Actor version, report price, private storage, event counts, file manifest and the exact bytes read back from Dropbox.
 
 **Checking a download yourself?** For catalog validation, Google Play reviews and CRM phone imports, compare the SHA-256 of `review.html` with `reviewSha256` in `RUN_SUMMARY` from the same run. The same check applies to the optional HTML view for responsive images. Check the delivered ZIP and other listed data files against `MANIFEST`. If a hash differs, keep the scenario off and reconcile the existing delivery before trying again.

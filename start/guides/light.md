@@ -21,6 +21,7 @@ Export fresh measurements from your own CI after deployment. Include comparable 
 
 **[Download Lighthouse Performance Budget Audit only](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/light.zip)** · [SHA-256](../download/SHA256SUMS.txt) · [Classic manual path](../../make/paid-pilots/INSTALL.md)
 
+- [Check installation and recovery](../../make/INSTALLATION.md). Use Start to check your saved export against your own HOLD file. If it differs, keep scheduling off and import the same HOLD file in a new blank scenario.
 - Extract the ZIP and open **Start-light.html** locally. Use your paid Apify plan and Make account. Keep your generated stream name. Use a private Dropbox App Folder and a dedicated Make Data Store.
 - Place current measurements in /STREAM-lighthouse.json. Up to 50 page/device pairs and 150 measurements, subject to the 120,000-byte input limit. Use the installer to check the file. CSV and measurement, snapshot, review and file-list objects in this kit must fit 120,000 bytes.
 - From **HOLD**, import in a new inactive scenario. Save, reopen and export. Verify all **40 modules** locally before adding credentials. Follow the indicated connections and compare the bound export again.

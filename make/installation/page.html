@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPT_DIGEST'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Install and check Make workflows · BeyondForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142c3d;background:#eef4f7;font:17px/1.5 system-ui,sans-serif}
+header{background:#102e41;color:white;border-bottom:5px solid #35c3af;padding:28px 0}
+main,header div{width:min(900px,92%);margin:auto}strong,b{font-weight:700}
+h1,h2,p{margin:0 0 .7em}h1{font-size:clamp(28px,5vw,39px);line-height:1.13;margin-top:8px}h2{font-size:22px}
+header b,header small{color:#92f2de;letter-spacing:1px}header p{max-width:720px}
+section,details{margin:20px auto;background:#fff;padding:clamp(15px,3vw,30px);box-shadow:0 4px 16px #11354b0d;border:1px solid #d6e3ea;border-radius:14px}
+label,summary{display:block;font-weight:650}summary{cursor:pointer;display:list-item}
+input,select,button{font:inherit;max-width:100%;margin:8px 0 12px;border-radius:7px;padding:12px;border:1px solid #698895;color:inherit;background:white}
+input,select{width:100%;min-height:48px}button{background:#075c55;color:white;cursor:pointer;font-weight:600;border:0}
+button:disabled{background:#526976;cursor:default}#clear{color:#174357;background:#e8f1f5}
+:focus-visible{outline:3px solid #ad4516;outline-offset:3px}
+#panel:not(:empty){overflow-wrap:anywhere}#panel.stop,.repair,.pass{padding:14px;background:#fff3dc;border-left:5px solid #ba6300}
+#panel.stop{background:#fff0ef;border-color:#ad2c20}.pass{background:#def7ee;border-color:#04725c}
+table{width:100%;border-collapse:collapse;font-size:.92em}td{padding:8px 3px;border-top:1px solid #bacbd4}td+td{text-align:right;font-weight:600}.attention{color:#834201}li{margin:7px 0}ol{padding-left:22px}small{font-size:.92em}
+</style></head>
+<body><header><div><b>BEYONDFORGE &nbsp; / &nbsp; MAKE</b><h1>Install a safe starting copy</h1>
+<p>Keep Make inactive. Start with a blank workflow or check a gallery export before adding connections or data.</p>
+<small>Offline · No sign-in · No upload</small></div></header>
+<main><noscript>Enable JavaScript locally in a current desktop browser. Do not activate an unchecked copy.</noscript>
+<section><h2>1 &nbsp; Choose an original</h2>
+<p>Skip the gallery. If you already have its blank export, go straight to step 2. For a personalized paid kit, use its own installer.</p>
+<label for="pick">Product and template number</label><select autocomplete="off" id="pick"><option value="">Select a workflow</option></select>
+<p id="cap" aria-live="polite"></p><button id="original" disabled>Download original blueprint</button>
+<p id="notice" role="status"></p><ol><li>Create an empty Make scenario. Leave scheduling off.</li><li>Choose <b>More → Import blueprint</b>. Select the downloaded JSON. Keep HOLD or both job switches off.</li><li>Save, close and reopen. Choose <b>More → Export blueprint</b>.</li></ol></section>
+<section><h2>2 &nbsp; Check your saved copy</h2>
+<p>Use only a fresh, unconnected export. Keep the original file. Never select live credentials, private records or customer data.</p>
+<label for="source">Make export (.json)</label><input id="source" type="file" autocomplete="off" accept=".json,application/json">
+<div id="panel"><b id="product"></b><p id="result" role="status"></p><p id="price"></p>
+<button id="repair" hidden>Download corrected blueprint</button>
+<table hidden id="list" aria-label="Required settings"><tbody id="rows"></tbody></table></div>
+<button id="clear">Clear check</button>
+<p>If repair is offered, import the corrected file in another empty inactive scenario. Save, reopen and check its export again. Never run both copies.</p></section>
+<section><h2>3 &nbsp; Connect only after a match</h2>
+<p><a rel="noopener noreferrer" target="_blank" href="https://github.com/DarkSpike83/beyondforge-workflow-examples/blob/main/make/INSTALLATION.md#find-your-guide">Find your guide online</a> by number. Check all settings in Make after connecting. Test one synthetic input, verify delivery and receipts, then check duplicate protection using your guide. Never restart an uncertain job or change the file or date for recovery. Review costs before opting in to paid work.</p>
+<p>The checker cannot inspect your Make account or prevent activation. A match covers this file only. It does not certify permissions, live prices or delivery.</p></section>
+<details><summary>Already connected or customized?</summary><p>Keep the original ledger and run references. Review settings in Make using the <a href="https://github.com/DarkSpike83/beyondforge-workflow-examples/blob/main/make/STABLE.md#already-installed" rel="noopener noreferrer" target="_blank">in-place guide online</a>. Never upload a connected export or replace a working scenario with a blank copy.</p></details>
+<details lang="it"><summary>Guida rapida in italiano</summary><p>Scarica il modello dal primo riquadro. Importalo in uno scenario vuoto e inattivo. Salva, riapri, esporta e controlla nel secondo riquadro. Se serve, scarica la copia corretta e ripeti la verifica dopo l’importazione in un altro scenario vuoto. Collega i servizi solo quando leggi “Ready to configure”. Per uno scenario già collegato verifica le opzioni direttamente in Make. Non inserire qui dati privati.</p></details>
+</main><script>INSTALLATION_CODE</script></body></html>

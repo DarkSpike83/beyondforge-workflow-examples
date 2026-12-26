@@ -27,6 +27,14 @@ def routes(o):
     elif isinstance(o,dict):
         for v in list(o.values()):yield from routes(v)
 def generate(actor,source,dest,profiles):
+    graphs=_configured(actor,source,dest,profiles)
+    if actor in {'supplier','migration','rss','pdf','html','json'}:
+        policy=json.loads((HERE/'make-bases'/'installation.profile').read_bytes())['expected']
+        for doc in graphs.values():
+            if json.dumps(doc['metadata']['scenario'],sort_keys=True)!=json.dumps(policy,sort_keys=True):
+                raise ValueError('Unexpected scenario settings. Keep the installation inactive.')
+    return graphs
+def _configured(actor,source,dest,profiles):
     six={'supplier','migration','rss','pdf','html','json'}
     if actor not in six or dest!='google':
         return _generate(actor,source,dest,profiles)

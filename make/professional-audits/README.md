@@ -1,12 +1,14 @@
 # Professional audits with Make and Dropbox
 
+> **Before connecting** · [Download the offline checker](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/make/check-installation.html). Choose 25894 to get the original. Import into an empty inactive scenario. Save, reopen and check the exported file. If offered, download the corrected copy and repeat in a new blank scenario. Keep any unverified copy off. [After connecting](../INSTALLATION.md#after-connecting).
+
 > **Existing installation?** [Keep your ledger and finish pending jobs safely](../STABLE.md). New jobs check a tested integration release, which can differ from the latest Store documentation. Keep scheduling off until checks pass.
 
-**Supplier 0.2.5 · direct import recommended.** Use [the current JSON](supplier-catalog-reconciliation.json) instead of starting from gallery 25894. Buying teams can check which SKUs changed price, disappeared, ran out or returned before a reorder. Supply the previous and current export from the same supplier. Confirm the currency, pack sizes and report before placing an order.
+**Supplier 0.2.5 · direct import recommended.** Use [the current JSON](supplier-catalog-reconciliation.json) or get the original for template 25894 in the offline tool. Older copies can still check a different release. Buying teams can check which SKUs changed price, disappeared, ran out or returned before a reorder. Supply the previous and current export from the same supplier. Confirm the currency, pack sizes and report before placing an order.
 
 Keep one writer and the same private App Folder for every revision. Before migrating, stop the schedule, preserve reservations and recover outstanding jobs first. An existing binding may read its exact 0.2.4 build. New starts use 0.2.5. Replacing the complete input with a new pair can purchase another report. Switch scheduling off and return authorization to HOLD to stop.
 
-**Supplier installation check** · Download the [offline checker](../check-installation.html). Before entering settings or connecting services, save the inactive scenario, reopen it and check its blueprint export. Gallery copies can reset privacy, ordering, error count and commit order. If any check fails, import the [original Supplier blueprint](supplier-catalog-reconciliation.json) directly into an empty scenario and check again. Leave it on HOLD until verified. The checker does not cover Migration.
+**Supplier installation check** · Download the [offline checker](../check-installation.html). Before entering settings or connecting services, save the inactive scenario, reopen it and check its blueprint export. Gallery copies can reset privacy, ordering, error count and commit order. If any check fails, import the [original Supplier blueprint](supplier-catalog-reconciliation.json) directly into an empty scenario and check again. Leave it on HOLD until verified. For Migration choose its own entry in the same checker.
 
 | Workflow | Supply one JSON export | Receive | Apify event per completed report |
 |---|---|---|---|

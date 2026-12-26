@@ -1,5 +1,7 @@
 # Verify a download or build a kit
 
+> **Use the check in your own kit for a personalized file.** Keep all choices unchanged. [Blank template check and recovery](../make/INSTALLATION.md).
+
 Download one ZIP from the [catalog](README.md). Compare its SHA-256 with [the list for the same revision](download/SHA256SUMS.txt). Use a trusted repository copy. A checksum stored alongside a file checks consistency, not publisher identity. A browser cannot check its own authenticity. If versions differ, get one complete revision and check again.
 
 On Windows use Get-FileHash with SHA256. On macOS use shasum -a 256. Extract the ZIP and open the one HTML document. Use a current desktop browser. It checks the embedded Make source against the original release fingerprint. No website account or server is needed to prepare files. Browser clipboard permissions vary. If copying is blocked use the selected text.

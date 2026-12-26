@@ -1,5 +1,7 @@
 # Make workflows for ecommerce, files and reporting
 
+> **New Make installation?** [Download the offline installation checker](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/make/check-installation.html) and open the HTML file on your computer. Choose your template, download its original and import into a blank, inactive scenario. Save, reopen and check its export before connecting anything. No JSON editing. [Already connected?](STABLE.md#already-installed)
+
 > **Existing installation?** [Keep your ledger and finish pending jobs safely](STABLE.md). New jobs check a tested integration release, which can differ from the latest Store documentation. Keep scheduling off until checks pass.
 
 > **Choose a result, then choose your route.** For one job, start on Apify. For repeat work choose an individual Make kit with the blueprint inside, a native schedule, n8n where available, or the API. [All 21 guides](../start/README.md) · [Download all 14 controlled Make pilots](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/BeyondForge.zip) · [Costs and scheduling](../start/REPEAT.md) · [Italiano](../start/ITALIANO.md)
@@ -8,7 +10,7 @@
 
 ## Start with a verified direct download
 
-**Before connecting accounts, use the direct files below for these three workflows.** The Make gallery editions 25899, 25894 and 25895 still check an earlier build and can stop before starting a new job. Existing users should keep the old ledger and finish outstanding work first.
+**The current links for Merchant 25899, Supplier 25894 and Invoice OCR 25895 check the tested releases below.** A copy you saved earlier can still check a different build. Keep its ledger and recover open work before an optional migration. A template link does not update installed copies.
 
 | Your next decision | Direct Make guide | Apify event limit per run |
 |---|---|---:|
@@ -16,11 +18,11 @@
 | Compare the previous and current price lists from one supplier | [Supplier 0.2.5 · professional report](professional-audits/README.md) | $0.85 |
 | Flag a line that fails invoice arithmetic | [Invoice OCR 0.3.9 · one PNG preview](verified-previews/README.md) | $0.12 ceiling, no report fee expected in preview |
 
-Download the original JSON and the [offline checker](check-installation.html). Save an empty, inactive copy in Make, reopen it and check the untouched export before adding data. Make credits and separate platform costs can apply. These references were checked on 24 December 2026.
+Download the original JSON and the [offline checker](check-installation.html). Save an empty, inactive copy in Make, reopen it and check the untouched export before adding data. Make credits and separate platform costs can apply. The starter files and installation settings were checked on 26 December 2026.
 
 ## Turn a private export into a checked delivery
 
-Pick the decision you need. Open the link in Make, sign in and create a private copy. You may see a browser check first. These direct links are available while library review is pending. **Keep the copy inactive and unconnected until you complete the installation check below.**
+For a new installation use the offline tool above. The links below also let you explore the templates in Make while library review is pending. A private copy made from a template can reset privacy, ordering, error and commit settings, even if the original looks correct. Keep that copy inactive and unconnected.
 
 | Decision and Make link | Sample input file | Private delivery | Make credits first / same file | Apify event cap (USD) |
 |---|---|---|---:|---:|
@@ -31,27 +33,37 @@ Pick the decision you need. Open the link in Make, sign in and create a private 
 | [Check US phone formats and duplicate contacts](https://www.make.com/en/integration/25977-format-us-phone-numbers-and-review-duplicate-crm-contacts-in-dropbox?templatePublicId=25977) | `catalog01-contacts.csv` | HTML import review | 37 / 7 | 0.09 |
 | [Compare Greenhouse posting snapshots](https://www.make.com/en/integration/25978-compare-greenhouse-job-board-snapshots-and-save-posting-changes-in-dropbox?templatePublicId=25978) | `catalog01-board.json` | CSV of posting changes | 35 / 8 | 0.15 |
 | [Verify downloads and package changed files](https://www.make.com/en/integration/25979-verify-a-bulk-file-download-and-deliver-a-zip-of-changed-files-to-dropbox?templatePublicId=25979) | `catalog01-files.json` | ZIP of files | 37 / 8 | 0.09 |
+| [Review stock quantities](https://www.make.com/en/integration/25982-validate-stock-csv-quantities-and-quarantine-invalid-rows-in-dropbox?templatePublicId=25982) | `catalog01-stock.csv` | HTML review | 37 / — | 0.39 |
+| [Review duplicate SKUs](https://www.make.com/en/integration/25983-check-csv-duplicates-by-sku-and-hold-conflicting-stock-rows-in-dropbox?templatePublicId=25983) | `catalog02-stock.csv` | HTML review | 37 / — | 0.99 |
+
+A dash means no repeat measurement is quoted here. Use separate streams for the two stock checks. For a synthetic first check, save the following as UTF-8 CSV using the name for the selected template. Check quantities in the first workflow. In Duplicate Review, inspect the repeated BZ2 and the conflicting CC3 before importing.
+
+```csv
+sku,qty
+AX1,6
+BZ2,3
+BZ2,3
+CC3,5
+CC3,9
+```
 
 These are measured examples. The previews request zero paid report events. The cap bounds Actor charges per run. Make credits, Apify resources and storage still apply. Timing and recovery can change usage. Use an authorized sample first. For larger jobs, check the selected Actor's professional limits and pricing separately.
 
 ### Check the installation before connecting accounts
 
-1. Save a blank, inactive installation, reopen it and export its blueprint locally. Keep a clean copy. **Make can reset four settings when creating a scenario from a template.** Leave scheduling off. Never share a configured export.
-2. In scenario settings enable **Data is confidential** and **Sequential processing**. Disable **Commit trigger last**. Set **Consecutive errors** to **1**. Confirm that auto commit is on and data loss, incomplete execution storage and automatic retries are off.
-3. Save, reopen and export again. Check the values below in `metadata.scenario`. If Make resets them, edit only the four affected values in a local copy of the clean export. Import into an empty inactive scenario, save, reopen and export again. Compare modules, mappings, filters and routes with the first export. **Stop on any remaining mismatch.** Repeat the settings check after binding your services.
+1. Choose your template in the offline tool. Download the original and **Import blueprint** into a new inactive scenario. Leave all accounts disconnected.
+2. Save, reopen in Edit and export the blueprint. Check that file locally. **Ready to configure** means the file matches the reference. If Make says **Save anyway**, continue only for expected empty connections, data stores or structures in a blank copy.
+3. **Settings need repair** means the tool recognizes the file. Download the corrected blueprint and repeat steps 1 and 2 in another empty scenario. For any other warning leave that copy off. Never copy a connected file into a fresh scenario to bypass a warning.
+4. Bind only the resources in your product guide. [Review the settings](INSTALLATION.md#after-connecting) again. Keep scheduling off until a synthetic test, its receipt and duplicate protection have been checked. The tool cannot start or change a Make scenario.
 
-```json
-{"confidential":true,"sequential":true,"autoCommitTriggerLast":false,"maxErrors":1,
- "autoCommit":true,"dlq":false,"dataloss":false,"freshVariables":false,"roundtrips":1}
-```
+**SKU image handoff** has its own [setup, sample and recovery guide](product-image-preview/README.md).
 
-**SKU image handoff** uses its own [setup, sample and recovery guide](product-image-preview/README.md). Use that guide for the first row. The [offline checker](check-installation.html) covers the original SKU blueprint and earlier downloadable editions. Use the export comparison above for the six new file inputs.
 
-### Connect one file input for the other six rows
+### Connect one file input for the other eight rows
 
 1. Choose a private Dropbox App Folder. Put the complete file at its root. The full filename includes your stream prefix even if Make shows only the suffix. For example, stream `catalog01` reads `catalog01-contacts.csv`. Use a separate stream per feed and one writer. Each input must stay in place until the receipt is saved.
 2. Bind every record module to one private Make Data Store with text fields `decision`, `operationKey`, `runRef` and a numeric field `expected`. Keep the records across runs and watch available space.
-3. Connect the three Dropbox file requests to your App Folder OAuth connection limited to `content.dropboxapi.com` with file read and write access. For authenticated Apify requests use a restricted HTTP credential limited to `api.apify.com`, with Read and Run on the selected Actor and access to its runs' default storage. Set the Authorization header with the Bearer prefix once in the credential manager. Keep the three anonymous storage checks unauthenticated. Require private default storage.
+3. Connect the Dropbox file requests to your App Folder OAuth connection limited to `content.dropboxapi.com` with file read and write access. For authenticated Apify requests use a restricted HTTP credential limited to `api.apify.com`, with Read and Run on the selected Actor and access to its runs' default storage. Set the Authorization header with the Bearer prefix once in the credential manager. Keep the three anonymous storage checks unauthenticated. Require private default storage.
 4. Open the first setup module. Enter your 17-character Apify owner ID as `owner`, a unique `stream` of 8–32 lowercase letters and digits starting with a letter, and the last permitted UTC day as a number in `untilUTC` (YYYYMMDD). For downloads, also set `host` to the exact authorized domain. Keep secrets out of this module.
 5. Check prices and permissions. Only if you have the rights to process the input, set `authorized` to `YES` and change `access` from `HOLD` to `PREVIEW`. Run once. Look for a file beginning with your stream and `-preview-` followed by the run ID. Confirm the verified delivery record and return to idle before choosing a schedule.
 
@@ -378,7 +390,7 @@ A-3,202-555-0101
 
 ## Earlier downloads and the Merchant feed validator
 
-**Installing from the Make gallery?** [Check a saved, unconfigured installation offline](check-installation.html) before connecting data. Download the HTML file and open it locally. Supports 15 unconfigured editions including [three feed and file workflows](customer-automations/direct/README.md), [seven sample deliveries](verified-previews/samples/README.md), [SKU image handoff](product-image-preview/README.md), [Supplier](professional-audits/README.md) and [three previews](verified-previews/README.md).
+**Installation coverage** · The [offline checker](check-installation.html) includes 19 original Make starters, including the seven [file examples](verified-previews/samples/README.md). It also recognizes supported untouched direct files, the standalone receipt and the 14 unconfigured [paid pilots](paid-pilots/README.md). A tailored file needs its own installer. [What the check covers](INSTALLATION.md).
 
 For a first run with synthetic data, [try invoice review, product price tracking or RAG updates in Make](verified-previews/README.md). Generate a private blueprint offline and verify the result in your own account. The preview has no report event fee. Platform usage still applies.
 

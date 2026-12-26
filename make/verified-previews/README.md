@@ -1,12 +1,14 @@
 # Try invoice review, product prices or website changes in Make
 
+> **Before connecting** · [Download the offline checker](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/make/check-installation.html). Choose 25895 to get the original. Import into an empty inactive scenario. Save, reopen and check the exported file. If offered, download the corrected copy and repeat in a new blank scenario. Keep any unverified copy off. [After connecting](../INSTALLATION.md#after-connecting).
+
 > **Existing installation?** [Keep your ledger and finish pending jobs safely](../STABLE.md). New jobs check a tested integration release, which can differ from the latest Store documentation. Keep scheduling off until checks pass.
 
-**Invoice OCR 0.3.9 · direct import recommended.** [Download the clean preview](ocr.json) for a one-image test. Gallery 25895 checks an earlier build. Use [the offline setup page](setup.html) only for a separate, personalized preview. A generated export contains your own settings and will differ from the clean template. No paid upgrade is enabled by the preview.
+**Invoice OCR 0.3.9 · direct import recommended.** [Download the clean preview](ocr.json) for a one-image test. The current template 25895 uses this release. Previously saved copies keep their original checks. Use [the offline setup page](setup.html) only for a separate, personalized preview. A generated export contains your own settings and will differ from the clean template. No paid upgrade is enabled by the preview.
 
 **OCR privacy check.** Set general resource access to Restricted in the Apify account that runs the preview. Keep sharing off. For each dataset, request queue and key-value store, the preview checks the owner and the exact storage ID from that run. It accepts an explicit restriction or the inherited account setting only if an anonymous request returns HTTP 403 for each resource. Leave the three anonymous checks unconnected. If any check fails, keep scheduling off, review access and resume the same run with the same installation name. Do not start a second job.
 
-Before migrating, turn off the timer and preserve the original ledger, stream and input. Close pending jobs on the existing installation. The direct reader can also verify a bound 0.3.8 run when the build ID matches. For another authorized scan use a new file revision after the first receipt has been confirmed. Stop the schedule before changing any connection.
+If you choose to migrate, turn off the timer and preserve the original ledger, stream and input. Close pending jobs on the existing installation. The direct reader can also verify a bound 0.3.8 run when the build ID matches. For another authorized scan use a new file revision after the first receipt has been confirmed. Stop the schedule before changing any connection.
 
 [Explore seven more sample deliveries](samples/README.md) for catalog quality, file changes, release checks, reviews, CRM imports, responsive images and job boards.
 
