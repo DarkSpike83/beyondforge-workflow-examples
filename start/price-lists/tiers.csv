@@ -1,0 +1,8 @@
+list,sku,qty,unit,currency,price
+EU,00047,1,ea,EUR,10.99
+EU,47,1,ea,EUR,12.80
+EU,00047,10,ea,EUR,8.50
+EU,00047,1,box,EUR,88
+US,00047,1,ea,USD,12.80
+EU,B,1,ea,EUR,10
+EU,B,1,ea,EUR,12

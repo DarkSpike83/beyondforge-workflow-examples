@@ -107,6 +107,7 @@ for k in [None]+list(cat):
 output('download/SHA256SUMS.txt','\n'.join(sums)+'\n')
 index=["# What would you like to do?",
 f"**[Download the offline chooser and all 14 Make pilots]({raw}BeyondForge.zip)** · [Check downloads](download/SHA256SUMS.txt) · [Italiano](ITALIANO.md)",
+"**Checking supplier prices?** [Try six rows in the offline price list kit](price-lists/README.md). Choose a CSV validator, conflict review or both. Each report is a separate choice.",
 "**For one job**, open the guide for the result you need. Use your own Apify account. No Make, Dropbox or coding needed on the direct route. See input limits and preview charges before starting. **For a repeating job**, compare native scheduling, Make, n8n and [API or Python](REPEAT.md).",
 "**Prefer a single Make kit?** Download one ZIP below, extract it and open Start in your browser. The blueprint is already inside. Setup runs locally. A configured scenario can spend money. Controlled pilots have no verified independent paid delivery yet. Use a computer for installation. [Keep an existing setup](../make/paid-pilots/README.md).",
 "**Make installation** · [Get the original or repair a blank template](../make/INSTALLATION.md). For personalized kits use the check inside Start. Never put a configured export into the blank template checker.",
@@ -141,6 +142,11 @@ for k in products:
 
 {p['repeat']} [Decide whether to schedule and set a budget](../REPEAT.md). One direct start and a Make start are separate jobs. Use one route per source.
 """
+    if k in ('quality','duplicate','supplier'):
+        tip={'quality':'A valid price can still conflict with another row. Check the same SKU twice, with a different price.',
+             'duplicate':'Two prices can both be right. Compare by list, SKU, quantity, unit and currency when terms vary.',
+             'supplier':'Comparing two revisions? Resolve conflicting prices within each list first. Keep stock fields in the original file.'}[k]
+        text=text.replace('## Start with one job',tip+" [Try the price list kit](../price-lists/README.md). Each check is optional.\n\n## Start with one job")
     if k=='knowledge':
         example=r"""## Which sections need fresh embeddings?
 
@@ -235,4 +241,25 @@ index+=["**Budgets** · Prices above are event rates, not account-wide caps. A p
 "**Existing users** · [All Make options](../make/README.md) · [n8n portfolio](../n8n/portfolio/README.md) · [Installation](../make/paid-pilots/INSTALL.md) · [Recovery](../make/paid-pilots/RECOVERY.md). On hold means keep the integration off. API only means no dedicated n8n kit here.",
 "Kit "+release+" · [Build and verify](VERIFY.md). Downloads are local guides and setup tools. Processing uses your Apify account."]
 output('README.md','\n\n'.join(index)+'\n')
+# A standalone price list helper. Keep the existing Make downloads byte-stable.
+folder=here/'price-lists'
+tool=read(folder/'Price-list-check.html')
+bundle={'Price-list-check.html':tool,'README.md':read(folder/'README.md'),'LICENSE':read(repo/'LICENSE')}
+for key in ('basic','tiers'):
+    sample=re.search(r"^const "+key+r"='([^']+)';$", tool, re.M)
+    if not sample:
+        raise ValueError(f'Missing price list example {key}')
+    bundle[key+'.csv']=json.loads('"'+sample[1]+'"')
+    output('price-lists/'+key+'.csv',bundle[key+'.csv'])
+kit=io.BytesIO()
+with zipfile.ZipFile(kit,'w',compression=zipfile.ZIP_STORED) as out:
+    for name,value in sorted(bundle.items()):
+        member=zipfile.ZipInfo(name,(2026,12,27,0,0,0))
+        member.create_system=3
+        member.external_attr=0o100644<<16
+        out.writestr(member,value.encode('utf-8'))
+output('price-lists/Price-list-check.zip',kit.getvalue())
+sigs={name:sha(content.encode('utf-8')) for name,content in bundle.items() if name!='LICENSE'}
+sigs['Price-list-check.zip']=sha(kit.getvalue())
+output('price-lists/SHA256SUMS',''.join(f'{v}  {k}\n' for k,v in sorted(sigs.items())))
 print('OK',len(products),'products',len(sums),'downloads',len(cat),'original blueprints')

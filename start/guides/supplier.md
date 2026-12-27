@@ -4,6 +4,8 @@
 
 [Open on Apify](https://apify.com/beyondforge/supplier-catalog-reconciliation) · [All 21 guides](../README.md) · [API, Python & scheduling](../REPEAT.md)
 
+Comparing two revisions? Resolve conflicting prices within each list first. Keep stock fields in the original file. [Try the price list kit](../price-lists/README.md). Each check is optional.
+
 ## Start with one job
 
 **Look for these fields in Input** · 1 · Previous price list · 2 · New price list · 3 · Allow reading both lists

@@ -4,6 +4,8 @@
 
 [Open on Apify](https://apify.com/beyondforge/dataset-duplicate-review) · [All 21 guides](../README.md) · [API, Python & scheduling](../REPEAT.md)
 
+Two prices can both be right. Compare by list, SKU, quantity, unit and currency when terms vary. [Try the price list kit](../price-lists/README.md). Each check is optional.
+
 ## Start with one job
 
 **Look for these fields in Input** · 1 · One to four CSV files · 2 · Allow reading your upload storage · 3 · I have permission to process these files

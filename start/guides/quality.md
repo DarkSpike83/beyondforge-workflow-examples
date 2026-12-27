@@ -4,6 +4,8 @@
 
 [Open on Apify](https://apify.com/beyondforge/dataset-quality-gate-for-csv-and-json) · [All 21 guides](../README.md) · [API, Python & scheduling](../REPEAT.md)
 
+A valid price can still conflict with another row. Check the same SKU twice, with a different price. [Try the price list kit](../price-lists/README.md). Each check is optional.
+
 ## Which route fits your stock file?
 
 **Missing SKUs or quantities like “bad”?** Use the [direct CSV validator on Apify](https://apify.com/beyondforge/dataset-quality-gate-for-csv-and-json) with explicit rules. A readable rectangular CSV can then produce a list of problem rows. A broken header or inconsistent column count can stop the file.

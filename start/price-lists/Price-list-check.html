@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lTPQCqe/53OaPn1QLW5rjpOrmfyOR5cve3Jb2ONRpq8='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Check a price list before import · BeyondForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153039;background:#f2f6f5;font:16px/1.53 system-ui,sans-serif}
+main,header>div{max-width:1030px;margin:auto;padding:20px}header{background:#0b303c;color:white;border-top:5px solid #5ae1b8}
+header>div{padding-block:26px}header p{max-width:44em;margin:4px 0;color:#d4ede8}h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.13;margin:14px 0}
+h2{font-size:1.17rem;margin:0 0 9px}p{margin:8px 0}label{display:block;margin:10px 0;font-weight:550}
+button,select,input,textarea{font:inherit;max-width:100%}input[type=checkbox]{width:1.12em;height:1.12em;vertical-align:middle;accent-color:#086958}
+select,input[type=file],textarea{display:block;width:100%;margin-top:5px;padding:8px;background:#fbfefe;border-radius:6px;border:1px solid #799795;color:#0b303c}
+textarea{white-space:pre;overflow:auto;font:14px/1.5 ui-monospace,monospace;resize:vertical;min-height:145px}button{background:#006854;color:white;border:1px solid #006854;font-weight:650;border-radius:8px;cursor:pointer;padding:9px 14px;margin:5px 6px 5px 0}
+:focus-visible{outline:3px solid #df8628;outline-offset:3px}button.alt{background:white;color:#135b54}
+button:disabled{background:#e5eceb;color:#536969;border-color:#bacbc9;cursor:default}
+strong{font-variant-numeric:tabular-nums}a{color:#006452;font-weight:600}small{display:block;color:#385761;font-size:.91rem}
+section,aside{border-radius:11px;padding:19px;border:1px solid #cddcd9;background:white;margin:0 0 15px;min-width:0}
+.columns{display:grid;grid-template-columns:1.08fr 1fr;gap:18px}.columns>div{min-width:0}
+.flag{border-left:4px solid #057e69;background:#e6f7ee;padding:10px;margin:10px 0;overflow-wrap:anywhere}
+.warn{background:#fff3dd;border-color:#b26300;color:#733900}
+.badge{font-size:.77rem;letter-spacing:.13em;font-weight:750;color:#80ebce}
+#fee{font-size:1.22rem}#target{background:#0b303c;color:white;padding:13px;border-radius:6px}
+#target a{color:#77f2cd}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{padding:5px 9px;text-align:left;border-bottom:1px solid #dfebe8;white-space:nowrap}th{background:#e4eeec}.num{text-align:right;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}@media(max-width:720px){.columns{display:block}main,header>div{padding:13px}section,aside{padding:14px}button,select,input[type=file]{font-size:.93rem}label{overflow-wrap:anywhere}}
+</style></head>
+<body><header><div><div class="badge">BEYONDFORGE &nbsp; / &nbsp; PRICE LISTS</div>
+<h1>Check a price list before import</h1>
+<p>Keep leading zeros. Decide which prices belong together. Prepare one Apify input at a time, offline.</p>
+</div></header>
+<main><div class="columns"><div>
+<section><h2>1 &nbsp; Choose a check</h2>
+<label>What needs checking?<select id="path">
+<option value="quality">Missing or invalid values</option>
+<option value="duplicate">Repeated keys and price conflicts</option>
+<option value="pair">Values first, then optional conflicts</option>
+</select></label>
+<label>Edition<select id="edition"><option value="preview">Preview · no report fee</option><option value="professional">Professional · paid Apify plan</option></select></label>
+<p id="fee"></p><small id="limits"></small><small>Check your plan, platform costs and taxes separately. A completed professional report costs its fee even if it finds problems. Opening this file starts nothing.</small>
+</section>
+<section><h2>2 &nbsp; Load one revision</h2>
+<button class="alt" id="example">Try 6 rows</button><button class="alt" id="tier">Try quantity tiers</button>
+<label>Or choose your own CSV<input id="file" type="file" accept=".csv,text/csv"></label>
+<small>UTF-8, comma separated, decimal point. Use sku,price or all six columns in the tier sample. Header case and order may vary. Keep one row per line. Use plain decimal prices. No personal details.</small>
+<label>Current list<textarea id="source" rows="8" spellcheck="false" autocomplete="off"></textarea></label>
+<label id="baseLabel"><input type="checkbox" id="base" checked> Require quantity 1 in every price group</label>
+<label><input type="checkbox" id="zero"> A zero price is intentional in this list</label>
+<div class="scroll"><table id="grid" aria-label="First six rows"></table></div>
+</section>
+</div><div>
+<section><h2>3 &nbsp; Prepare the next step</h2>
+<p id="signal" class="flag" role="status"></p><p id="identity"></p>
+<div id="bind" hidden>
+<p><strong>Already ran Quality?</strong> Open that successful run. Use the same edition. Download these three original files from its private key-value store. Leave file contents unchanged.</p>
+<label>RUN_SUMMARY<input type="file" id="receipt"></label>
+<label>MANIFEST<input type="file" id="manifest"></label>
+<label>accepted.ndjson<input type="file" id="accepted"></label>
+<label><input type="checkbox" id="check"> I verified the run ID, source, rules, price and receipt in my own account.</label>
+<button id="unlock" class="alt">Check files before Duplicate</button>
+<p id="verdict" role="status"></p>
+</div>
+<label><input type="checkbox" id="rights"> I may process this file. I checked the key and found no open or finished job for this step on this revision.</label>
+<label id="payLabel" hidden><input type="checkbox" id="pay"><span id="approve"></span></label>
+<button id="prepare" disabled>Prepare input</button>
+<div id="ready" hidden>
+<p id="target"></p>
+<label>Prepared JSON<textarea readonly id="out" spellcheck="false"></textarea></label>
+<button id="copy">Copy input</button><button id="save" class="alt">Download JSON</button>
+<p id="message" role="status"></p>
+<p>On Apify, open <strong>Input → JSON</strong> and replace the example. Check the exact input, charge switch, plan, run limit and private storage before you start. Save the run ID. Keep the existing run if your connection drops.</p>
+</div></section>
+<aside><h2>4 &nbsp; Read the decision</h2>
+<p><strong>Quality</strong> · Only a full PASS can continue here. On HOLD or exceptions, fix the source first. A valid row can still have a conflicting price.</p>
+<p><strong>Duplicate</strong> · Check review.ndjson for disagreements and identical.ndjson for repeats. Two spellings of a price may mean the same amount. Review the source before deciding what to keep. Never choose a winner by row order.</p>
+<p><strong>Next revision</strong> · Load the corrected list on its own. Never pool old and new prices to detect duplicates. An unchanged export needs no new job.</p>
+<p><a href="https://apify.com/beyondforge/dataset-quality-gate-for-csv-and-json" target="_blank" rel="noopener noreferrer">Quality on Apify</a> · <a href="https://apify.com/beyondforge/dataset-duplicate-review" target="_blank" rel="noopener noreferrer">Duplicate on Apify</a></p>
+<small>Only your explicit clicks open external sites. No uploads, credentials, runs or schedules from this page. Copied text remains on your clipboard. Clear it after use.</small>
+<button class="alt" id="reset">Clear this page</button>
+</aside></div></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const utf8=new TextEncoder(), size=s=>utf8.encode(s).length;
+const basic='sku,price\n00047,10.99\n47,12.80\nB,4.50\nB,4.90\nC,12\nC,12\n';
+const tiers='list,sku,qty,unit,currency,price\nEU,00047,1,ea,EUR,10.99\nEU,47,1,ea,EUR,12.80\nEU,00047,10,ea,EUR,8.50\nEU,00047,1,box,EUR,88\nUS,00047,1,ea,USD,12.80\nEU,B,1,ea,EUR,10\nEU,B,1,ea,EUR,12\n';
+const check=(condition,text)=>{if(!condition)throw Error(text)};
+const same=(a,b)=>canonical(a)===canonical(b);
+const canonical=v=>JSON.stringify(v,(_,t)=>t!==null&&typeof t==='object'&&!Array.isArray(t)?Object.fromEntries(Object.keys(t).sort().map(k=>[k,t[k]])):t);
+const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(v=>v.toString(16).padStart(2,'0')).join('');
+const bytesText=bytes=>new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+function fields(line){
+ const row=[];let i=0;
+ for(;;){
+  let cell='';
+  if(line[i]==='"'){
+   i++;let done=false;
+   while(i<line.length){
+    const ch=line[i++];
+    if(ch!=='"'){cell+=ch;continue}
+    if(line[i]!=='"'){done=true;break}
+    cell+='"';i++;
+   }
+   check(done,'Close each quoted field on one line.');
+  }else{
+   while(i<line.length&&line[i]!==','){check(line[i]!=='"','Fix a misplaced quote.');cell+=line[i++]}
+  }
+  check(cell.length<=256&&!/[\u0000-\u001f\u007f]/.test(cell),'Use plain fields up to 256 characters.');
+  row.push(cell);if(i===line.length)return row;
+  check(line[i++]===','&&row.length<6,'Use comma-separated fields and at most six columns.');
+ }
+}
+function inspect(text,edition,path,base,zero){
+ check(size(text)<=1000000,'This helper accepts up to 1 MB. See the Actor guide for larger exports.');
+ const csv=text.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n');
+ const lines=csv.replace(/\n$/,'').split('\n'),names=fields(lines.shift()),heads=names.map(n=>n.toLowerCase());
+ const columns=heads.length===2?['sku','price']:['list','sku','qty','unit','currency','price'];
+ check(heads.length===columns.length&&columns.every(k=>heads.includes(k)),'Use exactly sku,price or the six columns of the tier example. Remove extra spaces in the header.');
+ const pro=edition==='professional',max=pro?10000:path==='duplicate'?25:12;
+ check(lines.length>0&&lines.length<=max,'Use 1–'+max+' rows for this route and edition. Check the complete revision together for conflicts.');
+ const rows=lines.map((l,i)=>{const a=fields(l);check(a.length===names.length,'Check the number of fields on line '+(i+2)+'.');return Object.fromEntries(names.map((k,j)=>[k,a[j]]))});
+ const field=k=>names[heads.indexOf(k)], keyFields=columns.slice(0,-1).map(field), price=field('price');
+ const rules=Object.fromEntries(names.map(n=>[n,n===price?{type:'decimal',min:0}:n===field('qty')?{type:'integer',min:1}:{type:'text'}]));
+ const groups=new Map(),notes=new Set();
+ for(const x of rows){
+  if(Object.values(x).some(v=>v!==v.trim()))notes.add('Check spaces around values. No trimming applied.');
+  if(!zero&&/^-?0+(?:\.0+)?$/.test(x[price]))notes.add('Confirm zero prices or correct them.');
+  if((pro||path==='duplicate')&&(!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(x[price])||keyFields.some(k=>!x[k].trim())))notes.add('Correct blank keys and nonstandard prices first. Try a small Quality preview for the issues.');
+  if(heads.length===6){
+   const key=JSON.stringify(['list','sku','unit','currency'].map(k=>x[field(k)]));
+   const q=x[field('qty')];
+   if(!/^[1-9]\d*$/.test(q))notes.add('Use whole positive quantities without padding.');
+   groups.set(key,!!groups.get(key)||q==='1');
+  }
+ }
+ if(base&&Array.from(groups.values()).includes(false))notes.add('A list, SKU, unit and currency group lacks quantity 1. Check whether a base tier is required.');
+ return {names,rows,keyFields,notes:[...notes],csv,rules,pro,edition};
+}
+function input(a,kind,rows=a.rows){
+ const cfg={mode:a.edition,acceptCharge:a.pro};
+ if(kind==='quality'){
+  cfg.data={csv:a.csv,rules:a.rules};
+  check(size(JSON.stringify(cfg.data))<=(a.pro?8000000:2500000),'Reduce the input size.');
+ }else{
+  check(!a.notes.length,'Resolve the preflight warnings.');
+  cfg.rightsConfirmed=true;cfg.keyFields=a.keyFields;cfg.sources=[{label:'catalog',rows}];
+  check(size(JSON.stringify(cfg.sources))<=(a.pro?8388608:131072),'The input is too large for this review.');
+ }
+ return cfg;
+}
+async function verify(a,rc,m,bytes){
+ check(!a.notes.length,'Resolve the warnings first.');
+ check(rc.decision==='PASS'&&rc.findings===0&&rc.replay===false&&rc.units===a.rows.length&&rc.units>0,'Only a full PASS with matching row counts can proceed.');
+ check(/^[A-Za-z0-9]{17}$/.test(rc.runId||'')&&m.runId===rc.runId&&m.product==='dataset-quality-gate-for-csv-and-json','Choose files from the same Quality run.');
+ check(m.mode===a.edition&&rc.mode===m.mode&&rc.events===(a.pro?1:0),'Check the edition and the event receipt.');
+ check(same(Object.keys(m.files).sort(),['accepted.ndjson','exceptions.csv','quarantine.ndjson','report.json'])&&m.files['quarantine.ndjson'].size===0,'Check all report files and resolve quarantine first.');
+ check(await digest(utf8.encode(canonical(m)))===rc.manifestSha256,'Manifest mismatch. Recover the original files.');
+ check(Object.values(m.files).every(f=>Number.isSafeInteger(f.size)&&f.size>=0&&/^[a-f0-9]{64}$/.test(f.sha256)),'Invalid file entry. Download the original manifest.');
+ const item=m.files['accepted.ndjson'];
+ check(item.size===bytes.byteLength&&await digest(bytes)===item.sha256,'The accepted file has changed. Download it again without opening it in a spreadsheet.');
+ const records=bytesText(bytes).replace(/\n$/,'').split('\n').map(l=>JSON.parse(l));
+ check(same(records,a.rows),'These rows differ in content or order. Load the exact original revision.');
+ return records;
+}
+let generation=0,model=null,approved=null,job='',prepared='';
+function hide(){prepared='';$('out').value='';$('ready').hidden=true;$('message').textContent=''}
+function price(){
+ hide();$('rights').checked=false;$('pay').checked=false;
+ const pair=$('path').value==='pair',pro=$('edition').value==='professional';
+ job=approved||$('path').value==='duplicate'?'duplicate':'quality';
+ const fee=job==='quality'?'$0.39':'$0.99';
+ $('approve').textContent=' I accept '+fee+' for this '+(job==='quality'?'Quality':'Duplicate')+' report only.';
+ $('payLabel').hidden=!pro;
+ $('fee').textContent=!pro?'$0 in report events':pair?'$0.39 + optional $0.99 = $1.38':fee+' per completed report';
+ $('limits').textContent=(pro?'Up to 10,000 rows':job==='duplicate'&&!pair?'Up to 25 rows':'Up to 12 rows')+' · 1 MB helper limit. Check the run ceiling of '+fee+' even for a preview.';
+ $('prepare').textContent='Prepare '+(job==='quality'?'Quality':'Duplicate')+' input';
+ enabled();
+}
+function enabled(){
+ const staged=$('path').value==='pair'&&!approved&&(['receipt','manifest','accepted'].some(id=>$(id).files.length)||$('check').checked);
+ $('prepare').disabled=staged||!model||!$('rights').checked||(model.pro&&!$('pay').checked)||!!model.notes.length }
+function draw(m){
+ const table=$('grid');table.replaceChildren();if(!m)return;
+ [m.names,...m.rows.slice(0,6).map(row=>m.names.map(k=>row[k]))].forEach((a,i)=>{
+  const tr=document.createElement('tr');a.forEach((value,j)=>{const td=document.createElement(i?'td':'th');td.textContent=value;if(/^(price|qty)$/i.test(m.names[j]))td.className='num';tr.append(td)});table.append(tr);
+ });
+}
+function announce(msg,warn){$('signal').textContent=msg;$('signal').className=warn?'flag warn':'flag'}
+function refresh(clear=true){
+ generation++;model=null;approved=null;$('identity').textContent='';$('check').checked=false;$('verdict').textContent='';
+ if(clear)for(const k of ['receipt','manifest','accepted'])$(k).value='';
+ $('bind').hidden=$('path').value!=='pair';$('baseLabel').hidden=true;
+ try{
+  model=inspect($('source').value,$('edition').value,$('path').value,$('base').checked,$('zero').checked);
+  $('baseLabel').hidden=model.names.length!==6;
+  announce(model.notes.join(' ')||model.rows.length+' rows ready for input preparation. The Actors perform the checks.',model.notes.length);
+  $('identity').textContent='Review key • '+model.keyFields.join(' + ')+'. Each field is significant. Prices stay outside the key.';
+ }catch(e){announce(e.message,true)}
+ draw(model);price();
+}
+async function readFile(id,limit){
+ const file=$(id).files[0];check(file&&file.size>0&&file.size<=limit,'Choose the requested nonempty file within the size limit.');
+ return new Uint8Array(await file.arrayBuffer());
+}
+$('unlock').onclick=async()=>{
+ const ticket=++generation;approved=null;price();$('verdict').textContent='';
+ try{
+  check(model&&$('check').checked&&$('path').value==='pair','Select both checks, verify the run and confirm the receipt.');
+  const [rc,m,list]=await Promise.all([readFile('receipt',16384),readFile('manifest',16384),readFile('accepted',8000000)]);
+  const rows=await verify(model,JSON.parse(bytesText(rc)),JSON.parse(bytesText(m)),list);
+  if(generation!==ticket)return;
+  approved=rows;$('verdict').textContent='Files agree. You can stop here or prepare a separate Duplicate input.';price();
+ }catch(e){if(generation===ticket)$('verdict').textContent='Stopped. '+(e instanceof SyntaxError?'Choose the JSON records and the original accepted file.':e.message)}
+};
+for(const id of ['path','edition','base','zero'])$(id).onchange=()=>refresh();
+for(const id of ['receipt','manifest','accepted'])$(id).onchange=()=>refresh(false);
+$('check').onchange=()=>{generation++;approved=null;$('verdict').textContent='';price()};
+for(const id of ['rights','pay'])$(id).onchange=()=>{hide();enabled()};
+$('source').oninput=()=>{$('file').value='';$('zero').checked=false;$('base').checked=true;refresh()};
+$('file').onchange=async()=>{const t=++generation;$('zero').checked=false;$('base').checked=true;$('source').value='';model=null;approved=null;price();try{const data=bytesText(await readFile('file',1000000));if(t===generation){$('source').value=data;refresh()}}catch(e){if(t===generation){refresh();announce('Choose a UTF-8 CSV up to 1 MB.',true)}}};
+function sample(csv){$('file').value='';$('source').value=csv;$('zero').checked=false;$('base').checked=true;refresh()}
+$('example').onclick=()=>sample(basic);$('tier').onclick=()=>sample(tiers);
+$('prepare').onclick=()=>{
+ enabled(); if(!model||$('prepare').disabled)return;
+ try{
+  const cfg=input(model,job,approved||model.rows);
+  prepared=JSON.stringify(cfg,null,2);$('out').value=prepared;
+  const a=document.createElement('a');a.textContent='Open '+(job==='quality'?'Dataset Quality Gate':'Dataset Duplicate Review');
+  a.href='https://apify.com/beyondforge/'+(job==='quality'?'dataset-quality-gate-for-csv-and-json':'dataset-duplicate-review');
+  a.target='_blank';a.rel='noopener noreferrer';$('target').replaceChildren(a);$('ready').hidden=false;
+ }catch(e){hide();announce(e.message,true)}
+};
+$('copy').onclick=async()=>{if(!prepared)return;try{await navigator.clipboard.writeText(prepared);$('message').textContent='Copied. Replace the sample in Apify.'}catch{$('out').select();$('message').textContent='Select Copy in your browser.'}};
+$('save').onclick=()=>{if(!prepared)return;const a=document.createElement('a');a.download=job+'-'+model.edition+'.json';a.href=URL.createObjectURL(new Blob([prepared],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('reset').onclick=()=>{$('edition').value='preview';$('path').value='quality';sample('')};
+window.addEventListener('pageshow',()=>{$('edition').value='preview';$('path').value='quality';sample(basic)});
+sample(basic);
+</script>
+</body></html>
