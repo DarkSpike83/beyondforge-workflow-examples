@@ -4,6 +4,16 @@
 
 [Open on Apify](https://apify.com/beyondforge/website-content-extractor-for-rag-updates) · [All 21 guides](../README.md) · [API, Python & scheduling](../REPEAT.md)
 
+## Which sections need fresh embeddings?
+
+A returns policy changes from 14 to 30 days. Keep the same page URL and section heading. Send the updated section to your index using its ID. If the heading changes too, review the old ID before removing it.
+
+**Local example with synthetic pages.** We checked the same 50 pages twice. Four paragraphs changed, one section was renamed and one was removed. The website content extractor produced **5 upserts and 2 review items**. Rebuilding the updated set would process 299 sections. Checking all 50 pages still takes a run.
+
+1. Try the built-in preview with paid options off. Open `upsert.ndjson` to see the section ID, text and source.
+2. For repeat checks, keep the same authorized page list and private history. After a successful baseline, inspect `sources.csv`, apply upserts and review `review.ndjson` separately. You control the index.
+3. With an unchanged result, skip the embedding step. A completed paid check still costs **$0.12**. Use static HTML with readable main or article content. A failed fetch is never an instruction to delete.
+
 ## Start with one job
 
 **Look for these fields in Input** · Operation · Authorized site and pages · Private history store · Private reservation queue

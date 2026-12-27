@@ -141,6 +141,28 @@ for k in products:
 
 {p['repeat']} [Decide whether to schedule and set a budget](../REPEAT.md). One direct start and a Make start are separate jobs. Use one route per source.
 """
+    if k=='knowledge':
+        example=r"""## Which sections need fresh embeddings?
+
+A returns policy changes from 14 to 30 days. Keep the same page URL and section heading. Send the updated section to your index using its ID. If the heading changes too, review the old ID before removing it.
+
+**Local example with synthetic pages.** We checked the same 50 pages twice. Four paragraphs changed, one section was renamed and one was removed. The website content extractor produced **5 upserts and 2 review items**. Rebuilding the updated set would process 299 sections. Checking all 50 pages still takes a run.
+
+1. Try the built-in preview with paid options off. Open `upsert.ndjson` to see the section ID, text and source.
+2. For repeat checks, keep the same authorized page list and private history. After a successful baseline, inspect `sources.csv`, apply upserts and review `review.ndjson` separately. You control the index.
+3. With an unchanged result, skip the embedding step. A completed paid check still costs **$0.12**. Use static HTML with readable main or article content. A failed fetch is never an instruction to delete."""
+        text=text.replace('## Start with one job',example+'\n\n## Start with one job',1)
+    if k=='migration':
+        example=r"""## Did every old URL reach the right page?
+
+Your bulk redirect checker reports a final HTTP 200. A product link could still point to the wrong product. This audit compares **your approved destinations** with **your crawler's observations**. It does not crawl the site.
+
+**Local example with synthetic crawl data.** Of 100 mapped URLs, one ended on the wrong page with a 200, one used a temporary redirect and one ended in a 404. Comparing captures revealed two new problems and one fix.
+
+1. Try the wrong-destination example with paid options off. Compare `expected` with `finalUrl` in the report.
+2. For a release, supply the approved map and a current capture including every hop and final response. Add the previous capture to see introduced and resolved findings.
+3. After fixes, crawl again and compare against the **same map**. Missing evidence needs a fresh capture. A completed paid audit costs **$2.75**. Check the report before deciding to release."""
+        text=text.replace('## Start with one job',example+'\n\n## Start with one job',1)
     if k=='quality':
         example=r"""## Which route fits your stock file?
 

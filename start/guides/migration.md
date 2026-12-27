@@ -4,6 +4,16 @@
 
 [Open on Apify](https://apify.com/beyondforge/migration-redirect-audit) · [All 21 guides](../README.md) · [API, Python & scheduling](../REPEAT.md)
 
+## Did every old URL reach the right page?
+
+Your bulk redirect checker reports a final HTTP 200. A product link could still point to the wrong product. This audit compares **your approved destinations** with **your crawler's observations**. It does not crawl the site.
+
+**Local example with synthetic crawl data.** Of 100 mapped URLs, one ended on the wrong page with a 200, one used a temporary redirect and one ended in a 404. Comparing captures revealed two new problems and one fix.
+
+1. Try the wrong-destination example with paid options off. Compare `expected` with `finalUrl` in the report.
+2. For a release, supply the approved map and a current capture including every hop and final response. Add the previous capture to see introduced and resolved findings.
+3. After fixes, crawl again and compare against the **same map**. Missing evidence needs a fresh capture. A completed paid audit costs **$2.75**. Check the report before deciding to release.
+
 ## Start with one job
 
 **Look for these fields in Input** · Approved URL map (Paid) · Current HTTP evidence (Paid) · Previous HTTP evidence (Paid, optional)
