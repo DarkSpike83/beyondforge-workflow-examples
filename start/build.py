@@ -141,6 +141,35 @@ for k in products:
 
 {p['repeat']} [Decide whether to schedule and set a budget](../REPEAT.md). One direct start and a Make start are separate jobs. Use one route per source.
 """
+    if k=='quality':
+        example=r"""## Which route fits your stock file?
+
+**Missing SKUs or quantities like “bad”?** Use the [direct CSV validator on Apify](https://apify.com/beyondforge/dataset-quality-gate-for-csv-and-json) with explicit rules. A readable rectangular CSV can then produce a list of problem rows. A broken header or inconsistent column count can stop the file.
+
+**Using the Make stock kit?** It checks the entire file first. A blank SKU or a quantity such as `bad` stops the file before the Actor runs. A negative integer passes this format check so the Actor can flag it. If a job may have started, [check its receipt](../../make/paid-pilots/RECOVERY.md) before choosing another route.
+
+### Try four rows without a report charge
+
+In Apify, open **Input → JSON** and replace the example with the block below. Keep the mode on **preview** and **acceptCharge** on **false**. The $0.39 run limit is a ceiling. Preview has no report event. Check any platform charges first.
+
+```json
+{
+  "mode": "preview",
+  "acceptCharge": false,
+  "data": {
+    "csv": "sku,qty\n001,-2\n,8\n003,bad\n004,11\n",
+    "rules": {
+      "sku": {"type": "text", "required": true},
+      "qty": {"type": "integer", "min": 0, "required": true}
+    }
+  }
+}
+```
+
+Open **Storage → Key-value store**. Expect **HOLD** in `report.json`. Keep the batch on hold. In `exceptions.csv`, records 1, 2 and 3 have a negative quantity, a missing SKU and an invalid quantity. Their original rows are in `quarantine.ndjson`. Only `004` passes the rules in `accepted.ndjson`.
+
+Correct the supplier file and run the same checks on the next export. With a paid plan and explicit consent, a completed professional report costs **$0.39 even on HOLD**."""
+        text=text.replace('## Start with one job',example+'\n\n## Start with one job',1)
     if k in ['quality','duplicate','supplier','webp','phone','play','pdf','json','ocr']:
         detail='invoice-ocr' if k=='ocr' else 'file-prep'
         text+=f"\n[See an example](../../{detail}/README.md). For an upload, use a dedicated private store. The read grant can cover the entire selected store. Remove any competing inline input. Confirm your file rights separately from paid consent.\n"

@@ -4,6 +4,34 @@
 
 [Open on Apify](https://apify.com/beyondforge/dataset-quality-gate-for-csv-and-json) · [All 21 guides](../README.md) · [API, Python & scheduling](../REPEAT.md)
 
+## Which route fits your stock file?
+
+**Missing SKUs or quantities like “bad”?** Use the [direct CSV validator on Apify](https://apify.com/beyondforge/dataset-quality-gate-for-csv-and-json) with explicit rules. A readable rectangular CSV can then produce a list of problem rows. A broken header or inconsistent column count can stop the file.
+
+**Using the Make stock kit?** It checks the entire file first. A blank SKU or a quantity such as `bad` stops the file before the Actor runs. A negative integer passes this format check so the Actor can flag it. If a job may have started, [check its receipt](../../make/paid-pilots/RECOVERY.md) before choosing another route.
+
+### Try four rows without a report charge
+
+In Apify, open **Input → JSON** and replace the example with the block below. Keep the mode on **preview** and **acceptCharge** on **false**. The $0.39 run limit is a ceiling. Preview has no report event. Check any platform charges first.
+
+```json
+{
+  "mode": "preview",
+  "acceptCharge": false,
+  "data": {
+    "csv": "sku,qty\n001,-2\n,8\n003,bad\n004,11\n",
+    "rules": {
+      "sku": {"type": "text", "required": true},
+      "qty": {"type": "integer", "min": 0, "required": true}
+    }
+  }
+}
+```
+
+Open **Storage → Key-value store**. Expect **HOLD** in `report.json`. Keep the batch on hold. In `exceptions.csv`, records 1, 2 and 3 have a negative quantity, a missing SKU and an invalid quantity. Their original rows are in `quarantine.ndjson`. Only `004` passes the rules in `accepted.ndjson`.
+
+Correct the supplier file and run the same checks on the next export. With a paid plan and explicit consent, a completed professional report costs **$0.39 even on HOLD**.
+
 ## Start with one job
 
 **Look for these fields in Input** · 1 · CSV file · 2 · Allow reading your upload storage · 3 · I have permission to process these files
