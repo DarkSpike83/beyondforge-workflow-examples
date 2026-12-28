@@ -25,7 +25,7 @@ aside{background:#e8eff4}footer{padding:0 0 30px}main{overflow-wrap:anywhere}cod
 <p>Choose your approved map and your crawler’s response table. Check for missing steps and prepare one file for Apify. Nothing is uploaded or billed here.</p>
 <details><summary>Which export should I use?</summary>
 <p>Use UTF-8 CSV or TSV, one header and one line per record. Include the old URL, every redirect response and the last page, even a 404. One row per address. The map needs full old and new addresses.</p>
-<p>For a Response Codes style export use <code>Address, Status Code, Redirect URI</code>. Include every response, without a 3xx-only filter. A final address summary alone cannot prove the path. Do not invent missing rows. Only ordinary HTTP redirects are supported.</p>
+<p>For a Response Codes style export use <code>Address, Status Code, Redirect URI</code>. Include every response, without a 3xx-only filter. Skip All Redirects files with numbered steps. A final address summary alone cannot prove the path. Do not invent missing rows. Only ordinary HTTP redirects are supported.</p>
 <p>Use authorized, non-sensitive public URLs. Keep path case and trailing slashes. No query strings, fragments, credentials, personal or private data. Use absolute targets. If these rules would change the URL, stop here.</p>
 </details>
 <section aria-label="Your files">
@@ -68,6 +68,7 @@ function parseSheet(raw,isMap,label){
   const clean=x=>x.toLowerCase().replace(/[\s._-]/g,'');
   const headers=cells(lines.shift(),1),head=headers.map(clean);
   need(head.every(x=>x&&x.length<=120)&&new Set(head).size===head.length,label+': give each column a unique, short header.');
+  if(!isMap)need(!head.some(x=>/^(?:statuscode|redirecturi|redirecttype|redirecturl|address)\d+$/.test(x)),label+': numbered steps (All Redirects) need a different export. Choose Response Codes with Address, Status Code and Redirect URI. Include one row per response, including the final page. A final address summary alone is insufficient.');
   if(!isMap)need(!head.some(x=>['finaladdress','finalstatuscode','finalurl','chaintype'].includes(x)),label+': a final address summary cannot establish every step. Export response rows including the final response.');
   const groups=isMap?[['source','oldurl','origine'],['expected','newurl','target','destinazione']]:
     [['url','address','indirizzo'],['statuscode','httpstatus','stato'],['location','redirecturi','redirecturl','redirectto']];
@@ -131,7 +132,7 @@ function prepare(map,current,previous){
   const input={redirectMap:{rows:[...entries.values()]},observations:capture(current,'Latest crawl')};
   if(previous!==undefined){
     input.previousObservations=capture(previous,'Earlier crawl');
-    const ordered=c=>JSON.stringify([...c.rows].sort((a,b)=>a.url<b.url?-1:a.url>b.url?1:0));
+    const ordered=c=>JSON.stringify(c.rows.map(r=>[publicKey(r.url,'URL'),r.status,r.location?publicKey(r.location,'Location'):null]).sort(([a],[b])=>a<b?-1:a>b?1:0));
     need(ordered(input.observations)!==ordered(input.previousObservations),'The two prepared captures are identical. Check the dates or use only the latest file.');
   }
   const json=JSON.stringify(input);
