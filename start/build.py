@@ -107,6 +107,8 @@ for k in [None]+list(cat):
 output('download/SHA256SUMS.txt','\n'.join(sums)+'\n')
 index=["# What would you like to do?",
 f"**[Download the offline chooser and all 14 Make pilots]({raw}BeyondForge.zip)** · [Check downloads](download/SHA256SUMS.txt) · [Italiano](ITALIANO.md)",
+"**Has the box size changed?** [Download the free unit price calculator](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/stock/Unit-price.zip) · [See the six stock decisions](guides/supplier.md). Extract the ZIP and open unit-price.html offline. No sign-in or upload.",
+"**Launching a new site?** [See the redirect a status check missed](guides/migration.md). Bring a map and crawl results if you want to check your own release.",
 "**Checking supplier prices?** [Try six rows in the offline price list kit](price-lists/README.md). Choose a CSV validator, conflict review or both. Each report is a separate choice.",
 "**For one job**, open the guide for the result you need. Use your own Apify account. No Make, Dropbox or coding needed on the direct route. See input limits and preview charges before starting. **For a repeating job**, compare native scheduling, Make, n8n and [API or Python](REPEAT.md).",
 "**Prefer a single Make kit?** Download one ZIP below, extract it and open Start in your browser. The blueprint is already inside. Setup runs locally. A configured scenario can spend money. Controlled pilots have no verified independent paid delivery yet. Use a computer for installation. [Keep an existing setup](../make/paid-pilots/README.md).",
@@ -189,7 +191,7 @@ A buyer gets two stock lists from one supplier. **00071 has sold out. 71 is back
 | Previous | EUR 28.00 | 8 | EUR 3.50 |
 | New | EUR 30.00 | 10 | EUR 3.00 |
 
-Supplier flags the pack change. The calculation above is a separate illustration. **[Get the free offline unit price calculator](../stock/unit-price.html)** · Select **Download raw file** on GitHub and open the saved HTML in a browser. Example B2 is ready to inspect. Choose **Enter my quotes** or open the full audit JSON from a completed run. The file stays in your browser. No extra run or purchase is required.
+Supplier flags the pack change. The calculation above is a separate illustration. **[Download the free calculator and both lists](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/stock/Unit-price.zip)** · Extract the ZIP, open unit-price.html and choose **Use example B2**. [Check file hashes](../stock/SHA256SUMS). For the [HTML file alone](../stock/unit-price.html), select **Download raw file** on GitHub and open the saved HTML in a browser. Example B2 is ready to inspect. Choose **Enter my quotes** or open the full audit JSON from a completed run. The file stays in your browser. No extra run or purchase is required.
 
 For each quote, confirm whether the price covers one piece or the pack. Check the code, item size, tax, shipping and quantity tier with your supplier. A larger pack can tie up more cash. Skip mixed bundles, weight conversions, missing quantities and currency changes. Keep the original warning and the original files.
 
@@ -222,9 +224,24 @@ Your bulk redirect checker reports a final HTTP 200. A product link could still 
 
 **Local example with synthetic crawl data.** Of 100 mapped URLs, one ended on the wrong page with a 200, one used a temporary redirect and one ended in a 404. Comparing captures revealed two new problems and one fix.
 
+### Catch a wrong product link before sign-off
+
+A customer follows an old product link. Three pages return 200. Only one of those three is fixed. Here are all four affected paths across the two captures.
+
+| Old path | Approved path | Latest route | What to do |
+| --- | --- | --- | --- |
+| /p/0 | /r/0 | 301 → /bad/0 → 200 | New mismatch. Restore the correct product. |
+| /p/1 | /r/1 | 301 → /r/1 → 200 | Fixed. The temporary hop is gone. |
+| /p/2 | /r/2 | 302 → /r/2 → 200 | Still temporary. Confirm whether the move is permanent. |
+| /p/3 | /r/3 | 301 → /r/3 → 404 | New missing page. Restore it or agree a new destination. |
+
+[Open the four-row handoff CSV](../stock/redirect-findings.csv) · This is an extract prepared from the synthetic example. The Actor delivers a JSON report and receipt. No new crawl or upload is needed to read the example.
+
+### Repeat on a real release
+
 1. Try the wrong-destination example with paid options off. Compare `expected` with `finalUrl` in the report.
 2. For a release, supply the approved map and a current capture including every hop and final response. Add the previous capture to see introduced and resolved findings.
-3. After fixes, crawl again and compare against the **same map**. Missing evidence needs a fresh capture. A completed paid audit costs **$2.75**. Check the report before deciding to release."""
+3. After fixes, crawl again and compare against the **same map**. Missing evidence needs a fresh capture. A completed paid audit costs **$2.75**. Check the report before deciding to release. Two separate completed paid audits cost **$5.50** in report fees, plus applicable platform costs. A single audit can compare two existing captures. If interrupted, look up the first run before starting a new one."""
         text=text.replace('## Start with one job',example+'\n\n## Start with one job',1)
     if k=='quality':
         example=r"""## Which route fits your stock file?
@@ -292,6 +309,9 @@ Correct the supplier file and run the same checks on the next export. With a pai
     if k not in ('rui','albo'): text+="\n[Upgrade safely](../../make/STABLE.md) · Retain the original ledger. New jobs resolve one admitted version. Retain the full run reference, including its build suffix, for recovery. Never move a pending job to an older template.\n"
     if k in ('rui','albo'):
         text=text.replace('Check the active build (tested baseline **'+p['version']+'**),','Check **'+p['version']+'**,').replace('Check the integration release, plan','Check the pinned version, plan')
+    if k in ('merchant','quality','duplicate'):
+        routes = {'merchant': '[Merchant](merchant.md) checks offer issues in a product feed', 'quality': '[Quality](quality.md) checks a table against your rules', 'duplicate': '[Duplicate](duplicate.md) groups possible repeat records for review'}
+        text += "\n## Stop after the result you need\n\n"+routes[k]+". If you need another check, choose it separately. "+" · ".join(v for key,v in routes.items() if key != k)+". A guide link never starts a job. Each run has its own input, permissions, limit and potential charge. Check any existing receipt first.\n"
     output(f'guides/{k}.md','\n'.join(line.rstrip() for line in text.splitlines())+'\n')
 index[-1]+='\n'+'\n'.join(table)
 index+=["**Budgets** · Prices above are event rates, not account-wide caps. A plan, taxed charges, Make operations, extra storage and upstream services may add cost. Check the Actor's current price, version and limits. Do not schedule until one useful result has been checked.",
@@ -319,4 +339,35 @@ output('price-lists/Price-list-check.zip',kit.getvalue())
 sigs={name:sha(content.encode('utf-8')) for name,content in bundle.items() if name!='LICENSE'}
 sigs['Price-list-check.zip']=sha(kit.getvalue())
 output('price-lists/SHA256SUMS',''.join(f'{v}  {k}\n' for k,v in sorted(sigs.items())))
+# Standalone exercises. Never modify a live workflow or send a file.
+output('stock/redirect-findings.csv',"""source,approved,previous_finding,redirect_now,final_now,status_now,finding_now,change
+https://old.example/p/0,https://new.example/r/0,none,301,https://new.example/bad/0,200,wrong-destination,new
+https://old.example/p/1,https://new.example/r/1,temporary-redirect,301,https://new.example/r/1,200,none,fixed
+https://old.example/p/2,https://new.example/r/2,temporary-redirect,302,https://new.example/r/2,200,temporary-redirect,still open
+https://old.example/p/3,https://new.example/r/3,none,301,https://new.example/r/3,404,http-client-error,new
+""")
+stock=here/'stock'
+worksheet=read(stock/'unit-price.html')
+if 'max-width:44rem' not in worksheet or 'max-width:78ch' in worksheet:
+    raise ValueError('Check paragraph width on browsers with a fallback font')
+if worksheet.count('href=') != 1 or 'rel="noopener noreferrer" href="https://apify.com/beyondforge/supplier-catalog-reconciliation"' not in worksheet:
+    raise ValueError('Check the optional report link')
+if re.search(r'fetch\s*\(|sendBeacon|XMLHttpRequest|<form|<[a-z][^>]*\b(?:src|srcset|action|poster)\s*=',worksheet,re.I):
+    raise ValueError('Keep the worksheet offline')
+bundle={'unit-price.html':worksheet,'LICENSE':read(repo/'LICENSE')}
+for date in ('20','28'):
+    name=f'stock-2026-12-{date}.csv'
+    bundle[name]=read(stock/name)
+kit=io.BytesIO()
+with zipfile.ZipFile(kit,'w',compression=zipfile.ZIP_STORED) as out:
+    for name,value in sorted(bundle.items()):
+        member=zipfile.ZipInfo(name,(2026,12,28,0,0,0))
+        member.create_system=3
+        member.external_attr=0o100644<<16
+        out.writestr(member,value.encode('utf-8'))
+output('stock/Unit-price.zip',kit.getvalue())
+sigs={name:sha(content.encode('utf-8')) for name,content in bundle.items() if name!='LICENSE'}
+sigs['Unit-price.zip']=sha(kit.getvalue())
+sigs['redirect-findings.csv']=sha(read(stock/'redirect-findings.csv').encode())
+output('stock/SHA256SUMS',''.join(f'{v}  {k}\n' for k,v in sorted(sigs.items())))
 print('OK',len(products),'products',len(sums),'downloads',len(cat),'original blueprints')

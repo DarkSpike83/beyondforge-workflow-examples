@@ -9,7 +9,7 @@
 header,main{max-width:980px;margin:auto;padding:20px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header{font-weight:750;border-bottom:1px solid #c2d2ce}header span{font-size:.84rem;color:#19635a}
 h1,h2,p{margin:0 0 12px}h1{font-size:clamp(2rem,4vw,2.95rem);line-height:1.13;letter-spacing:-.045em}h2{font-size:1.2rem}
-p{max-width:78ch}.hint,small{color:#425d60;font-size:.92rem}.paper,.hero,fieldset{padding:20px;border-radius:16px;margin:18px 0;background:white;border:1px solid #cddcd9;min-width:0}
+p{max-width:44rem}.hint,small{color:#425d60;font-size:.92rem}.paper,.hero,fieldset{padding:20px;border-radius:16px;margin:18px 0;background:white;border:1px solid #cddcd9;min-width:0}
 .hero{background:#123a3f;color:white}.hero small{color:#c3dfdb}.eyebrow,legend{font-weight:750}.eyebrow{letter-spacing:.085em;text-transform:uppercase;font-size:.79rem;color:#8ce5cd}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .big{font-variant-numeric:tabular-nums;font-size:clamp(1.38rem,4vw,2rem);font-weight:700;overflow-wrap:anywhere;line-height:1.35}.accent{color:#8ce5cd}
@@ -41,6 +41,10 @@ td,th{padding:9px 5px;text-align:right;font-variant-numeric:tabular-nums;border-
 <div class="grid"><div><small>Cost per piece</small><div class="big accent" id="per"></div><strong id="rate"></strong></div>
 <div><small>Comparable pack cost</small><div class="big" id="box"></div><strong id="change"></strong></div></div>
 <p id="explain"></p><small>Based on your confirmed terms. Rounded for display after comparison. Does not account for cash tied up in a larger order.</small>
+<p style="margin:15px 0 0;padding-top:12px;border-top:1px solid #65928c;font-size:.95rem">
+Checking a whole price list? <a style="color:#aff7dc;font-weight:700" target="_blank" rel="noopener noreferrer" href="https://apify.com/beyondforge/supplier-catalog-reconciliation">Compare two supplier files on Apify</a>.
+<br><small>Check stock, prices and pack changes across both lists. A paid Apify account is required for your files. USD 0.85 per completed comparison, plus applicable platform costs. Opening the link sends no quotes and starts no job.</small>
+</p>
 </div></div>
 <div id="original" class="paper" hidden><h2>As supplied</h2><table><thead><tr><th>Field</th><th>Previous</th><th>New</th></tr></thead><tbody id="origRows"></tbody></table><p id="reasons" class="hint"></p></div>
 <div class="grid" id="entries"></div>

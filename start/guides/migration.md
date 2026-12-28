@@ -10,9 +10,24 @@ Your bulk redirect checker reports a final HTTP 200. A product link could still 
 
 **Local example with synthetic crawl data.** Of 100 mapped URLs, one ended on the wrong page with a 200, one used a temporary redirect and one ended in a 404. Comparing captures revealed two new problems and one fix.
 
+### Catch a wrong product link before sign-off
+
+A customer follows an old product link. Three pages return 200. Only one of those three is fixed. Here are all four affected paths across the two captures.
+
+| Old path | Approved path | Latest route | What to do |
+| --- | --- | --- | --- |
+| /p/0 | /r/0 | 301 → /bad/0 → 200 | New mismatch. Restore the correct product. |
+| /p/1 | /r/1 | 301 → /r/1 → 200 | Fixed. The temporary hop is gone. |
+| /p/2 | /r/2 | 302 → /r/2 → 200 | Still temporary. Confirm whether the move is permanent. |
+| /p/3 | /r/3 | 301 → /r/3 → 404 | New missing page. Restore it or agree a new destination. |
+
+[Open the four-row handoff CSV](../stock/redirect-findings.csv) · This is an extract prepared from the synthetic example. The Actor delivers a JSON report and receipt. No new crawl or upload is needed to read the example.
+
+### Repeat on a real release
+
 1. Try the wrong-destination example with paid options off. Compare `expected` with `finalUrl` in the report.
 2. For a release, supply the approved map and a current capture including every hop and final response. Add the previous capture to see introduced and resolved findings.
-3. After fixes, crawl again and compare against the **same map**. Missing evidence needs a fresh capture. A completed paid audit costs **$2.75**. Check the report before deciding to release.
+3. After fixes, crawl again and compare against the **same map**. Missing evidence needs a fresh capture. A completed paid audit costs **$2.75**. Check the report before deciding to release. Two separate completed paid audits cost **$5.50** in report fees, plus applicable platform costs. A single audit can compare two existing captures. If interrupted, look up the first run before starting a new one.
 
 ## Start with one job
 

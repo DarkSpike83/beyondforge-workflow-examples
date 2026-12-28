@@ -65,3 +65,7 @@ The kit uses only sku,qty. Choose the direct Actor for other supported columns a
 [Illustrative input](../../make/paid-pilots/samples/quarantine-stock.csv). Process locally first. Paid mode can charge even for examples.
 
 [Upgrade safely](../../make/STABLE.md) · Retain the original ledger. New jobs resolve one admitted version. Retain the full run reference, including its build suffix, for recovery. Never move a pending job to an older template.
+
+## Stop after the result you need
+
+[Quality](quality.md) checks a table against your rules. If you need another check, choose it separately. [Merchant](merchant.md) checks offer issues in a product feed · [Duplicate](duplicate.md) groups possible repeat records for review. A guide link never starts a job. Each run has its own input, permissions, limit and potential charge. Check any existing receipt first.

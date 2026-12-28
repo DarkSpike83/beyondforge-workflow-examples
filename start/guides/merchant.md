@@ -41,3 +41,7 @@ The older ten-offer Make example is a separate preview. Give each store its own 
 For the current Make kit use the link above. Older gallery copies may reference previous builds. Never replace a live installation with an empty ledger.
 
 [Upgrade safely](../../make/STABLE.md) · Retain the original ledger. New jobs resolve one admitted version. Retain the full run reference, including its build suffix, for recovery. Never move a pending job to an older template.
+
+## Stop after the result you need
+
+[Merchant](merchant.md) checks offer issues in a product feed. If you need another check, choose it separately. [Quality](quality.md) checks a table against your rules · [Duplicate](duplicate.md) groups possible repeat records for review. A guide link never starts a job. Each run has its own input, permissions, limit and potential charge. Check any existing receipt first.

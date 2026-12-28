@@ -2,6 +2,10 @@
 
 **[Download the offline chooser and all 14 Make pilots](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/BeyondForge.zip)** · [Check downloads](download/SHA256SUMS.txt) · [Italiano](ITALIANO.md)
 
+**Has the box size changed?** [Download the free unit price calculator](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/stock/Unit-price.zip) · [See the six stock decisions](guides/supplier.md). Extract the ZIP and open unit-price.html offline. No sign-in or upload.
+
+**Launching a new site?** [See the redirect a status check missed](guides/migration.md). Bring a map and crawl results if you want to check your own release.
+
 **Checking supplier prices?** [Try six rows in the offline price list kit](price-lists/README.md). Choose a CSV validator, conflict review or both. Each report is a separate choice.
 
 **For one job**, open the guide for the result you need. Use your own Apify account. No Make, Dropbox or coding needed on the direct route. See input limits and preview charges before starting. **For a repeating job**, compare native scheduling, Make, n8n and [API or Python](REPEAT.md).

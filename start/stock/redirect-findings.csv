@@ -1,0 +1,5 @@
+source,approved,previous_finding,redirect_now,final_now,status_now,finding_now,change
+https://old.example/p/0,https://new.example/r/0,none,301,https://new.example/bad/0,200,wrong-destination,new
+https://old.example/p/1,https://new.example/r/1,temporary-redirect,301,https://new.example/r/1,200,none,fixed
+https://old.example/p/2,https://new.example/r/2,temporary-redirect,302,https://new.example/r/2,200,temporary-redirect,still open
+https://old.example/p/3,https://new.example/r/3,none,301,https://new.example/r/3,404,http-client-error,new

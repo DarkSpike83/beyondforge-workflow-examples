@@ -30,7 +30,7 @@ A buyer gets two stock lists from one supplier. **00071 has sold out. 71 is back
 | Previous | EUR 28.00 | 8 | EUR 3.50 |
 | New | EUR 30.00 | 10 | EUR 3.00 |
 
-Supplier flags the pack change. The calculation above is a separate illustration. **[Get the free offline unit price calculator](../stock/unit-price.html)** · Select **Download raw file** on GitHub and open the saved HTML in a browser. Example B2 is ready to inspect. Choose **Enter my quotes** or open the full audit JSON from a completed run. The file stays in your browser. No extra run or purchase is required.
+Supplier flags the pack change. The calculation above is a separate illustration. **[Download the free calculator and both lists](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/stock/Unit-price.zip)** · Extract the ZIP, open unit-price.html and choose **Use example B2**. [Check file hashes](../stock/SHA256SUMS). For the [HTML file alone](../stock/unit-price.html), select **Download raw file** on GitHub and open the saved HTML in a browser. Example B2 is ready to inspect. Choose **Enter my quotes** or open the full audit JSON from a completed run. The file stays in your browser. No extra run or purchase is required.
 
 For each quote, confirm whether the price covers one piece or the pack. Check the code, item size, tax, shipping and quantity tier with your supplier. A larger pack can tie up more cash. Skip mixed bundles, weight conversions, missing quantities and currency changes. Keep the original warning and the original files.
 
