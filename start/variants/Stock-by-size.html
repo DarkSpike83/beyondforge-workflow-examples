@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Stock by size · BeyondForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ee;color:#153832;font:17px/1.5 system-ui,sans-serif}
+main{width:min(96%,59rem);margin:auto;padding:1.6rem min(2vw,1.3rem) 2rem}header,nav,.legend{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
+header strong{letter-spacing:.08em;font-size:1rem}header i{display:inline-block;background:#096551;width:.9em;height:.9em;transform:rotate(45deg);margin:0 .45rem 0 .2rem}
+button,a{color:inherit}button{border:1px solid #93a8a3;background:#fff;border-radius:9px;min-height:44px;font:inherit;font-weight:650;font-size:.94rem;padding:.54rem .9rem;cursor:pointer}
+button[aria-pressed=true]{background:#084d40;border-color:#084d40;color:white}button:hover{border-color:#074638}button:focus-visible,a:focus-visible{outline:3px solid #d98b19;outline-offset:3px}
+h1{font-size:clamp(1.86rem,5vw,3rem);line-height:1.07;letter-spacing:-.04em;margin:.55em 0 .3em;max-width:23ch}p{margin:.65rem 0 1rem;max-width:70ch}
+nav{justify-content:flex-start;gap:.38rem;margin:1.15rem 0}
+article{border:1px solid #c8d6ce;border-radius:18px;background:white;padding:clamp(.65rem,2.4vw,1.5rem);box-shadow:0 6px 12px #26453408}
+.legend{font-size:.82rem;letter-spacing:.03em;text-transform:uppercase;font-weight:bold}.legend strong{background:#e8f4eb;padding:.38em .75em;border-radius:6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:.8rem 0}th,td{text-align:right;border-bottom:1px solid #dee5df;padding:.85rem .4rem}th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}th:last-child,td:last-child{padding-left:6%}thead{font-size:.86rem;color:#48665d}td b{display:inline-block;font-size:.9em}td:first-child{font-family:ui-monospace,monospace;font-size:.94em}.out{color:#982f18}.in{color:#00634d}.check{color:#795103}
+#tip{border-left:4px solid #e4a734;padding-left:.8rem;margin:1em 0 .4em;font-weight:590}small{display:block;color:#38584e}a{font-weight:680;display:inline-block;padding:.5rem .3rem .5rem 0;margin-right:.65rem}details{margin-top:1.1rem;border-top:1px solid #ccd7d2}summary{cursor:pointer;font-weight:700;padding:1rem 0}details p:first-of-type{margin-top:0}footer{font-size:.92em;padding:.5rem 0}
+@media(max-width:550px){body{font-size:16px}nav button{flex:1 1 43%;padding:.4rem}th,td{font-size:.86rem;padding:.72rem .18rem;overflow-wrap:anywhere}th:last-child,td:last-child{padding-left:3%;width:30%}td:first-child{font-size:.8rem}thead th{font-size:.77rem}main{padding-top:.95rem}.legend{font-size:.74rem}header strong{font-size:.85rem}}
+</style></head>
+<body><main>
+<header><strong><i aria-hidden="true"></i>BEYONDFORGE</strong><button id="lang" type="button" lang="it">Italiano</button></header>
+<h1 id="h"></h1><p id="lead"></p>
+<nav id="actions"><button id="all"></button><button id="sizes"></button><button id="next"></button><button id="missing"></button><button id="partial"></button></nav>
+<article aria-live="polite">
+<div class="legend"><span id="label"></span><strong id="sum"></strong></div>
+<table aria-labelledby="label"><thead><tr><th scope="col" id="code"></th><th scope="col" id="old"></th><th scope="col" id="now"></th><th scope="col" id="flag"></th></tr></thead><tbody id="lines"></tbody></table>
+<p id="tip"></p><small id="why"></small>
+</article>
+<footer><a href="01-previous.csv" download id="prev"></a><a href="02-new.csv" download id="fresh"></a><small id="note"></small>
+<details><summary id="more"></summary><p id="how"></p><p id="cost"></p><a id="open" href="https://apify.com/beyondforge/supplier-catalog-reconciliation" target="_blank" rel="noopener noreferrer"></a></details></footer>
+</main><script>
+'use strict';
+const by=id=>document.getElementById(id);
+let it=false,view='all';
+const modes=['all','sizes','next','missing','partial'];
+const pick=(en,ita)=>it?ita:en;
+function paint(){
+ const partial=view==='partial',gap=partial||view==='missing',group=view==='all',reverse=view==='next';
+ const put=(id,en,ita)=>{by(id).textContent=pick(en,ita)};
+ document.documentElement.lang=it?'it':'en';by('lang').lang=it?'en':'it';
+ put('lang','Italiano','English');put('h','Six in stock. Can you promise a small?','Sei in magazzino. Puoi promettere una S?');
+ put('lead','A shop receives two lists for the same shirt. Switch from the total to the sizes before accepting an order.','Un negozio riceve due listini della stessa maglietta. Prima di accettare un ordine, passa dal totale alle taglie.');
+ put('all','Total','Totale');put('sizes','By size','Per taglia');put('next','Next list','Listino seguente');put('missing','Missing code','Codice assente');put('partial','Partial update','Dati parziali');
+ for(const id of modes)by(id).setAttribute('aria-pressed',String(id===view));
+ put('label',partial?'Changes only':gap?'If the full list omits S':reverse?'Lists 2 and 3':'Lists 1 and 2',partial?'Solo variazioni':gap?'Se manca la S nel listino completo':reverse?'Listini 2 e 3':'Listini 1 e 2');
+ put('sum',gap?'Total unknown':'6 → 6 units',gap?'Totale ignoto':'6 → 6 pezzi');
+ put('code',group?'Style':'SKU',group?'Modello':'SKU');put('old','Before','Prima');put('now','After','Dopo');put('flag','Finding','Esito');
+ const lines=by('lines');lines.replaceChildren();
+ function row(code,old,qty){
+  const tr=lines.insertRow();
+  for(const item of [code,old,qty===null?'—':qty])tr.insertCell().textContent=item;
+  const badge=document.createElement('b');
+  badge.className=qty===null?'check':qty===0?'out':old===0?'in':'';
+  badge.textContent=qty===null?(partial?pick('Unknown','Ignoto'):pick('Missing','Assente')):qty===0?pick('Sold out','Esaurita'):old===0?pick('Back in stock','Rientrata'):pick('Unchanged','Invariato');
+  tr.insertCell().append(badge);
+ }
+ if(group)row('00000',6,6);
+ else{row('00000-S',reverse?0:6,gap?null:reverse?6:0);row('00000-M',reverse?6:0,reverse?0:6)}
+ const explain={
+ all:['The total hides a change. Choose “By size” to check the order.','Il totale nasconde una variazione. Scegli «Per taglia» per verificare l’ordine.'],
+ sizes:['Pause orders for S. The new list explicitly says zero. M is back in stock.','Sospendi gli ordini per la S. Il nuovo listino indica zero. La M è tornata disponibile.'],
+ next:['S is back and M is sold out. Compare the latest complete lists in date order.','La S è rientrata e la M è esaurita. Confronta gli ultimi due listini completi in ordine di data.'],
+ missing:['Ask whether S has been discontinued or omitted by mistake. A missing row gives no quantity.','Chiedi se la S è fuori assortimento o manca per errore. Una riga assente non indica una quantità.'],
+ partial:['Only changes are included. Ask for the full replacement file before treating an omission as a range change.','Hai ricevuto solo le variazioni. Chiedi il listino completo prima di dedurre che una taglia sia uscita dal catalogo.']
+ };put('tip',...explain[view]);
+ put('why','Supplier compares exact SKU codes. This example groups S and M using a known style key. The report does not infer a parent product.','Supplier confronta i codici esatti. Qui S e M sono raggruppate tramite una chiave di modello nota. Il rapporto non deduce il prodotto padre.');
+ put('prev','List 1 · CSV','Listino 1 · CSV');put('fresh','List 2 · CSV','Listino 2 · CSV');
+ put('note','Free offline example. Both CSVs cover one synthetic style. The next list reverses the quantities. The last two views illustrate missing data. No uploads.','Esempio gratuito offline. I due CSV riguardano un modello sintetico. Il terzo listino inverte le quantità. Le ultime due viste illustrano dati mancanti. Nessun caricamento.');
+ put('more','How to check a real reorder','Come controllare un riordino reale');
+ put('how','Use two complete exports from the same supplier. Keep leading zeros, one stable code per size and the same units. Check the dates, currency and pack size. Review stockouts and restocks in review.html.','Usa due esportazioni complete dello stesso fornitore. Conserva gli zeri iniziali, un codice stabile per taglia e le stesse unità. Controlla date, valuta e confezione. Verifica esaurimenti e rientri in review.html.');
+ put('cost','The built-in sample uses different data and has no report fee with the paid demo off. Your own files, including these CSVs, require a paid Apify plan and cost $0.85 per report. Platform costs may apply.','Il campione integrato usa altri dati e, con la demo a pagamento disattivata, non prevede costi di rapporto. I file propri, inclusi questi CSV, richiedono un piano Apify a pagamento e costano 0,85 USD per rapporto. Possono aggiungersi costi di piattaforma.');
+ put('open','View Supplier on Apify ↗','Vedi Supplier su Apify ↗');
+}
+for(const id of modes) by(id).onclick=()=>{view=id;paint()};
+by('lang').onclick=()=>{it=!it;paint()};paint();
+</script></body></html>

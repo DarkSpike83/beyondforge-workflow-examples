@@ -171,7 +171,13 @@ B2,4,30.00,EUR,box,10
 C4,2,15.00,USD,ea,1
 Z8,7,5.50,EUR,ea,1
 """)
-        example="""## What changed before your next order?
+        example="""## Six in stock. Can you promise a small?
+
+**Size S sold out. Size M came back.** The total stayed at six. [See the two rows](../variants/README.md) or [download the free offline example](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/variants/Stock-by-size.zip). Extract and open **Stock-by-size.html**, then choose **By size**. No sign-in or upload.
+
+Supplier checks each SKU. The example uses a known style key for the total. An explicit zero differs from a missing code. Check that you have a complete replacement list before interpreting omissions. Running the files on Apify requires Paid and costs $0.85 per report plus applicable platform costs.
+
+## What changed before your next order?
 
 A buyer gets two stock lists from one supplier. **00071 has sold out. 71 is back at a higher price.** Keep those codes as text. Opening and saving them as numbers can merge two different products.
 
@@ -407,5 +413,25 @@ output('migration/Migration-demo.zip',kit.getvalue())
 sigs={name:sha(content.encode('utf-8')) for name,content in items.items()}
 sigs['Migration-demo.zip']=sha(kit.getvalue())
 output('migration/SHA256SUMS',''.join(f'{v}  {k}\n' for k,v in sorted(sigs.items())))
+
+# Fixed, offline example for buyers. Keep leading zeros and a real zero in each list.
+sizes=here/'variants'
+parts={name:read(sizes/name) for name in ('Stock-by-size.html','README.md')}
+parts['LICENSE']=read(repo/'LICENSE')
+for name,stocks in [('01-previous.csv',(6,0)),('02-new.csv',(0,6))]:
+    parts[name]='sku,stock,price,currency,unit,packSize\n'+''.join(
+        f'00000-{size},{quantity},12.00,SGD,ea,1\n' for size,quantity in zip('SM',stocks))
+    output('variants/'+name,parts[name])
+kit=io.BytesIO()
+with zipfile.ZipFile(kit,'w',zipfile.ZIP_STORED) as out:
+    for name,value in sorted(parts.items()):
+        member=zipfile.ZipInfo(name,(2026,12,28,0,0,0))
+        member.create_system=3
+        member.external_attr=0o100644<<16
+        out.writestr(member,value.encode('utf-8'))
+output('variants/Stock-by-size.zip',kit.getvalue())
+sigs={name:sha(content.encode('utf-8')) for name,content in parts.items() if name!='LICENSE'}
+sigs['Stock-by-size.zip']=sha(kit.getvalue())
+output('variants/SHA256SUMS',''.join(f'{v}  {k}\n' for k,v in sorted(sigs.items())))
 
 print('OK',len(products),'products',len(sums),'downloads',len(cat),'original blueprints')

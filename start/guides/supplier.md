@@ -4,6 +4,12 @@
 
 [Open on Apify](https://apify.com/beyondforge/supplier-catalog-reconciliation) · [All 21 guides](../README.md) · [API, Python & scheduling](../REPEAT.md)
 
+## Six in stock. Can you promise a small?
+
+**Size S sold out. Size M came back.** The total stayed at six. [See the two rows](../variants/README.md) or [download the free offline example](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/variants/Stock-by-size.zip). Extract and open **Stock-by-size.html**, then choose **By size**. No sign-in or upload.
+
+Supplier checks each SKU. The example uses a known style key for the total. An explicit zero differs from a missing code. Check that you have a complete replacement list before interpreting omissions. Running the files on Apify requires Paid and costs $0.85 per report plus applicable platform costs.
+
 ## What changed before your next order?
 
 A buyer gets two stock lists from one supplier. **00071 has sold out. 71 is back at a higher price.** Keep those codes as text. Opening and saving them as numbers can merge two different products.
