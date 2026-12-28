@@ -180,6 +180,19 @@ A buyer gets two stock lists from one supplier. **00071 has sold out. 71 is back
 
 **Verified on Supplier 0.2.5 with zero price tolerance** · Five shared codes, one missing and one new. R5 is unchanged. Six codes need attention. Count 71 once even though it has two changes.
 
+### Did the cost per piece go up?
+
+**B2 · The box costs 7.14% more. Each piece costs 14.29% less.** This example assumes identical pieces, prices per whole box and unchanged purchase terms.
+
+| Quote | Box price | Pieces | Cost per piece |
+| --- | ---: | ---: | ---: |
+| Previous | EUR 28.00 | 8 | EUR 3.50 |
+| New | EUR 30.00 | 10 | EUR 3.00 |
+
+Supplier flags the pack change. The calculation above is a separate illustration. **[Get the free offline unit price calculator](../stock/unit-price.html)** · Select **Download raw file** on GitHub and open the saved HTML in a browser. Example B2 is ready to inspect. Choose **Enter my quotes** or open the full audit JSON from a completed run. The file stays in your browser. No extra run or purchase is required.
+
+For each quote, confirm whether the price covers one piece or the pack. Check the code, item size, tax, shipping and quantity tier with your supplier. A larger pack can tie up more cash. Skip mixed bundles, weight conversions, missing quantities and currency changes. Keep the original warning and the original files.
+
 **Choose how to try it.** For a free summary use the built-in sample with the paid demo off. That sample uses different data. Uploading the two CSVs above requires a paid account.
 
 1. Clear Sample data. Under **Previous** choose **Upload new files** and **New temporary storage**. Under **New** choose **Existing storage**. Use the same store for both uploads and **Allow reading both lists**. To find a temporary store, copy just the ID between `/key-value-stores/` and `/records/` in the first file address. This grants access to the whole store. Keep it private and dedicated to this pair.

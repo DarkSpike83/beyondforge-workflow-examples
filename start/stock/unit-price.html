@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Unit price calculator for supplier lists | BeyondForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f3;color:#132f35;font:16px/1.48 system-ui,sans-serif}
+header,main{max-width:980px;margin:auto;padding:20px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font-weight:750;border-bottom:1px solid #c2d2ce}header span{font-size:.84rem;color:#19635a}
+h1,h2,p{margin:0 0 12px}h1{font-size:clamp(2rem,4vw,2.95rem);line-height:1.13;letter-spacing:-.045em}h2{font-size:1.2rem}
+p{max-width:78ch}.hint,small{color:#425d60;font-size:.92rem}.paper,.hero,fieldset{padding:20px;border-radius:16px;margin:18px 0;background:white;border:1px solid #cddcd9;min-width:0}
+.hero{background:#123a3f;color:white}.hero small{color:#c3dfdb}.eyebrow,legend{font-weight:750}.eyebrow{letter-spacing:.085em;text-transform:uppercase;font-size:.79rem;color:#8ce5cd}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.big{font-variant-numeric:tabular-nums;font-size:clamp(1.38rem,4vw,2rem);font-weight:700;overflow-wrap:anywhere;line-height:1.35}.accent{color:#8ce5cd}
+button,.file{display:inline-block;background:#086050;color:white;border:2px solid transparent;cursor:pointer;font:inherit;font-weight:650;border-radius:10px;padding:10px 16px}
+button:hover,.file:hover{background:#114f49}button:focus-visible,input:focus-visible,select:focus-visible,.file:focus-within{outline:3px solid #b7670e;outline-offset:3px}
+.alt{background:white;border-color:#bbcfcb;color:#124c44}.alt:hover{background:#eff9f7}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+input:not([type=checkbox],[type=file]),select{display:block;width:100%;margin:3px 0 9px;padding:10px;border:1px solid #90aba6;background:white;color:#113434;border-radius:8px;font:inherit}
+input[inputmode]{text-align:right;font-variant-numeric:tabular-nums}
+label{display:block;font-weight:550;font-size:.95rem}label.check{margin:14px 0}input[type=checkbox]{height:20px;width:20px;vertical-align:middle}
+.warn{padding:12px 15px;border-left:4px solid #b46a15;background:#fff2d6;color:#633f12;margin:16px 0;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:14px 0;font-size:.95rem}
+td,th{padding:9px 5px;text-align:right;font-variant-numeric:tabular-nums;border-bottom:1px solid #dae2e0;overflow-wrap:anywhere}th:first-child{text-align:left}
+[hidden]{display:none!important}.hero div.grid{margin:16px 0}.hero p:last-child{margin:8px 0 0}fieldset{margin:8px 0}details{margin-top:16px}
+@media(max-width:620px){main,header{padding:14px}.grid{grid-template-columns:1fr;gap:8px}.paper,.hero,fieldset{padding:14px}td,th{font-size:.85rem}.row>*{flex:1 1 100%;text-align:center}}
+@media print{body{background:white}.row,.file,button,details{display:none!important}.grid{grid-template-columns:1fr 1fr}.hero,.hero small,.eyebrow,.accent{color:black;background:white}section,fieldset,.hero{break-inside:avoid}}
+</style>
+<header>BeyondForge <span>Purchasing &nbsp; / &nbsp; Offline · Free</span></header>
+<main>
+<h1>What changed per piece?</h1>
+<p>Compare two quotes from one supplier. A dearer box can mean a cheaper piece. This optional worksheet runs locally, without sending files or placing an order.</p>
+<div class="row"><button id="sample">Use example B2</button><button id="clear" class="alt">Enter my quotes</button><label class="file">Open Supplier REPORT.json<input type="file" id="file" accept=".json,application/json"></label></div>
+<p class="hint" style="margin-top:12px">Use the audit report from Supplier Catalog Reconciliation for flagged rows, or enter one pair manually. Check the original quote for the price basis. Import never assumes it.</p>
+<div id="picker" hidden><label>Report exception<select id="choose"></select></label></div>
+<div role="status" aria-live="polite">
+<div class="warn" id="warning"></div>
+<div class="hero" id="answer" hidden>
+<div class="eyebrow" id="title"></div>
+<div class="grid"><div><small>Cost per piece</small><div class="big accent" id="per"></div><strong id="rate"></strong></div>
+<div><small>Comparable pack cost</small><div class="big" id="box"></div><strong id="change"></strong></div></div>
+<p id="explain"></p><small>Based on your confirmed terms. Rounded for display after comparison. Does not account for cash tied up in a larger order.</small>
+</div></div>
+<div id="original" class="paper" hidden><h2>As supplied</h2><table><thead><tr><th>Field</th><th>Previous</th><th>New</th></tr></thead><tbody id="origRows"></tbody></table><p id="reasons" class="hint"></p></div>
+<div class="grid" id="entries"></div>
+<section class="paper"><h2>Are these offers comparable?</h2>
+<p class="hint">Only compare countable, identical pieces. No weight, volume, kits or bundles of different items. Confirm both price bases with your supplier. Changing any value clears both confirmations.</p>
+<label class="check"><input id="same" type="checkbox"> Same supplier, product, variant and piece size in both quotes.</label>
+<label class="check"><input id="terms" type="checkbox"> Same tax, discount, shipping, order tier and payment terms. Currency and price bases verified.</label>
+<button id="go">Compare both quotes</button>
+<details><summary>How the unit price comparison works</summary><p>Price per pack is divided by the number of pieces. Price per piece is used directly. A comparable pack cost is calculated for both offers. Percentage changes use the previous cost. A change of pack size always needs attention.</p><p>Use a dot or comma as the decimal mark. Do not enter thousands separators. For three fractional digits in a manual quote add a trailing zero to clarify the decimal mark. Use a three-letter currency code. Stop if your file lacks a reliable unit count.</p></details>
+</section>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+function fail(reason){throw Error(reason)}
+function parsePrice(value,fromReport){
+ if(typeof value!=='string'||!/^\d{1,12}([.,]\d{1,8})?$/.test(value))fail('Enter a positive price without spaces or thousands separators, up to 8 decimals.');
+ if(!fromReport && /^[1-9]\d{0,2}[.,]\d{3}$/.test(value))fail('Ambiguous price. If the last three digits are decimals, add a trailing zero. Otherwise remove grouping marks.');
+ if(fromReport && value.includes(','))fail('Use the original audit with canonical decimal prices.');
+ const [whole,dec='']=value.split(/[.,]/),p=BigInt(whole+dec);
+ if(!p)fail('A zero price needs a separate review.');
+ return [p,10n**BigInt(dec.length)];
+}
+function quote(item,fromReport){
+ const {sku,unit,count,currency,basis,price}=item;
+ if(typeof sku!=='string'||!sku||sku!==sku.trim()||sku.length>150||/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/.test(sku))fail('Copy the exact product code as text. Remove surrounding spaces and control characters.');
+ if(!['ea','piece','pcs','unit','box','pack','case','carton'].includes(unit))fail('Only known units of count are supported. Verify the unit with your supplier.');
+ if(typeof count!=='string'||!(/^[1-9]\d{0,6}$/).test(count))fail('Enter the confirmed number of pieces per pack as a whole positive number.');
+ if(['ea','piece','pcs','unit'].includes(unit)&&count!=='1')fail('A single piece must have count 1. Check the unit and pack size.');
+ if(typeof currency!=='string'||!/^[A-Z]{3}$/.test(currency)||['XXX','XTS'].includes(currency))fail('Enter a verified currency code such as EUR in both quotes.');
+ if(!['piece','pack'].includes(basis))fail('Select a price basis for each file. A box label alone does not tell us how the price was quoted.');
+ const [num,den]=parsePrice(price,fromReport),q=BigInt(count);
+ return {unitPrice:[num,den*(basis==='pack'?q:1n)],packCost:[num*(basis==='piece'?q:1n),den]};
+}
+function compare(a,b,same,terms,fromReport=false){
+ const x=quote(a,fromReport),y=quote(b,fromReport);
+ if(a.sku!==b.sku)fail('Different product codes. Leading zeros matter.');
+ if(a.currency!==b.currency)fail('Currency changed. Check both lists. No exchange rate has been applied.');
+ if(same!==true||terms!==true)fail('Confirm the item and both sets of commercial terms before comparing.');
+ const difference=([n,d],[m,f])=>[100n*(m*d-n*f),n*f];
+ return {old:x,new:y,unit: difference(x.unitPrice,y.unitPrice),pack:difference(x.packCost,y.packCost),changed:a.count!==b.count||a.unit!==b.unit};
+}
+function fmt([n,d],places=2,sign=false){
+ const neg=n<0n,v=neg?-n:n,k=10n**BigInt(places),p=(2n*v*k+d)/(2n*d);
+ if(v&&!p)return (neg?'decrease < ':sign?'increase < ':'< ')+'0.'+'0'.repeat(places-1)+'1';
+ const digits=String(p%k).padStart(places,'0').replace(/0+$/,'').padEnd(2,'0');
+ return (neg?'−':sign&&p?'+':'')+String(p/k)+'.'+digits;
+}
+// Reject duplicate keys before parsing any numbers or displaying a quote.
+function readAudit(raw){
+ const src=raw.replace(/^\uFEFF/,''),data=JSON.parse(src),sets=[];
+ for(const m of src.matchAll(/"(?:\\.|[^"\\])*"\s*:?|[{}]/g)){
+  const s=m[0];
+  if(s==='{')sets.push(new Set());
+  else if(s==='}')sets.pop();
+  else if(s.endsWith(':')){
+   const key=JSON.parse(s.slice(0,-1)),keys=sets[sets.length-1];
+   if(keys.has(key))fail('Repeated field in report. Review the original file.');
+   keys.add(key);
+  }
+  if(sets.length>12)fail('Unexpected report structure.');
+ }
+ return auditRows(data);
+}
+function auditRows(data){
+ if(!data||data.schemaVersion!==1||data.kind!=='catalog-reconciliation'||data.outputMode!=='audit'||!Array.isArray(data.exceptions)||data.exceptions.length!==data.exceptionSkus||data.exceptions.length>50000)fail('Open a Supplier audit REPORT.json with matching exception counts. You can also enter two quotes manually.');
+ const seen=new Set();
+ for(const row of data.exceptions){
+  if(!row||typeof row.sku!=='string'||!row.sku.trim()||seen.has(row.sku)||!Array.isArray(row.reasons)||!row.reasons.every(x=>typeof x==='string'))fail('Missing or repeated product codes or invalid warnings. Check the original report.');
+  seen.add(row.sku);
+ }
+ if(!seen.size)fail('No exceptions in this report. Use manual entry to check another item.');
+ return data.exceptions;
+}
+// End of pure calculations
+const keys=['sku','price','currency','unit','count','basis'],labels=['Product code','Listed price','Currency','Quoted unit','Pieces per pack','Price applies to'];
+for(const id of ['a','b']){
+ const panel=document.createElement('fieldset');
+ panel.innerHTML='<legend>'+(id==='a'?'01 · Previous quote':'02 · New quote')+'</legend>';
+ for(let i=0;i<keys.length;i++){
+  const label=document.createElement('label'),k=keys[i];
+  label.textContent=labels[i];
+  const field=document.createElement(k==='basis'||k==='unit'?'select':'input');field.id=id+k;
+  if(field.tagName==='SELECT'){
+   field.add(new Option('Choose…',''));
+   for(const v of (k==='unit'?['ea','piece','pcs','unit','box','pack','case','carton']:['piece','pack']))field.add(new Option(k==='unit'?v:v==='piece'?'One piece':'Whole pack',v));
+  }else{field.autocomplete='off';if(k==='count'||k==='price')field.inputMode=k==='price'?'decimal':'numeric'}
+  label.append(field);panel.append(label);
+ }
+ el('entries').append(panel);
+}
+let report=[],version=0,mode='';
+const get=id=>Object.fromEntries(keys.map(k=>[k,el(id+k).value]));
+function invalidate(msg='Check both quotes, then confirm the terms below.'){
+ el('answer').hidden=true;el('warning').textContent=msg;
+}
+function resetConfirm(){el('same').checked=el('terms').checked=false;invalidate()}
+function showRow(row){
+ resetConfirm();el('original').hidden=!row;el('origRows').replaceChildren();
+ const x=row?.baseline,y=row?.incoming;
+ if(row){
+  for(const [key,text] of [['price','Price'],['currency','Currency'],['unit','Unit'],['packSize','Pack size'],['stock','Stock']]){
+   const tr=document.createElement('tr');for(const [i,t] of [text,x?.[key],y?.[key]].entries()){
+    const cell=document.createElement(i?'td':'th');cell.textContent=String(t??'—');tr.append(cell)
+   }el('origRows').append(tr);
+  }
+  el('reasons').textContent='Source flags · '+row.reasons.join(', ');
+ }
+ for(const [key,obj] of [['a',x],['b',y]]){
+  for(const k of keys){
+   const f=el(key+k),v=k==='sku'?row?.sku:k==='count'?obj?.packSize:k==='basis'?(mode==='sample'?'pack':''):obj?.[k];
+   f.value=v??'';f.disabled=mode==='sample'||mode==='report'&&k!=='basis';
+  }
+ }
+ if(row&&(!x||!y))invalidate('This item has only one quote. A comparison needs two.');
+ else if(row&&x.currency!==y.currency)invalidate('Currency changed. Review the supplier files before comparing.');
+ else if(row&&(x.packSize!==y.packSize||x.unit!==y.unit))invalidate('Pack or unit changed. Check what each price covers before you reorder.');
+}
+function start(next){
+ mode=next;version++;el('same').disabled=el('terms').disabled=next==='sample';report=[];el('picker').hidden=true;el('file').value='';el('choose').replaceChildren();showRow(null);
+}
+function display(){
+ try{
+  const a=get('a'),b=get('b'),out=compare(a,b,el('same').checked,el('terms').checked,mode==='report');
+  const pair=k=>a.currency+' '+fmt(out.old[k],6)+' → '+fmt(out.new[k],6);
+  el('per').textContent=pair('unitPrice');el('box').textContent=pair('packCost');
+  el('title').textContent=(mode==='sample'?'Illustration · ':'Comparison · ')+a.sku;
+  el('rate').textContent=fmt(out.unit,2,true)+'% per piece';el('change').textContent=fmt(out.pack,2,true)+'% per pack';
+  el('explain').textContent=out.unit[0]<0n?'The new cost per piece is lower.':out.unit[0]>0n?'The new cost per piece is higher.':'The cost per piece is unchanged.';
+  el('warning').textContent=(out.changed?'Pack or unit changed. ':'')+(mode==='sample'?'B2 assumes identical pieces, both prices per box and the same purchase terms.':'Review quantities before ordering. Prices apply only to the terms you confirmed.');
+  el('answer').hidden=false;
+ }catch(error){invalidate(error.message)}
+}
+function sample(){
+ start('sample');
+ const item=(price,packSize)=>({price,packSize,unit:'box',currency:'EUR',stock:4});
+ showRow({sku:'B2',baseline:item('28',8),incoming:item('30',10),reasons:['unit-basis-mismatch']});
+ el('same').checked=el('terms').checked=true;display();
+}
+el('sample').onclick=sample;
+el('clear').onclick=()=>{start('manual');el('asku').focus()};
+el('entries').oninput=resetConfirm;
+for(const k of ['same','terms'])el(k).onchange=()=>invalidate();
+el('go').onclick=()=>{display();el('warning').scrollIntoView({block:'center'})};
+el('choose').onchange=()=>showRow(report[Number(el('choose').value)]);
+el('file').onchange=async()=>{
+ const file=el('file').files[0];if(!file)return;
+ start('report');const ticket=version;
+ try{
+  if(file.size>12582912)fail('The file is larger than 12 MiB. Enter one confirmed pair manually.');
+  const raw=await file.text();if(ticket!==version)return;
+  report=readAudit(raw);
+  for(const r of report)for(const obj of [r.baseline,r.incoming])if(obj!=null&&
+   (typeof obj.price!=='string'||typeof obj.currency!=='string'||typeof obj.unit!=='string'||!Number.isSafeInteger(obj.packSize)||typeof obj.stock!=='number'||!Number.isFinite(obj.stock)||!/^\d{1,12}(\.\d{1,8})?$/.test(obj.price)))fail('Missing or ambiguous source data. Use the original report and verify your quotes.');
+  const list=document.createDocumentFragment();
+  report.forEach((r,i)=>list.append(new Option(r.sku+' · '+r.reasons.join(', '),String(i))));
+  const ix=Math.max(0,report.findIndex(r=>r.reasons.includes('unit-basis-mismatch')));
+  el('choose').append(list);el('choose').value=String(ix);el('picker').hidden=false;showRow(report[ix]);
+ }catch(e){if(ticket===version){start('manual');invalidate(e instanceof SyntaxError?'Open a valid REPORT.json file.':e.message)}}
+};
+sample();
+</script>
+</html>
