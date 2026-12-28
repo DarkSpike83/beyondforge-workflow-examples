@@ -255,6 +255,8 @@ A customer follows an old product link. Three pages return 200. Only one of thos
 
 ### Check your exports before spending
 
+**Starting with a response export?** [Download the free offline file checker](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/crawl/Prepare.zip) · [Column examples](../crawl). Match Address, Status Code and Redirect URI, check missing steps and save one input for the direct Actor. No Make setup needed. Nothing is sent. A final-address summary alone is insufficient. Running your own file on Apify requires a paid plan and costs USD 2.75 per completed audit.
+
 The offline Make preparer checks both captures separately. It stops before the spending step when a source, an intermediate response or a final response is missing. Export the complete route and try again. A real 404, a loop and a wrong final destination are valid observations.
 
 For this preparer use unique full public ASCII URLs, including absolute redirect destinations. Keep path case and trailing slashes. If Location is relative, export the resolved absolute URL from the crawl. For query-sensitive routes use the direct Actor with authorized, non-sensitive data. Never strip a query to force a match. Keep the whole job under 4 MiB including options, allow up to 20 redirects per path and keep the resulting report within 6 MiB. The local check cannot predict the final report size.
@@ -433,5 +435,27 @@ output('variants/Stock-by-size.zip',kit.getvalue())
 sigs={name:sha(content.encode('utf-8')) for name,content in parts.items() if name!='LICENSE'}
 sigs['Stock-by-size.zip']=sha(kit.getvalue())
 output('variants/SHA256SUMS',''.join(f'{v}  {k}\n' for k,v in sorted(sigs.items())))
+
+
+# Package a local input checker with a small, deliberately mismatched example.
+proof = {
+    'map.csv':'Old URL,New URL\nhttps://old.example/p,https://new.example/p\n',
+    'responses.csv':'Address,Status,Status Code,Redirect URI\nhttps://old.example/p,Moved Permanently,301,https://new.example/q\nhttps://new.example/q,OK,200,\n'
+}
+for name,value in proof.items():
+    output('crawl/'+name,value)
+proof.update({n:read(here/'crawl'/n) for n in ('Prepare.html','README.md')})
+proof['LICENSE']=read(repo/'LICENSE')
+kit=io.BytesIO()
+with zipfile.ZipFile(kit,'w',zipfile.ZIP_STORED) as out:
+    for name,value in sorted(proof.items()):
+        member=zipfile.ZipInfo(name,(2026,12,28,0,0,0))
+        member.create_system=3
+        member.external_attr=0o100644<<16
+        out.writestr(member,value.encode('utf-8'))
+output('crawl/Prepare.zip',kit.getvalue())
+sigs={n:sha(content.encode('utf-8')) for n,content in proof.items() if n!='LICENSE'}
+sigs['Prepare.zip']=sha(kit.getvalue())
+output('crawl/SHA256SUMS',''.join(f'{v}  {k}\n' for k,v in sorted(sigs.items())))
 
 print('OK',len(products),'products',len(sums),'downloads',len(cat),'original blueprints')

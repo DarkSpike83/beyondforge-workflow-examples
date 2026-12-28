@@ -1,0 +1,3 @@
+Address,Status,Status Code,Redirect URI
+https://old.example/p,Moved Permanently,301,https://new.example/q
+https://new.example/q,OK,200,

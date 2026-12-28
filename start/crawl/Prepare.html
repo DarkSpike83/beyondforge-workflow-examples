@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prepare a redirect audit · BeyondForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142941;background:#f4f6f5;font:16px/1.53 system-ui,sans-serif}
+main,header{width:min(980px,92%);margin:auto}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:24px 0 16px;font-weight:780}header small{background:#d7eee3;padding:6px 12px;color:#0d5644;border-radius:22px}
+strong,h1,h2{line-height:1.14}h1{font-size:clamp(28px,4.2vw,46px);margin:18px 0 8px;letter-spacing:-.03em}h2{font-size:20px;margin:0 0 8px}
+p{margin:8px 0 14px}small,aside,footer{font-size:14px}a{color:#005d72;font-weight:650}section,aside{padding:20px;border-radius:14px;border:1px solid #c9d6d7;background:#fff;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+article{min-width:0}label{font-weight:750;display:block}input{font:inherit;font-size:14px;width:100%;margin:12px 0 4px;padding:8px;background:#f2f6f8;border-radius:8px}
+input::file-selector-button,button,.save{font:inherit;padding:11px 15px;border:0;border-radius:8px;background:#dce7ec;color:#13324c;font-weight:680;cursor:pointer}
+input::file-selector-button{padding:8px;margin-right:8px}#check,.save{background:#05624e;color:white}.save{display:inline-block;text-decoration:none}
+button:disabled{opacity:.55}summary{cursor:pointer;font-weight:700}li{margin:6px 0}article p{font-size:14px;color:#42586b}
+*:focus-visible{outline:3px solid #b95316;outline-offset:3px}
+#result{border-left:6px solid #08795b}#result.problem{border-color:#b4481b}#result.problem h2{color:#903010}
+aside{background:#e8eff4}footer{padding:0 0 30px}main{overflow-wrap:anywhere}code{font-size:.92em;color:#124361}
+@media(max-width:735px){.grid{grid-template-columns:1fr;gap:6px}section,aside{padding:15px}.bar>*{width:100%}article p{margin:0 0 12px}header{padding-top:14px}}
+</style>
+<header><span>◩ &nbsp; BeyondForge &nbsp; / &nbsp; Migration</span><small>Local file check · Free</small></header>
+<main>
+<h1>Is your crawl ready for a redirect audit?</h1>
+<p>Choose your approved map and your crawler’s response table. Check for missing steps and prepare one file for Apify. Nothing is uploaded or billed here.</p>
+<details><summary>Which export should I use?</summary>
+<p>Use UTF-8 CSV or TSV, one header and one line per record. Include the old URL, every redirect response and the last page, even a 404. One row per address. The map needs full old and new addresses.</p>
+<p>For a Response Codes style export use <code>Address, Status Code, Redirect URI</code>. Include every response, without a 3xx-only filter. A final address summary alone cannot prove the path. Do not invent missing rows. Only ordinary HTTP redirects are supported.</p>
+<p>Use authorized, non-sensitive public URLs. Keep path case and trailing slashes. No query strings, fragments, credentials, personal or private data. Use absolute targets. If these rules would change the URL, stop here.</p>
+</details>
+<section aria-label="Your files">
+<div class="grid">
+<article><label for="map">1 &nbsp; Approved map</label><input id="map" type="file" accept=".csv,.tsv"><p>Old URL → New URL<br>Up to 5,000 rows.</p></article>
+<article><label for="latest">2 &nbsp; Latest crawl</label><input id="latest" type="file" accept=".csv,.tsv"><p>Address, code and next target.<br>Up to 20,000 rows.</p></article>
+<article><label for="older">3 &nbsp; Earlier crawl (optional)</label><input id="older" type="file" accept=".csv,.tsv"><p>Use the same map to compare before and after a fix.</p></article>
+</div>
+<div class="bar"><button id="check">Check my files</button><button id="reset">Clear files</button></div>
+</section>
+<div aria-live="polite" aria-atomic="true"><section id="result" hidden tabindex="-1"><h2 id="state"></h2><p id="message"></p><div id="actions"></div></section></div>
+<aside><h2>When would I pay?</h2>
+<p>A 200 can still be the wrong product. This check prepares the evidence. The audit compares destinations and reports issues. You can compare the final URLs yourself in a spreadsheet, or use the <a href="https://apify.com/beyondforge/migration-redirect-audit" target="_blank" rel="noopener noreferrer">Migration Redirect Audit</a> built-in example with the paid demo off for no report fee.</p>
+<p><strong>Your own data requires a paid Apify plan.</strong> Each completed audit costs USD 2.75, including one optional earlier crawl. Check your plan and any extra costs. A second completed run costs another USD 2.75.</p></aside>
+<footer>Up to 8 MiB per local file. Keep the final input under 4 MiB. Large reports can exceed 6 MiB. Protect the downloaded file. Clearing this page leaves saved copies on your device.</footer>
+</main>
+<script>
+'use strict';
+function need(ok,msg){if(!ok)throw Error(msg)}
+function parseSheet(raw,isMap,label){
+  const lines=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n$/,'').split('\n');
+  need(lines.length>1&&lines.length<=(isMap?5001:20001),label+' needs a header and 1 to '+(isMap?'5,000':'20,000')+' rows.');
+  const marks=[',',';','\t'].filter(c=>lines[0].includes(c));
+  need(marks.length===1,label+' needs a simple header with comma, semicolon or tab separators.');
+  const cells=(s,n)=>{
+    const row=[];let value='',quoted=false,done=false;
+    const err=label+', line '+n+': check quotes and remove embedded line breaks.';
+    for(let i=0;i<s.length;i++){
+      const c=s[i];
+      if(quoted){
+        if(c!=='"')value+=c;
+        else if(s[i+1]==='"'){value+='"';i++}
+        else {quoted=false;done=true}
+      }else if(c===marks[0]){row.push(value);value='';done=false;need(row.length<150,label+' has too many columns. Export only the relevant ones.')}
+      else if(c==='"'){need(!done&&!value,err);quoted=true}
+      else {need(!done,err);value+=c}
+    }
+    need(!quoted,err);return row.concat(value);
+  };
+  const clean=x=>x.toLowerCase().replace(/[\s._-]/g,'');
+  const headers=cells(lines.shift(),1),head=headers.map(clean);
+  need(head.every(x=>x&&x.length<=120)&&new Set(head).size===head.length,label+': give each column a unique, short header.');
+  if(!isMap)need(!head.some(x=>['finaladdress','finalstatuscode','finalurl','chaintype'].includes(x)),label+': a final address summary cannot establish every step. Export response rows including the final response.');
+  const groups=isMap?[['source','oldurl','origine'],['expected','newurl','target','destinazione']]:
+    [['url','address','indirizzo'],['statuscode','httpstatus','stato'],['location','redirecturi','redirecturl','redirectto']];
+  const names=isMap?['Old URL','New URL']:['Address','Status Code','Redirect URI'];
+  const idx=groups.map((g,i)=>{
+    const hits=head.flatMap((h,j)=>g.includes(h)?[j]:[]);
+    if(!isMap&&i===1&&!hits.length&&head.includes('status'))hits.push(head.indexOf('status'));
+    need(hits.length===1,label+': provide exactly one '+names[i]+' column. '+(i===2?'Keep it empty for final responses.':'Check missing or ambiguous headings.'));
+    return hits[0];
+  });
+  const entries=new Map();
+  lines.forEach((s,i)=>{
+    const line=label+', line '+(i+2);
+    const row=cells(s,i+2);
+    need(row.length===head.length,line+': check the number of cells.');
+    const [url,val,next]=idx.map(j=>row[j]),id=publicKey(url,line);
+    need(!entries.has(id),line+': repeated address. Supply one observation per URL in this file.');
+    if(isMap){publicKey(val,line);entries.set(id,{source:url,expected:val});return}
+    const status=Number(val),redirect=[301,302,303,307,308].includes(status);
+    need(/^[245]\d\d$/.test(val)||(/^3\d\d$/.test(val)&&redirect),line+': use a numeric HTTP response. Export ordinary HTTP redirects and terminal responses only.');
+    if(redirect){need(next,line+': supply the next absolute redirect address.');publicKey(next,line)}
+    else need(next==='',line+': unexpected target on a terminal response. Exclude client-side redirects.');
+    entries.set(id,redirect?{url,status,location:next}:{url,status});
+  });
+  return {entries,columns:idx.map(i=>headers[i]).join(' / ')};
+}
+function publicKey(value,line){
+  const fail=line+': use full, public ASCII web URLs with valid escapes, no queries, fragments or sign-in details.';
+  need(value.length<=2048&&!/[^\x21-\x7e]|%(?![0-9a-f]{2})|[<>"{}|\\^\x60]/i.test(value),fail);
+  const match=/^(https?):\/\/([a-z0-9.-]+)(?::([0-9]{1,5}))?(\/[^?#]*)?$/i.exec(value);
+  need(match,fail);
+  const [,scheme,host,port,path]=match,protocol=scheme.toLowerCase(),domain=host.toLowerCase();
+  need(host.length<=253&&host.includes('.')&&/^[a-z]/i.test(domain.split('.').pop())&&!/\.(?:localhost|local|internal|onion|lan|home|invalid|arpa|corp)$/.test(domain)&&domain.split('.').every(p=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(p)),fail);
+  need(!port||(+port>=1&&+port<=65535),fail);
+  let normalized;
+  try{normalized=new URL(value)}catch{throw Error(fail)}
+  need(normalized.hostname===domain&&normalized.pathname===(path||'/'),fail);
+  const key=protocol+'://'+domain+(port&&+port!==(protocol==='https'?443:80)?':'+Number(port):'')+(path||'/');
+  need(key.length<=2048,fail);return key;
+}
+function prepare(map,current,previous){
+  const {entries,columns}=parseSheet(map,true,'Map'),summary=['Map · '+entries.size+' routes · '+columns];
+  function capture(raw,name){
+    const sheet=parseSheet(raw,false,name),keep=new Set();
+    let n=1;
+    for(const id of entries.keys()){
+      n++;
+      let key=id;const trail=new Set();
+      while(!trail.has(key)){
+        trail.add(key);keep.add(key);
+        const row=sheet.entries.get(key);
+        need(row,name+' is missing '+(trail.size===1?'the source':'a later response')+' for map row '+n+'. Export the complete path, including any final error.');
+        if(!row.location)break;
+        need(trail.size<=20,name+': more than 20 redirects for map row '+n+'. Review or split the work.');
+        key=publicKey(row.location,name);
+      }
+    }
+    summary.push(name+' · '+keep.size+' responses included · '+(sheet.entries.size-keep.size)+' unrelated rows left out · '+sheet.columns);
+    return {rows:[...sheet.entries].filter(([key])=>keep.has(key)).map(([,row])=>row)};
+  }
+  const input={redirectMap:{rows:[...entries.values()]},observations:capture(current,'Latest crawl')};
+  if(previous!==undefined){
+    input.previousObservations=capture(previous,'Earlier crawl');
+    const ordered=c=>JSON.stringify([...c.rows].sort((a,b)=>a.url<b.url?-1:a.url>b.url?1:0));
+    need(ordered(input.observations)!==ordered(input.previousObservations),'The two prepared captures are identical. Check the dates or use only the latest file.');
+  }
+  const json=JSON.stringify(input);
+  need(new TextEncoder().encode(json).length+2048<=4194304,'Split the map into smaller groups with complete response paths. Allow room for settings within 4 MiB.');
+  return {json,summary};
+}
+if(typeof document!=='undefined'){
+  const get=id=>document.getElementById(id),files=['map','latest','older'].map(get);
+  let generation=0,objectURL;
+  function clear(){
+    generation++;
+    if(objectURL)URL.revokeObjectURL(objectURL);
+    objectURL=null;get('result').hidden=true;get('actions').replaceChildren();get('message').textContent='';get('check').disabled=false;
+  }
+  for(const picker of files)picker.onchange=clear;
+  get('reset').onclick=()=>{clear();for(const picker of files)picker.value='';files[0].focus()};
+  get('check').onclick=async()=>{
+    clear();const job=generation;
+    get('check').disabled=true;
+    try{
+      const data=[];
+      for(const [i,picker] of files.entries()){
+        const file=picker.files[0];
+        if(!file&&i===2)break;
+        need(file,'Choose '+(i===0?'an approved map':'the latest crawl')+' first.');
+        need(file.size<=8388608,'Each file must be at most 8 MiB. Export only the columns you need.');
+        let text;
+        try{text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())}
+        catch{throw Error('Save each table as UTF-8 CSV or TSV before trying again.')}
+        if(job!==generation)return;
+        data.push(text);
+      }
+      const result=prepare(...data);
+      get('result').className='';get('state').textContent='Ready to review';
+      get('message').textContent=result.summary.join('\n')+'\nCheck the dates and columns. Only mapped routes and their response paths are included. Loops and errors can be valid observations. No destination verdict has been issued.';
+      const a=document.createElement('a');
+      objectURL=URL.createObjectURL(new Blob([result.json],{type:'application/json'}));
+      a.href=objectURL;a.download='redirect-audit-input.json';a.className='save';a.textContent='Save Apify input';
+      const p=document.createElement('p');
+      p.textContent='Review the saved file. For a paid audit, replace the entire input in Apify’s JSON editor. Check privacy and the USD 2.75 spending limit before starting. After a fix, use a fresh crawl and move the last capture to Earlier. Recover an interrupted run before starting again.';
+      get('actions').append(a,p);
+    }catch(error){
+      if(job!==generation)return;
+      get('result').className='problem';get('state').textContent='Check your files';get('message').textContent=error.message;
+    }finally{
+      if(job===generation){get('result').hidden=false;get('message').style.whiteSpace='pre-line';get('check').disabled=false;get('result').focus()}
+    }
+  };
+}
+</script></html>

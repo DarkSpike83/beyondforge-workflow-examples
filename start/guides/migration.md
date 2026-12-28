@@ -29,6 +29,8 @@ A customer follows an old product link. Three pages return 200. Only one of thos
 
 ### Check your exports before spending
 
+**Starting with a response export?** [Download the free offline file checker](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/crawl/Prepare.zip) · [Column examples](../crawl). Match Address, Status Code and Redirect URI, check missing steps and save one input for the direct Actor. No Make setup needed. Nothing is sent. A final-address summary alone is insufficient. Running your own file on Apify requires a paid plan and costs USD 2.75 per completed audit.
+
 The offline Make preparer checks both captures separately. It stops before the spending step when a source, an intermediate response or a final response is missing. Export the complete route and try again. A real 404, a loop and a wrong final destination are valid observations.
 
 For this preparer use unique full public ASCII URLs, including absolute redirect destinations. Keep path case and trailing slashes. If Location is relative, export the resolved absolute URL from the crawl. For query-sensitive routes use the direct Actor with authorized, non-sensitive data. Never strip a query to force a match. Keep the whole job under 4 MiB including options, allow up to 20 redirects per path and keep the resulting report within 6 MiB. The local check cannot predict the final report size.
