@@ -8,7 +8,11 @@
 
 Your bulk redirect checker reports a final HTTP 200. A product link could still point to the wrong product. This audit compares **your approved destinations** with **your crawler's observations**. It does not crawl the site.
 
-**Local example with synthetic crawl data.** Of 100 mapped URLs, one ended on the wrong page with a 200, one used a temporary redirect and one ended in a 404. Comparing captures revealed two new problems and one fix.
+[Download the free bilingual example](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/migration/Migration-demo.zip) · [Files and checksums](../migration) · [Italiano](../migration/README.md#italiano)
+
+Unzip and open **Demo.html** locally. Switch between HTTP errors and the full comparison. No account or payment is needed to explore these fixed results. Running the included CSVs as custom data on Apify is a separate paid job.
+
+**Synthetic example verified on Apify.** Of 100 mapped URLs, one ended on the wrong page with a 200, one used a temporary redirect and one ended in a 404. Comparing captures revealed two new problems and one fix.
 
 ### Catch a wrong product link before sign-off
 
@@ -22,6 +26,14 @@ A customer follows an old product link. Three pages return 200. Only one of thos
 | /p/3 | /r/3 | 301 → /r/3 → 404 | New missing page. Restore it or agree a new destination. |
 
 [Open the four-row handoff CSV](../stock/redirect-findings.csv) · This is an extract prepared from the synthetic example. The Actor delivers a JSON report and receipt. No new crawl or upload is needed to read the example.
+
+### Check your exports before spending
+
+The offline Make preparer checks both captures separately. It stops before the spending step when a source, an intermediate response or a final response is missing. Export the complete route and try again. A real 404, a loop and a wrong final destination are valid observations.
+
+For this preparer use unique full public ASCII URLs, including absolute redirect destinations. Keep path case and trailing slashes. If Location is relative, export the resolved absolute URL from the crawl. For query-sensitive routes use the direct Actor with authorized, non-sensitive data. Never strip a query to force a match. Keep the whole job under 4 MiB including options, allow up to 20 redirects per path and keep the resulting report within 6 MiB. The local check cannot predict the final report size.
+
+If a Make delivery stops, keep the same ledger, job key and input. Look up the run first. Recover that result before authorizing any new run. Leave uncertain starts on hold.
 
 ### Repeat on a real release
 

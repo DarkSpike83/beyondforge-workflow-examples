@@ -97,6 +97,59 @@ function pairInput(k,sets,decimals){
   check(['packSize','unit'].every(f=>(a[0][f]===undefined)===(b[0][f]===undefined)),'Match unit and pack size on both lists. If one file is missing a field, check the source before omitting it from both.');
   result={baseline:{rows:a},incoming:{rows:b}};
  }else result={redirectMap:audit(sets[0],true),observations:audit(sets[1]),...(sets[2]?{previousObservations:audit(sets[2])}:{})};
+ // BEGIN optional migration coverage
+ if(k==='migration'){
+  // Match the supplied HTTP evidence. Keep the original escaped path even
+  // when a browser would collapse dot segments or change percent encoding.
+  function key(raw){
+   const parts=/^(https?):\/\/([a-z0-9.-]+)(?::([0-9]+))?([^?]*)\??$/i.exec(raw);
+   const msg='Use a full public HTTP or HTTPS address, a valid port and a percent-encoded ASCII path.';
+   check(parts&&/^[\x21-\x7e]+$/.test(raw)&&!/%(?![0-9a-f]{2})|[<>"{}|^\x60]/i.test(raw),msg);
+   const [,scheme,host,port,path]=parts;
+   check(host.length<=253&&host.split('.').every(x=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(x)),msg);
+   check((!port||(+port>=1&&+port<=65535))&&(!path||path.startsWith('/')),msg);
+   const authority=host.toLowerCase()+(port&&+port!==(scheme==='http'?80:443)?':'+Number(port):'');
+   const id=scheme+'://'+authority+(path||'/');
+   check(id.length<=2048,msg);
+   return id;
+  }
+  check(list(result.redirectMap.rows,1,5000),'Use between 1 and 5,000 map rows.');
+  const agreed=new Map();
+  for(const entry of result.redirectMap.rows){
+   const id=key(entry.source),dest=key(entry.expected);
+   check(!agreed.has(id)||agreed.get(id)===dest,'Two map rows disagree about the destination. Check the original map.');
+   agreed.set(id,dest);
+  }
+  function checkCaptureCoverage(capture,label){
+   check(list(capture.rows,1,20000),label+' needs between 1 and 20,000 observations.');
+   const byKey=new Map();
+   for(const [i,row] of capture.rows.entries()){
+    check(row.status>=200&&(row.status<300||row.status>=400||row.location),
+          label+' row '+(i+2)+' needs a final response or a 301, 302, 303, 307 or 308 with Location.');
+    const id=key(row.url),last=byKey.get(id),next=row.location&&key(row.location);
+    check(!last||(last.status===row.status&&last.next===next),
+          label+' has conflicting entries for one URL. Check the exported responses.');
+    byKey.set(id,{status:row.status,next});
+   }
+   result.redirectMap.rows.forEach(({source},i)=>{
+    let id=key(source);
+    const seen=new Set();
+    while(!seen.has(id)){
+     const row=byKey.get(id);
+     check(row,label+' is missing '+(seen.size?'a response after a redirect':'the source response')+
+           ' for map row '+(i+2)+'. Export every hop and the final response, including HTTP errors.');
+     if(!row.next)return;
+     check(seen.size<20,label+' exceeds 20 redirects for map row '+(i+2)+'. Review the exported chain.');
+     seen.add(id);
+     id=row.next;
+    }
+    // A closed loop is a complete observation. The audit reports the loop.
+   });
+  }
+  checkCaptureCoverage(result.observations,'Latest crawl');
+  if(result.previousObservations)checkCaptureCoverage(result.previousObservations,'Earlier crawl');
+ }
+ // END optional migration coverage
  const file=JSON.stringify(result);check(sizeOf(file)+2048<=4194304,'Split upstream into smaller coherent batches or check the direct Actor limit. Leave room for options.');return file;
 }
 function smallCSV(k,text){

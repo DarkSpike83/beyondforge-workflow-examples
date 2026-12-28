@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1wDH9H8eV70qrnuLA3WkhXMiROhAEu6DDZa27Qk3yRo=';style-src 'sha256-L/no3uWX+Bvpq8B10l7FiiiJYO8AG21iXnrQkdViWhw=';form-action 'none';base-uri 'none'">
+<title>BeyondForge · Migration Redirect Audit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f4;color:#142d30;font:16px/1.53 Arial,sans-serif}
+article{max-width:980px;padding:24px;margin:auto}header,.head,.switch,.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+b{color:#134943}header{font-weight:700;font-size:1.04rem}header span{font-weight:400;color:#375a59}
+h1{font-size:clamp(1.95rem,4.7vw,3rem);line-height:1.07;letter-spacing:-.04em;margin:16px 0}
+h2{font-size:1.35rem;line-height:1.27;margin:0}section{border:1px solid #d6e0d9;background:white;border-radius:20px;margin-top:22px;padding:26px}
+p{margin:12px 0 0}.light{background:#123b40;color:#fff;padding:clamp(18px,4vw,36px)}.light p{max-width:45rem}.light b{color:#9eebd4}small,.fine{font-size:.875rem;color:#406161}
+button,a{font:inherit;font-weight:bold;cursor:pointer}button{background:white;color:#115951;border:1px solid #9dbbb5;border-radius:9px;padding:9px 13px;font-size:.95rem}button[aria-pressed=true]{color:white;background:#026855;border-color:#026855}
+button:focus-visible,a:focus-visible{outline:3px solid #e6a14a;outline-offset:3px}
+.switch{gap:6px;justify-content:start}a{color:#075f52}.bar{justify-content:start;margin-top:15px}#narr{background:#e8f4ee;padding:14px 16px;border-radius:11px;margin:17px 0}
+.row{display:grid;grid-template-columns:1.2fr 1.7fr 2fr;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #dce5e1}
+.row:first-of-type{border-top:1px solid #dce5e1}code{font:600 .94rem/1.6 monospace;overflow-wrap:anywhere}.row p{font-size:.93rem;margin:5px 0;color:#3f5556}
+.tag{color:#9d3716;background:#ffede3;padding:4px 8px;border-radius:7px;display:inline-block;font-size:.84rem;font-weight:bold}
+.open{color:#7d4d0b;background:#fff2c9}.ok{color:#08634b;background:#e2f5ef}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:12px}#cta{background:#096452;color:white;text-decoration:none;padding:11px 16px;border-radius:10px;display:inline-block}
+@media(max-width:670px){article{padding:12px}header{font-size:.92rem;gap:5px}header span{display:block;font-size:.85rem}section{padding:16px;margin-top:13px}.row{grid-template-columns:1fr 1.15fr}.row div:last-child{grid-column:span 2}.grid{grid-template-columns:1fr;gap:16px}button{padding:9px}.bar{gap:12px}}
+
+header div:before{content:'BF';display:inline-grid;place-items:center;vertical-align:middle;background:#123b40;color:#a6f6cf;border-radius:10px;width:2.4rem;height:2.4rem;margin-right:10px;letter-spacing:-.05em}
+.light{background:linear-gradient(112deg,#0c3036,#135953);border:0}
+#cat{font-size:.78rem;letter-spacing:.11em}
+#figures{display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px;border-top:1px solid #ffffff45;padding-top:16px;gap:12px}
+#figures strong{font:700 2rem/1.1 Arial,sans-serif;display:block;color:#a6f6cf}
+#figures>div:nth-child(2) strong{color:#ffd69c}
+#figures span{font-size:.9rem;display:block}
+#rows .row:last-child{border-bottom:0}
+button,a{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:440px){header div{font-size:.91rem}#figures{gap:7px}#figures span{font-size:.8rem}#cta{width:100%;text-align:center}.row{grid-template-columns:1fr} .row div:last-child{grid-column:auto}.row code{font-size:.9rem}h1{font-size:1.75rem}}
+</style></head>
+<body><article>
+<header><div>BeyondForge <span>Migration Redirect Audit</span></div><button id="lang" lang="it">Italiano</button></header>
+<section class="light"><b id="cat"></b><h1 id="title"></h1><p id="lead"></p><div id="figures"><div><strong>1</strong><span id="err"></span></div><div><strong>3</strong><span id="issues"></span></div><div><strong>1</strong><span id="fixed"></span></div></div></section>
+<section>
+<div class="head"><h2 id="h"></h2><div class="switch" role="group" aria-labelledby="h"><button id="http"></button><button id="all"></button></div></div>
+<p id="narr" aria-live="polite"></p><div id="rows"></div><p id="end" class="fine"></p>
+</section>
+<section><h2 id="use"></h2><div class="grid"><div><b id="one"></b><p id="prepare"></p></div><div><b id="two"></b><p id="fee"></p></div></div>
+<div class="bar"><a id="cta" href="https://apify.com/beyondforge/migration-redirect-audit" target="_blank" rel="noopener noreferrer"></a><a href="01-map.csv" download id="f1"></a><a href="02-current.csv" download id="f2"></a><a href="03-previous.csv" download id="f3"></a></div>
+<p class="fine" id="foot"></p></section>
+</article><script>
+const $=i=>document.getElementById(i);let en=location.hash!=='#it',full=true;
+const t=(a,b)=>en?b:a;
+const put=(i,a,b)=>$(i).textContent=t(a,b);
+function draw(){
+document.documentElement.lang=en?'en':'it';$('lang').lang=en?'it':'en';put('lang','English','Italiano');
+put('cat','ESEMPIO SIMULATO   /   100 URL','SYNTHETIC EXAMPLE   /   100 URLS');
+put('title','La pagina si apre. È il prodotto giusto?','The page loads. Is it the right product?');
+put('lead','Un negozio cambia sito. Il controllo dei soli codici finali segnala una pagina mancante. Il confronto con la mappa approvata rivela anche un prodotto sbagliato e un passaggio ancora temporaneo.','A shop moves to a new site. Checking final status codes catches a missing page. Comparing the redirects with the approved map also reveals a wrong product and a redirect that is still temporary.');
+put('err','Errore HTTP finale','Final HTTP error');put('issues','Problemi attuali','Current issues');put('fixed','Percorso corretto','Route fixed');
+put('h','Due scansioni, una mappa','Two crawls, one map');
+put('http','Solo errori 4xx e 5xx','4xx and 5xx only');put('all','Confronto completo','Full comparison');
+$('http').setAttribute('aria-pressed',String(!full));$('all').setAttribute('aria-pressed',String(full));
+if(full)put('narr','Tre problemi attuali su 100 percorsi. Due sono nuovi, uno persiste. Un quarto percorso è stato corretto.','Three current issues across 100 paths. Two are new and one is still open. Another path has been fixed.');
+else put('narr','Un solo errore HTTP finale su 100 percorsi. Attiva il confronto completo per vedere cosa sfugge a questo controllo.','One final HTTP error across 100 paths. Select the full comparison to see what this check misses.');
+const cases=[
+[0,301,'/bad/0',200,'',t('Nuovo','New'),t('Prodotto sbagliato','Wrong product'),t('Il link funziona, ma porta il cliente a un articolo diverso.','The page works, but the shopper lands on a different item.')],
+[1,301,'/r/1',200,'ok',t('Risolto','Fixed'),t('Reindirizzamento corretto','Redirect fixed'),t('Il reindirizzamento temporaneo 302 è stato sostituito da un 301 permanente.','The temporary 302 was replaced by a permanent 301.')],
+[2,302,'/r/2',200,'open',t('Aperto','Still open'),t('Passaggio temporaneo','Temporary redirect'),t('La destinazione è corretta. Verifica se lo spostamento deve essere permanente.','The destination is correct. Check whether the move should be permanent.')],
+[3,301,'/r/3',404,'',t('Nuovo','New'),t('Pagina mancante','Missing page'),t('Il percorso previsto è quello giusto, ma la pagina non è disponibile.','The path is the approved one, but the destination is missing.')]];
+$('rows').replaceChildren(); for(const [id,status,path,last,cls,tag,label,body] of cases){
+ if(!full&&last<400)continue;
+ const r=document.createElement('div');r.className='row';
+ r.innerHTML='<div><small>'+t('Dal vecchio sito','From old site')+'</small><br><code>/p/'+id+'</code><br><small>'+t('Atteso','Expected')+' <code>/r/'+id+'</code></small></div><div><small>'+t('Ultima scansione','Latest crawl')+'</small><br><code>'+status+' → '+path+' → '+last+'</code><br><span class="tag '+cls+'">'+tag+'</span></div><div><b>'+label+'</b><p>'+body+'</p></div>';
+ $('rows').append(r);
+}
+put('end','Questa pagina mostra risultati fissi di una prova interna su Apify con dati sintetici. Nessuna scansione, nessun invio, nessun addebito.','This page displays fixed results from an internal Apify test on synthetic data. No crawls, uploads or charges.');
+put('use','Per controllare un sito reale','To check a real site');
+put('one','Prepara i file','Prepare the files');put('prepare','Servono la mappa approvata e una scansione autorizzata con tutti i passaggi e le risposte finali. La scansione precedente è facoltativa. Il servizio usa i file che fornisci.','Bring an approved map and your authorized crawl, including all hops and final responses. A previous capture is optional. The service uses the files you provide.');
+put('two','Prima di avviare','Before you start');put('fee','La demo integrata è gratuita in modalità anteprima. I propri dati richiedono un piano Apify a pagamento. Un audit completato costa 2,75 USD anche con due scansioni, oltre a eventuali costi di piattaforma.','The built-in preview has no report fee. Your own data requires a paid Apify plan. One completed audit costs USD 2.75, including the comparison of two captures, plus any applicable platform fees.');
+put('cta','Consulta la scheda su Apify ↗','View on Apify ↗');put('f1','Mappa CSV','Map CSV');put('f2','Scansione attuale','Current crawl');put('f3','Scansione precedente','Previous crawl');
+put('foot','I tre CSV sono sintetici. Caricarli come dati personalizzati può generare il costo intero. Per la prova gratuita usa solo la demo integrata con la spesa disattivata.','The three CSVs are synthetic. Submitting them as custom data may incur the full fee. For the free preview, use the built-in demo with paid options off.');
+}
+$('lang').onclick=()=>{en=!en;draw()};$('http').onclick=()=>{full=false;draw()};$('all').onclick=()=>{full=true;draw()};draw();
+</script></body></html>

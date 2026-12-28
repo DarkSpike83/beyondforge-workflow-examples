@@ -4,7 +4,7 @@
 
 **Has the box size changed?** [Download the free unit price calculator](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/stock/Unit-price.zip) · [See the six stock decisions](guides/supplier.md). Extract the ZIP and open unit-price.html offline. No sign-in or upload.
 
-**Launching a new site?** [See the redirect a status check missed](guides/migration.md). Bring a map and crawl results if you want to check your own release.
+**Launching a new site?** A 200 response can still send a shopper to the wrong product. [See the four routes](guides/migration.md) or [download the free offline example](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/migration/Migration-demo.zip) in English and Italian. Unzip and open Demo.html.
 
 **Checking supplier prices?** [Try six rows in the offline price list kit](price-lists/README.md). Choose a CSV validator, conflict review or both. Each report is a separate choice.
 

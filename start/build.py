@@ -87,6 +87,12 @@ def embedded(key):
     def js(v):return json.dumps(v,separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
     engine="const catalog="+js({k:cat[k] for k in keys})+";\nfunction requireOK"+legacy.split('function requireOK',1)[1]
     script="'use strict';\n"+engine+'\nconst DB='+js(subset)+',packs='+js(packs)+',key='+js(key)+',base='+js(root)+';\n'+read(src/'inputs.js')+'\n'+read(src/'wizard.js')
+    # Keep unrelated product downloads byte-identical.
+    if 'migration' not in keys:
+        left, begin, rest=script.partition(' // BEGIN optional migration coverage\n')
+        _, end, right=rest.partition(' // END optional migration coverage\n')
+        if not (begin and end): raise ValueError('Check the migration coverage section')
+        script=left+right
     if '</script' in script.lower(): raise ValueError('unsafe embedding')
     code="sha256-"+encode(hashlib.sha256(script.encode()).digest())
     return read(src/'layout.html').replace('SCRIPT_HASH',code).replace('STYLE_BLOCK',read(src/'style.css')).replace('PROGRAM_BLOCK',script).replace('KIT_RELEASE',release)
@@ -108,7 +114,7 @@ output('download/SHA256SUMS.txt','\n'.join(sums)+'\n')
 index=["# What would you like to do?",
 f"**[Download the offline chooser and all 14 Make pilots]({raw}BeyondForge.zip)** · [Check downloads](download/SHA256SUMS.txt) · [Italiano](ITALIANO.md)",
 "**Has the box size changed?** [Download the free unit price calculator](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/stock/Unit-price.zip) · [See the six stock decisions](guides/supplier.md). Extract the ZIP and open unit-price.html offline. No sign-in or upload.",
-"**Launching a new site?** [See the redirect a status check missed](guides/migration.md). Bring a map and crawl results if you want to check your own release.",
+"**Launching a new site?** A 200 response can still send a shopper to the wrong product. [See the four routes](guides/migration.md) or [download the free offline example](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/migration/Migration-demo.zip) in English and Italian. Unzip and open Demo.html.",
 "**Checking supplier prices?** [Try six rows in the offline price list kit](price-lists/README.md). Choose a CSV validator, conflict review or both. Each report is a separate choice.",
 "**For one job**, open the guide for the result you need. Use your own Apify account. No Make, Dropbox or coding needed on the direct route. See input limits and preview charges before starting. **For a repeating job**, compare native scheduling, Make, n8n and [API or Python](REPEAT.md).",
 "**Prefer a single Make kit?** Download one ZIP below, extract it and open Start in your browser. The blueprint is already inside. Setup runs locally. A configured scenario can spend money. Controlled pilots have no verified independent paid delivery yet. Use a computer for installation. [Keep an existing setup](../make/paid-pilots/README.md).",
@@ -222,7 +228,11 @@ A returns policy changes from 14 to 30 days. Keep the same page URL and section 
 
 Your bulk redirect checker reports a final HTTP 200. A product link could still point to the wrong product. This audit compares **your approved destinations** with **your crawler's observations**. It does not crawl the site.
 
-**Local example with synthetic crawl data.** Of 100 mapped URLs, one ended on the wrong page with a 200, one used a temporary redirect and one ended in a 404. Comparing captures revealed two new problems and one fix.
+[Download the free bilingual example](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/migration/Migration-demo.zip) · [Files and checksums](../migration) · [Italiano](../migration/README.md#italiano)
+
+Unzip and open **Demo.html** locally. Switch between HTTP errors and the full comparison. No account or payment is needed to explore these fixed results. Running the included CSVs as custom data on Apify is a separate paid job.
+
+**Synthetic example verified on Apify.** Of 100 mapped URLs, one ended on the wrong page with a 200, one used a temporary redirect and one ended in a 404. Comparing captures revealed two new problems and one fix.
 
 ### Catch a wrong product link before sign-off
 
@@ -236,6 +246,14 @@ A customer follows an old product link. Three pages return 200. Only one of thos
 | /p/3 | /r/3 | 301 → /r/3 → 404 | New missing page. Restore it or agree a new destination. |
 
 [Open the four-row handoff CSV](../stock/redirect-findings.csv) · This is an extract prepared from the synthetic example. The Actor delivers a JSON report and receipt. No new crawl or upload is needed to read the example.
+
+### Check your exports before spending
+
+The offline Make preparer checks both captures separately. It stops before the spending step when a source, an intermediate response or a final response is missing. Export the complete route and try again. A real 404, a loop and a wrong final destination are valid observations.
+
+For this preparer use unique full public ASCII URLs, including absolute redirect destinations. Keep path case and trailing slashes. If Location is relative, export the resolved absolute URL from the crawl. For query-sensitive routes use the direct Actor with authorized, non-sensitive data. Never strip a query to force a match. Keep the whole job under 4 MiB including options, allow up to 20 redirects per path and keep the resulting report within 6 MiB. The local check cannot predict the final report size.
+
+If a Make delivery stops, keep the same ledger, job key and input. Look up the run first. Recover that result before authorizing any new run. Leave uncertain starts on hold.
 
 ### Repeat on a real release
 
@@ -370,4 +388,24 @@ sigs={name:sha(content.encode('utf-8')) for name,content in bundle.items() if na
 sigs['Unit-price.zip']=sha(kit.getvalue())
 sigs['redirect-findings.csv']=sha(read(stock/'redirect-findings.csv').encode())
 output('stock/SHA256SUMS',''.join(f'{v}  {k}\n' for k,v in sorted(sigs.items())))
+
+# Ship only the synthetic release check and its three captures/map files.
+demo=here/'migration'
+items={name:read(demo/name) for name in ('Demo.html','01-map.csv','02-current.csv','03-previous.csv','README.md')}
+if re.search(r'fetch\s*\(|sendBeacon|XMLHttpRequest|<form|<[a-z][^>]*\b(?:src|srcset|action|poster)\s*=',items['Demo.html'],re.I):
+    raise ValueError('Keep the migration example offline')
+if re.findall(r'href="([^"]+)"',items['Demo.html'])!=['https://apify.com/beyondforge/migration-redirect-audit','01-map.csv','02-current.csv','03-previous.csv']:
+    raise ValueError('Check the optional report link and the three CSV files')
+kit=io.BytesIO()
+with zipfile.ZipFile(kit,'w',compression=zipfile.ZIP_STORED) as out:
+    for name,value in sorted({**items,'LICENSE':read(repo/'LICENSE')}.items()):
+        member=zipfile.ZipInfo(name,(2026,12,28,0,0,0))
+        member.create_system=3
+        member.external_attr=0o100644<<16
+        out.writestr(member,value.encode('utf-8'))
+output('migration/Migration-demo.zip',kit.getvalue())
+sigs={name:sha(content.encode('utf-8')) for name,content in items.items()}
+sigs['Migration-demo.zip']=sha(kit.getvalue())
+output('migration/SHA256SUMS',''.join(f'{v}  {k}\n' for k,v in sorted(sigs.items())))
+
 print('OK',len(products),'products',len(sums),'downloads',len(cat),'original blueprints')
