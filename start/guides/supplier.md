@@ -4,7 +4,33 @@
 
 [Open on Apify](https://apify.com/beyondforge/supplier-catalog-reconciliation) · [All 21 guides](../README.md) · [API, Python & scheduling](../REPEAT.md)
 
-Comparing two revisions? Resolve conflicting prices within each list first. Keep stock fields in the original file. [Try the price list kit](../price-lists/README.md). Each check is optional.
+## What changed before your next order?
+
+A buyer gets two stock lists from one supplier. **00071 has sold out. 71 is back at a higher price.** Keep those codes as text. Opening and saving them as numbers can merge two different products.
+
+[Previous CSV · 20 Dec](../stock/stock-2026-12-20.csv) · [New CSV · 28 Dec](../stock/stock-2026-12-28.csv) · On GitHub choose **Download raw file** on each page. These are synthetic lists. You can compare the six rows in each file with the table below at no charge.
+
+| SKU | Previous → new | Buying decision |
+| --- | ---: | --- |
+| 00071 | 6 → 0 in stock | Pause the reorder. EUR 10.00 and 10.0 are the same amount. |
+| 71 | 0 → 4 in stock | Back in stock. Check the 10% rise from EUR 9.00 to 9.90. |
+| B2 | 8 → 10 per box | Check the pack before comparing box prices. |
+| C4 | EUR → USD | Ask which currency applies. |
+| F9 | Present → missing | Check for a discontinued item. |
+| Z8 | Missing → present | Review the new item. |
+
+**Verified on Supplier 0.2.5 with zero price tolerance** · Five shared codes, one missing and one new. R5 is unchanged. Six codes need attention. Count 71 once even though it has two changes.
+
+**Choose how to try it.** For a free summary use the built-in sample with the paid demo off. That sample uses different data. Uploading the two CSVs above requires a paid account.
+
+1. Clear Sample data. Under **Previous** choose **Upload new files** and **New temporary storage**. Under **New** choose **Existing storage**. Use the same store for both uploads and **Allow reading both lists**. To find a temporary store, copy just the ID between `/key-value-stores/` and `/records/` in the first file address. This grants access to the whole store. Keep it private and dedicated to this pair.
+2. Confirm your file rights. Choose **Check files** with purchase off. In Run options check the maximum cost per run before each start. Restoring example input can reset it to Unlimited. Set USD 0.85 for this example. Check files has no comparison event. Platform costs can still apply. Verify the dates, codes, currency, unit and pack size in review.html.
+3. If the mapping is right, choose **Compare** and approve **USD 0.85** for one report. Open review.html for the buying decisions, REPORT for the full details and RUN_SUMMARY to confirm completion. If a download fails, reopen the same run before starting anything else.
+4. For the next order, keep the accepted new list as your baseline. Skip an unchanged delivery. A fresh comparison can cost the full fee again.
+
+**When is another check worth paying for?** For these clean files Supplier alone is enough. For an invalid stock value, fix the export first. [Quality](quality.md) can check a batch against rules ($0.39 per professional report, including HOLD). If two rows in one revision disagree on price under the same terms, [Duplicate Review](duplicate.md) can isolate them ($0.99 per professional report). Resolve exceptions before comparing. One report of each kind including Supplier would cost $2.23 in events before platform costs. Each is a separate choice.
+
+For quantity tiers or multiple prices per SKU, [try the offline price list kit](../price-lists/README.md) first. It covers prices only. Keep the original stock columns and compare one consistent set of terms at a time.
 
 ## Start with one job
 

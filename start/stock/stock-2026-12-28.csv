@@ -1,0 +1,7 @@
+sku,stock,price,currency,unit,packSize
+00071,0,10.0,EUR,ea,1
+71,4,9.90,EUR,ea,1
+R5,3,7.50,EUR,ea,1
+B2,4,30.00,EUR,box,10
+C4,2,15.00,USD,ea,1
+Z8,7,5.50,EUR,ea,1
