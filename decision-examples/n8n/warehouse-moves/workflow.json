@@ -1,0 +1,146 @@
+{
+  "name": "Review two linked warehouse moves and their time savings | Fixed example",
+  "nodes": [
+    {
+      "id": "f5ea75d0-eba3-59cc-ba2b-e2a52b216d9e",
+      "name": "Try the example",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        80,
+        560
+      ]
+    },
+    {
+      "id": "e022f68b-d320-5675-af3e-d3d39df5a587",
+      "name": "Read the fixed sample",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return [{json:{\"origin\": \"offline sample\", \"summary\": {\"rows\": 4, \"useful\": 1, \"issues\": 1, \"pools\": 1, \"moves\": 2, \"netSavedSeconds\": 15360, \"netLaborValueByCurrency\": {\"USD\": \"128.00\"}}, \"results\": [{\"pool\": \"West\", \"currency\": \"USD\", \"items\": 2, \"slots\": 2, \"lockedItems\": 0, \"moves\": 2, \"rotations\": 1, \"beforeSeconds\": 46740, \"afterSeconds\": 30420, \"moveSeconds\": 960, \"netSavedSeconds\": 15360, \"currentCost\": \"389.50\", \"proposedCostIncludingMoves\": \"261.50\", \"pickOnlyCostIncludingMoves\": \"389.50\", \"netLaborValue\": \"128.00\", \"advantageVsPickOnly\": \"128.00\", \"paybackShareOfPeriod\": \"0.058824\", \"assignments\": [{\"sku\": \"Carton\", \"current\": \"Front\", \"proposed\": \"Back\", \"action\": \"rotation\", \"moveGroup\": 1, \"step\": null, \"beforeSeconds\": 32100, \"afterSeconds\": 22800, \"moveSeconds\": 600, \"netSavedSeconds\": 8700, \"itemRow\": 1, \"currentSlotRow\": 1, \"proposedSlotRow\": 2}, {\"sku\": \"Insert\", \"current\": \"Back\", \"proposed\": \"Front\", \"action\": \"rotation\", \"moveGroup\": 1, \"step\": null, \"beforeSeconds\": 14640, \"afterSeconds\": 7620, \"moveSeconds\": 360, \"netSavedSeconds\": 6660, \"itemRow\": 2, \"currentSlotRow\": 2, \"proposedSlotRow\": 1}]}], \"issues\": [{\"pool\": \"West\", \"moveGroup\": 1, \"reason\": \"verify_temporary_staging_and_labor\"}]}}];"
+      },
+      "position": [
+        340,
+        560
+      ]
+    },
+    {
+      "id": "accd6161-88da-5f7c-b3cf-8e9ea11c7159",
+      "name": "Check the sample",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const o=$json;\nif(o.origin!=='offline sample'||!Array.isArray(o.results)||!Array.isArray(o.issues)||!o.summary||\n   o.results.length!==1||o.issues.length!==o.summary.issues)throw Error('Restore the original example from its folder.');\nreturn [{json:{origin:o.origin,raw:JSON.stringify(o,null,2)+'\\n'}}];"
+      },
+      "position": [
+        700,
+        560
+      ]
+    },
+    {
+      "id": "19a378d6-f6c8-512e-b845-bbab47a23779",
+      "name": "Download the example",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const x=$json,o=JSON.parse(x.raw),s=o.summary;\nconst results=o.results,issues=o.issues;\nconst rows=[];\nconst add=(record,obj)=>rows.push({record,...obj});\nlet attention=0;\nfor(const a of results){\n attention+=a.rotations||0;\n add('pool',{pool:a.pool,currency:a.currency,netLaborValue:a.netLaborValue,currentCost:a.currentCost,proposedCost:a.proposedCostIncludingMoves,rotations:a.rotations});\n for(const b of a.assignments||[])add('assignment',{pool:a.pool,sku:b.sku,current:b.current,proposed:b.proposed,action:b.action,group:b.moveGroup,step:b.step,moveSeconds:b.moveSeconds,netSavedSeconds:b.netSavedSeconds});}\nconst details={moves:s.moves,netSavedSeconds:s.netSavedSeconds,laborValueByCurrency:s.netLaborValueByCurrency};\nfor(const i of issues)add('issue',{source:i.source,sourceRow:i.row,reference:i.item||i.game||'',reason:i.reason});\nconst headers=[...new Set(rows.flatMap(r=>Object.keys(r)))];\nconst cell=v=>{let s=String(v??'').replace(/[\\n\\r\\t]/g,' ');if(/^\\s*[=+@-]/.test(s)&&!/^-\\d+(\\.\\d+)?$/.test(s))s=\"'\"+s;return '\"'+s.replace(/\"/g,'\"\"')+'\"';};\nconst csv=[headers.map(cell).join(','),...rows.map(r=>headers.map(k=>cell(r[k])).join(','))].join('\\r\\n')+'\\r\\n';\nconst file=(body,name,type)=>({data:Buffer.from(body,'utf8').toString('base64'),fileName:name,mimeType:type});\nconst binary={reviewSheet:file(csv,'review.csv','text/csv'),report:file(x.raw,'report.json','application/json')};\nreturn [{json:{origin:x.origin,product:\"Warehouse Slotting\",reviewRequired:!s.useful||s.issues>0||attention>0,attention,details,issueCount:issues.length,reviewRows:rows.length,firstRows:rows.slice(0,4)},binary}];"
+      },
+      "position": [
+        980,
+        560
+      ]
+    },
+    {
+      "id": "bea1aa58-8f04-5c4b-83bd-4256d02a2c31",
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### How it works\n\nMoving two items together saves 15,360 seconds after estimated moving time in this warehouse example. A linked rotation needs temporary space.\n\nThis manual example opens one fixed synthetic result. It checks the structure, builds a review sheet and attaches the complete example as JSON. It uses no external services and needs no credentials.\n\n### Setup\n\nImport this file into a new workflow. Keep it inactive. Click **Execute workflow** once. Open **Download the example** and select **Binary**. Save review.csv and report.json. Open the CSV with a comma separator and keep identifiers as text.\n\n### Review\n\nRead the issue row before planning either move. A supervisor must confirm access, capacity, staging and labor. No inventory is moved. Running the example again produces the same files. It cannot process your own records.",
+        "width": 1200,
+        "height": 395,
+        "color": 1
+      },
+      "position": [
+        0,
+        -20
+      ]
+    },
+    {
+      "id": "cdf3f126-c7f5-5c2a-a097-7fe56ae9e614",
+      "name": "Source",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### Read a sample\n\nThe embedded result contains synthetic rows. The manual trigger uses no customer data.",
+        "width": 560,
+        "height": 340,
+        "color": 7
+      },
+      "position": [
+        0,
+        405
+      ]
+    },
+    {
+      "id": "2030e5be-0080-525b-bfa8-cc5a400e8831",
+      "name": "Deliverables",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### Export the result\n\nCheck the sample structure. Open the last node for the review sheet and the detailed JSON file.",
+        "width": 580,
+        "height": 340,
+        "color": 7
+      },
+      "position": [
+        620,
+        405
+      ]
+    }
+  ],
+  "connections": {
+    "Try the example": {
+      "main": [
+        [
+          {
+            "node": "Read the fixed sample",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the fixed sample": {
+      "main": [
+        [
+          {
+            "node": "Check the sample",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the sample": {
+      "main": [
+        [
+          {
+            "node": "Download the example",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "executionTimeout": 60
+  }
+}

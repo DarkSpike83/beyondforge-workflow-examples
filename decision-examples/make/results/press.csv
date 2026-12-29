@@ -1,0 +1,5 @@
+record,batch,currency,costRow,lanes,designCount,plateCount,requested,extra,blankPositions,repeats,totalCost,separateCost,equalLanesCost,savingsVsSeparate,savingsVsEqual,savingsVsEqualPct,plate,blankLanes,setupCost,runningCost,overrunCost,design,row,firstLane,produced,maxExtra,flagSource,flagRow,flagReason,flagReference
+batch,Glass,USD,1,4,2,1,4000,0,0,1000,130.000000,210.000000,210.000000,80.000000,80.000000,38.0952,,,,,,,,,,,,,,
+plate,Glass,USD,,,,,,,,1000,130.000000,,,,,,1,0,80.000000,50.000000,0.000000,,,,,,,,,
+design,Glass,USD,,3,,,3000,0,,,,,,,,,1,,,,,Lemon,1,1,3000,0,,,,
+design,Glass,USD,,1,,,1000,0,,,,,,,,,1,,,,,Lime,2,4,1000,0,,,,

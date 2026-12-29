@@ -1,0 +1,146 @@
+{
+  "name": "Review a shipping increase and a featured offer change | Fixed example",
+  "nodes": [
+    {
+      "id": "4410dee5-176c-5b84-9629-da0a83152e13",
+      "name": "Try the example",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        80,
+        560
+      ]
+    },
+    {
+      "id": "0026ffda-b47d-59b6-a323-258bfa335e97",
+      "name": "Read the fixed sample",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return [{json:{\"origin\": \"offline sample\", \"summary\": {\"absentAfter\": 0, \"afterAt\": \"2026-03-08T09:00:00Z\", \"afterComplete\": true, \"afterRows\": 2, \"alertPct\": \"10.000000\", \"alerts\": 1, \"appeared\": 0, \"availabilityChanges\": 0, \"beforeAt\": \"2026-03-01T09:00:00Z\", \"beforeComplete\": true, \"beforeRows\": 2, \"compared\": 2, \"featuredChanges\": 1, \"issues\": 0, \"review\": 0, \"rows\": 4, \"sellerChanges\": 0, \"unconfirmed\": 0, \"useful\": 2}, \"results\": [{\"after\": {\"availability\": \"in_stock\", \"currency\": \"USD\", \"featured\": \"no\", \"price\": \"18\", \"requestedSeller\": \"North\", \"row\": 1, \"seller\": \"North\", \"sellerMismatch\": false, \"shipping\": \"9\", \"total\": \"27.000000\"}, \"availabilityChanged\": false, \"before\": {\"availability\": \"in_stock\", \"currency\": \"USD\", \"featured\": \"yes\", \"price\": \"20\", \"requestedSeller\": \"North\", \"row\": 1, \"seller\": \"North\", \"sellerMismatch\": false, \"shipping\": \"5\", \"total\": \"25.000000\"}, \"item\": \"1001\", \"market\": \"Market-US\", \"offer\": \"O1\", \"priceChange\": {\"alert\": true, \"amount\": \"2.000000\", \"direction\": \"down\", \"pct\": \"10.000000\"}, \"requestedSellerChanged\": false, \"sellerChanged\": false, \"status\": \"compared\", \"totalChange\": {\"alert\": false, \"amount\": \"2.000000\", \"direction\": \"up\", \"pct\": \"8.000000\"}, \"variant\": \"BLUE\"}, {\"after\": {\"availability\": \"in_stock\", \"currency\": \"USD\", \"featured\": \"yes\", \"price\": \"23\", \"requestedSeller\": \"South\", \"row\": 2, \"seller\": \"South\", \"sellerMismatch\": false, \"shipping\": \"0\", \"total\": \"23.000000\"}, \"availabilityChanged\": false, \"before\": {\"availability\": \"in_stock\", \"currency\": \"USD\", \"featured\": \"no\", \"price\": \"24\", \"requestedSeller\": \"South\", \"row\": 2, \"seller\": \"South\", \"sellerMismatch\": false, \"shipping\": \"0\", \"total\": \"24.000000\"}, \"item\": \"1001\", \"market\": \"Market-US\", \"offer\": \"O2\", \"previousFeaturedOffer\": \"O1\", \"previousFeaturedSeller\": \"North\", \"priceChange\": {\"alert\": false, \"amount\": \"1.000000\", \"direction\": \"down\", \"pct\": \"4.166667\"}, \"requestedSellerChanged\": false, \"sellerChanged\": false, \"status\": \"compared\", \"totalChange\": {\"alert\": false, \"amount\": \"1.000000\", \"direction\": \"down\", \"pct\": \"4.166667\"}, \"variant\": \"BLUE\"}], \"issues\": []}}];"
+      },
+      "position": [
+        340,
+        560
+      ]
+    },
+    {
+      "id": "d4c48b46-2230-5c5e-9405-100da0811471",
+      "name": "Check the sample",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const o=$json;\nif(o.origin!=='offline sample'||!Array.isArray(o.results)||!Array.isArray(o.issues)||!o.summary||\n   o.results.length!==2||o.issues.length!==o.summary.issues)throw Error('Restore the original example from its folder.');\nreturn [{json:{origin:o.origin,raw:JSON.stringify(o,null,2)+'\\n'}}];"
+      },
+      "position": [
+        700,
+        560
+      ]
+    },
+    {
+      "id": "eca801f1-207f-557e-9b56-d46eb3114e81",
+      "name": "Download the example",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const x=$json,o=JSON.parse(x.raw),s=o.summary;\nconst results=o.results,issues=o.issues;\nconst rows=[];\nconst add=(record,obj)=>rows.push({record,...obj});\nlet attention=0;\nfor(const a of results){if(a.priceChange?.alert||a.totalChange?.alert||a.sellerChanged||a.availabilityChanged||a.status!=='compared'||a.before?.featured!==a.after?.featured)attention++;\nadd('offer',{market:a.market,item:a.item,variant:a.variant,offer:a.offer,status:a.status,oldSeller:a.before?.seller,newSeller:a.after?.seller,oldShipping:a.before?.shipping,newShipping:a.after?.shipping,oldPrice:a.before?.price,newPrice:a.after?.price,oldTotal:a.before?.total,newTotal:a.after?.total,currency:a.after?.currency||a.before?.currency,sellerChanged:a.sellerChanged,oldFeatured:a.before?.featured,newFeatured:a.after?.featured,priceAlert:a.priceChange?.alert,totalAlert:a.totalChange?.alert,availabilityChanged:a.availabilityChanged});}\nconst details={alerts:s.alerts,sellerChanges:s.sellerChanges,featuredChanges:s.featuredChanges,unconfirmed:s.unconfirmed};\nfor(const i of issues)add('issue',{source:i.source,sourceRow:i.row,reference:i.item||i.game||'',reason:i.reason});\nconst headers=[...new Set(rows.flatMap(r=>Object.keys(r)))];\nconst cell=v=>{let s=String(v??'').replace(/[\\n\\r\\t]/g,' ');if(/^\\s*[=+@-]/.test(s)&&!/^-\\d+(\\.\\d+)?$/.test(s))s=\"'\"+s;return '\"'+s.replace(/\"/g,'\"\"')+'\"';};\nconst csv=[headers.map(cell).join(','),...rows.map(r=>headers.map(k=>cell(r[k])).join(','))].join('\\r\\n')+'\\r\\n';\nconst file=(body,name,type)=>({data:Buffer.from(body,'utf8').toString('base64'),fileName:name,mimeType:type});\nconst binary={reviewSheet:file(csv,'review.csv','text/csv'),report:file(x.raw,'report.json','application/json')};\nreturn [{json:{origin:x.origin,product:\"Marketplace Price Monitoring\",reviewRequired:!s.useful||s.issues>0||attention>0,attention,details,issueCount:issues.length,reviewRows:rows.length,firstRows:rows.slice(0,4)},binary}];"
+      },
+      "position": [
+        980,
+        560
+      ]
+    },
+    {
+      "id": "e9125d83-0135-5e7e-a9d5-bd9e58fa245d",
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### How it works\n\nA listing fell from USD 20 to USD 18. Shipping went from USD 5 to USD 9. The delivered price rose from USD 25 to USD 27 and a different offer became featured.\n\nThis manual example opens one fixed synthetic result. It checks the structure, builds a review sheet and attaches the complete example as JSON. It uses no external services and needs no credentials.\n\n### Setup\n\nImport this file into a new workflow. Keep it inactive. Click **Execute workflow** once. Open **Download the example** and select **Binary**. Save review.csv and report.json. Open the CSV with a comma separator and keep identifiers as text.\n\n### Review\n\nCheck item price and shipping together. Confirm that the seller and offer still match before comparing two exports. There is no marketplace collection. Running the example again produces the same files. It cannot process your own records.",
+        "width": 1200,
+        "height": 395,
+        "color": 1
+      },
+      "position": [
+        0,
+        -20
+      ]
+    },
+    {
+      "id": "a47c0919-be69-5de9-a02e-f13904f18715",
+      "name": "Source",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### Read a sample\n\nThe embedded result contains synthetic rows. The manual trigger uses no customer data.",
+        "width": 560,
+        "height": 340,
+        "color": 7
+      },
+      "position": [
+        0,
+        405
+      ]
+    },
+    {
+      "id": "88ff25a5-c387-5023-b5de-be8df44d08ce",
+      "name": "Deliverables",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### Export the result\n\nCheck the sample structure. Open the last node for the review sheet and the detailed JSON file.",
+        "width": 580,
+        "height": 340,
+        "color": 7
+      },
+      "position": [
+        620,
+        405
+      ]
+    }
+  ],
+  "connections": {
+    "Try the example": {
+      "main": [
+        [
+          {
+            "node": "Read the fixed sample",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the fixed sample": {
+      "main": [
+        [
+          {
+            "node": "Check the sample",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the sample": {
+      "main": [
+        [
+          {
+            "node": "Download the example",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "executionTimeout": 60
+  }
+}

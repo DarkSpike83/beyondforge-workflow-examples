@@ -1,0 +1,74 @@
+{
+  "origin": "offline sample",
+  "summary": {
+    "rows": 4,
+    "useful": 1,
+    "issues": 1,
+    "pools": 1,
+    "moves": 2,
+    "netSavedSeconds": 15360,
+    "netLaborValueByCurrency": {
+      "USD": "128.00"
+    }
+  },
+  "results": [
+    {
+      "pool": "West",
+      "currency": "USD",
+      "items": 2,
+      "slots": 2,
+      "lockedItems": 0,
+      "moves": 2,
+      "rotations": 1,
+      "beforeSeconds": 46740,
+      "afterSeconds": 30420,
+      "moveSeconds": 960,
+      "netSavedSeconds": 15360,
+      "currentCost": "389.50",
+      "proposedCostIncludingMoves": "261.50",
+      "pickOnlyCostIncludingMoves": "389.50",
+      "netLaborValue": "128.00",
+      "advantageVsPickOnly": "128.00",
+      "paybackShareOfPeriod": "0.058824",
+      "assignments": [
+        {
+          "sku": "Carton",
+          "current": "Front",
+          "proposed": "Back",
+          "action": "rotation",
+          "moveGroup": 1,
+          "step": null,
+          "beforeSeconds": 32100,
+          "afterSeconds": 22800,
+          "moveSeconds": 600,
+          "netSavedSeconds": 8700,
+          "itemRow": 1,
+          "currentSlotRow": 1,
+          "proposedSlotRow": 2
+        },
+        {
+          "sku": "Insert",
+          "current": "Back",
+          "proposed": "Front",
+          "action": "rotation",
+          "moveGroup": 1,
+          "step": null,
+          "beforeSeconds": 14640,
+          "afterSeconds": 7620,
+          "moveSeconds": 360,
+          "netSavedSeconds": 6660,
+          "itemRow": 2,
+          "currentSlotRow": 2,
+          "proposedSlotRow": 1
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "pool": "West",
+      "moveGroup": 1,
+      "reason": "verify_temporary_staging_and_labor"
+    }
+  ]
+}

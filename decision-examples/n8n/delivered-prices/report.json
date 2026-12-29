@@ -1,0 +1,121 @@
+{
+  "origin": "offline sample",
+  "summary": {
+    "absentAfter": 0,
+    "afterAt": "2026-03-08T09:00:00Z",
+    "afterComplete": true,
+    "afterRows": 2,
+    "alertPct": "10.000000",
+    "alerts": 1,
+    "appeared": 0,
+    "availabilityChanges": 0,
+    "beforeAt": "2026-03-01T09:00:00Z",
+    "beforeComplete": true,
+    "beforeRows": 2,
+    "compared": 2,
+    "featuredChanges": 1,
+    "issues": 0,
+    "review": 0,
+    "rows": 4,
+    "sellerChanges": 0,
+    "unconfirmed": 0,
+    "useful": 2
+  },
+  "results": [
+    {
+      "after": {
+        "availability": "in_stock",
+        "currency": "USD",
+        "featured": "no",
+        "price": "18",
+        "requestedSeller": "North",
+        "row": 1,
+        "seller": "North",
+        "sellerMismatch": false,
+        "shipping": "9",
+        "total": "27.000000"
+      },
+      "availabilityChanged": false,
+      "before": {
+        "availability": "in_stock",
+        "currency": "USD",
+        "featured": "yes",
+        "price": "20",
+        "requestedSeller": "North",
+        "row": 1,
+        "seller": "North",
+        "sellerMismatch": false,
+        "shipping": "5",
+        "total": "25.000000"
+      },
+      "item": "1001",
+      "market": "Market-US",
+      "offer": "O1",
+      "priceChange": {
+        "alert": true,
+        "amount": "2.000000",
+        "direction": "down",
+        "pct": "10.000000"
+      },
+      "requestedSellerChanged": false,
+      "sellerChanged": false,
+      "status": "compared",
+      "totalChange": {
+        "alert": false,
+        "amount": "2.000000",
+        "direction": "up",
+        "pct": "8.000000"
+      },
+      "variant": "BLUE"
+    },
+    {
+      "after": {
+        "availability": "in_stock",
+        "currency": "USD",
+        "featured": "yes",
+        "price": "23",
+        "requestedSeller": "South",
+        "row": 2,
+        "seller": "South",
+        "sellerMismatch": false,
+        "shipping": "0",
+        "total": "23.000000"
+      },
+      "availabilityChanged": false,
+      "before": {
+        "availability": "in_stock",
+        "currency": "USD",
+        "featured": "no",
+        "price": "24",
+        "requestedSeller": "South",
+        "row": 2,
+        "seller": "South",
+        "sellerMismatch": false,
+        "shipping": "0",
+        "total": "24.000000"
+      },
+      "item": "1001",
+      "market": "Market-US",
+      "offer": "O2",
+      "previousFeaturedOffer": "O1",
+      "previousFeaturedSeller": "North",
+      "priceChange": {
+        "alert": false,
+        "amount": "1.000000",
+        "direction": "down",
+        "pct": "4.166667"
+      },
+      "requestedSellerChanged": false,
+      "sellerChanged": false,
+      "status": "compared",
+      "totalChange": {
+        "alert": false,
+        "amount": "1.000000",
+        "direction": "down",
+        "pct": "4.166667"
+      },
+      "variant": "BLUE"
+    }
+  ],
+  "issues": []
+}

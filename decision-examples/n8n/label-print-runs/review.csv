@@ -1,0 +1,5 @@
+"record","batch","currency","totalCost","separateCost","equalLanesCost","savingsVsSeparate","plateCount","extra","plate","repeats","empty","design","lanes","firstLane","requested","produced","allowed"
+"batch","Glass","USD","130.000000","210.000000","210.000000","80.000000","1","0","","","","","","","","",""
+"plate","Glass","","","","","","","","1","1000","0","","","","","",""
+"design","Glass","","","","","","","0","1","","","Lemon","3","1","3000","3000","0"
+"design","Glass","","","","","","","0","1","","","Lime","1","4","1000","1000","0"

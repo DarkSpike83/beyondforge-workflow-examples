@@ -1,0 +1,65 @@
+{
+  "supplier-quotes": {
+    "rows": 3,
+    "issues": 0,
+    "sha256LF": {
+      "workflow.json": "e0d8ae2f2a35229cb9005bf3835c5e888e7e4bdd9d0a62757a5bc37201166674",
+      "report.json": "d52dcb4438ab517406399f78ca332149e20f28b94beef580b2e40c7f04d690e1",
+      "review.csv": "9f314480a5fb9a786f9b77c6a61b51969032172ce7d495db73918b414a624294"
+    }
+  },
+  "delivered-prices": {
+    "rows": 2,
+    "issues": 0,
+    "sha256LF": {
+      "workflow.json": "c08cab9351eb82c5698551049a1bcad3e3a9493401ddf6b6b5b69f455c553831",
+      "report.json": "bee7d96761fd87ba636c9d5d423d284ef1df395de54398ddd77c9f5f43cfb8f0",
+      "review.csv": "33d126f265d5250262cd346527ea0ba58cc9d5a3ac746021c066aa221b42b303"
+    }
+  },
+  "label-print-runs": {
+    "rows": 4,
+    "issues": 0,
+    "sha256LF": {
+      "workflow.json": "bb780492a09192ec3d7b2ee37e96ca2544d2a8606c231b312a4028bfe98f0606",
+      "report.json": "299ee62948cbc9f54544e227cd68eaaef80748a3f779bbb9df34cddf8be36ba8",
+      "review.csv": "9828bd014883412346a7c1f1e0c8262e087dcf84212d2669c2a756b7292ed16e"
+    }
+  },
+  "game-rescheduling": {
+    "rows": 2,
+    "issues": 0,
+    "sha256LF": {
+      "workflow.json": "2122350866b98970189c2db4888aabe8631a1a48f5c6c7ffbd7e9db2c9640f9e",
+      "report.json": "0786eff7f2cc742a249501cb008c5b0672c93804c4c11a457242373266f7bfc0",
+      "review.csv": "da16cc67f4dfda193a6856332160e109e2902f1d3868931cb07185b5619b0233"
+    }
+  },
+  "warehouse-moves": {
+    "rows": 4,
+    "issues": 1,
+    "sha256LF": {
+      "workflow.json": "77678ff62216ac8ebd5a15064d4e9e6cc44cb6da808c0c82f88c686e28618f27",
+      "report.json": "2cd70523e3ebe0490fffd1257dab427a2b4cdcb1adc8e583deaa103d12e685b6",
+      "review.csv": "95e2160921de2b7faf0aa80b5bf7c62610e805c44aead38b77e7cdd9e0eae50d"
+    }
+  },
+  "equipment-shortage": {
+    "rows": 5,
+    "issues": 1,
+    "sha256LF": {
+      "workflow.json": "b3efcde58c97de2227775b96b1e7ccc01069a872a5fabc94c2133d42a70ed0d5",
+      "report.json": "96d6612e749aa9eb483db57cbb81a7dc678559cfd44862ad9fd5cf825fd54de6",
+      "review.csv": "fd6e8b6ae91c18706e7359c59153dcee037b2bebb65c34c69bf58fec7981bd2e"
+    }
+  },
+  "production-changeovers": {
+    "rows": 4,
+    "issues": 0,
+    "sha256LF": {
+      "workflow.json": "a2baef572090b2fcc363ff092d29afc92456e7c7d4f71e305ce3aab2ead89995",
+      "report.json": "4bbe5fb6a975e5a6b03837afa46c1e603be0c356a372be7a537f197350704d56",
+      "review.csv": "8da826e51e2c538c230c0cbce301ca0ab1f07febc3ffe980749993f77e07a535"
+    }
+  }
+}

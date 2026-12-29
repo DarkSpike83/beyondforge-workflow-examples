@@ -1,0 +1,146 @@
+{
+  "name": "Check a replacement game slot after a field closure | Fixed example",
+  "nodes": [
+    {
+      "id": "b5d8e30a-9227-523c-97d8-6d30bc7ecc43",
+      "name": "Try the example",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        80,
+        560
+      ]
+    },
+    {
+      "id": "01447d73-9dbe-52c5-91cf-ab3d04a6478c",
+      "name": "Read the fixed sample",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return [{json:{\"origin\": \"offline sample\", \"summary\": {\"blackouts\": 1, \"complete\": true, \"fixed\": 1, \"games\": 2, \"issues\": 0, \"minRestMinutes\": 0, \"requested\": 1, \"rescheduled\": 1, \"rows\": 6, \"searchLimitReached\": false, \"slots\": 3, \"unresolved\": 0, \"useful\": 1}, \"results\": [{\"away\": \"T2\", \"delayMinutes\": 60, \"fieldChanged\": true, \"game\": \"G1\", \"home\": \"T1\", \"original\": {\"end\": \"2027-03-06T10:00:00Z\", \"field\": \"North\", \"start\": \"2027-03-06T09:00:00Z\"}, \"pool\": \"U\", \"proposed\": {\"end\": \"2027-03-06T11:00:00Z\", \"field\": \"South\", \"start\": \"2027-03-06T10:00:00Z\"}, \"row\": 1, \"slot\": \"S3\", \"slotRow\": 3, \"status\": \"rescheduled\"}, {\"away\": \"T4\", \"game\": \"G2\", \"home\": \"T3\", \"original\": {\"end\": \"2027-03-06T10:00:00Z\", \"field\": \"South\", \"start\": \"2027-03-06T09:00:00Z\"}, \"pool\": \"U\", \"proposed\": {\"end\": \"2027-03-06T10:00:00Z\", \"field\": \"South\", \"start\": \"2027-03-06T09:00:00Z\"}, \"row\": 2, \"status\": \"fixed\"}], \"issues\": []}}];"
+      },
+      "position": [
+        340,
+        560
+      ]
+    },
+    {
+      "id": "04d80bbc-7dcd-5a8b-b3d7-115c9f9bf905",
+      "name": "Check the sample",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const o=$json;\nif(o.origin!=='offline sample'||!Array.isArray(o.results)||!Array.isArray(o.issues)||!o.summary||\n   o.results.length!==2||o.issues.length!==o.summary.issues)throw Error('Restore the original example from its folder.');\nreturn [{json:{origin:o.origin,raw:JSON.stringify(o,null,2)+'\\n'}}];"
+      },
+      "position": [
+        700,
+        560
+      ]
+    },
+    {
+      "id": "cceb6d95-a477-5ec4-91e9-472843ccf86d",
+      "name": "Download the example",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const x=$json,o=JSON.parse(x.raw),s=o.summary;\nconst results=o.results,issues=o.issues;\nconst rows=[];\nconst add=(record,obj)=>rows.push({record,...obj});\nlet attention=s.unresolved+(s.searchLimitReached?1:0);\nfor(const a of results)add('game',{game:a.game,status:a.status,home:a.home,away:a.away,oldField:a.original?.field,oldStart:a.original?.start,slot:a.slot,newField:a.proposed?.field,newStart:a.proposed?.start,newEnd:a.proposed?.end,delayMinutes:a.delayMinutes,reason:a.reason});\nconst details={rescheduled:s.rescheduled,unresolved:s.unresolved,fixed:s.fixed,searchLimitReached:s.searchLimitReached,calendarChanged:false};\nfor(const i of issues)add('issue',{source:i.source,sourceRow:i.row,reference:i.item||i.game||'',reason:i.reason});\nconst headers=[...new Set(rows.flatMap(r=>Object.keys(r)))];\nconst cell=v=>{let s=String(v??'').replace(/[\\n\\r\\t]/g,' ');if(/^\\s*[=+@-]/.test(s)&&!/^-\\d+(\\.\\d+)?$/.test(s))s=\"'\"+s;return '\"'+s.replace(/\"/g,'\"\"')+'\"';};\nconst csv=[headers.map(cell).join(','),...rows.map(r=>headers.map(k=>cell(r[k])).join(','))].join('\\r\\n')+'\\r\\n';\nconst file=(body,name,type)=>({data:Buffer.from(body,'utf8').toString('base64'),fileName:name,mimeType:type});\nconst binary={reviewSheet:file(csv,'review.csv','text/csv'),report:file(x.raw,'report.json','application/json')};\nreturn [{json:{origin:x.origin,product:\"Tournament Scheduling\",reviewRequired:!s.useful||s.issues>0||attention>0,attention,details,issueCount:issues.length,reviewRows:rows.length,firstRows:rows.slice(0,4)},binary}];"
+      },
+      "position": [
+        980,
+        560
+      ]
+    },
+    {
+      "id": "59f046e5-0c4d-5325-bd3d-d62c1cbe124b",
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### How it works\n\nNorth field is closed until 13:00 UTC. Game G2 must stay on South at 09:00. The proposed plan keeps G2 fixed and moves G1 to South at 10:00.\n\nThis manual example opens one fixed synthetic result. It checks the structure, builds a review sheet and attaches the complete example as JSON. It uses no external services and needs no credentials.\n\n### Setup\n\nImport this file into a new workflow. Keep it inactive. Click **Execute workflow** once. Open **Download the example** and select **Binary**. Save review.csv and report.json. Open the CSV with a comma separator and keep identifiers as text.\n\n### Review\n\nCheck team availability, shared venues and rest time with the organizer. This example makes no calendar changes. Running the example again produces the same files. It cannot process your own records.",
+        "width": 1200,
+        "height": 395,
+        "color": 1
+      },
+      "position": [
+        0,
+        -20
+      ]
+    },
+    {
+      "id": "6f0b2fd5-c710-5468-b368-434b3ac259d2",
+      "name": "Source",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### Read a sample\n\nThe embedded result contains synthetic rows. The manual trigger uses no customer data.",
+        "width": 560,
+        "height": 340,
+        "color": 7
+      },
+      "position": [
+        0,
+        405
+      ]
+    },
+    {
+      "id": "06e89286-dc11-5eb9-9635-b22ea1484ae0",
+      "name": "Deliverables",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### Export the result\n\nCheck the sample structure. Open the last node for the review sheet and the detailed JSON file.",
+        "width": 580,
+        "height": 340,
+        "color": 7
+      },
+      "position": [
+        620,
+        405
+      ]
+    }
+  ],
+  "connections": {
+    "Try the example": {
+      "main": [
+        [
+          {
+            "node": "Read the fixed sample",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the fixed sample": {
+      "main": [
+        [
+          {
+            "node": "Check the sample",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the sample": {
+      "main": [
+        [
+          {
+            "node": "Download the example",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "executionTimeout": 60
+  }
+}

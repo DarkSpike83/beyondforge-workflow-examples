@@ -1,0 +1,81 @@
+{
+  "origin": "offline sample",
+  "summary": {
+    "rows": 4,
+    "pools": 1,
+    "useful": 1,
+    "issues": 1,
+    "excludedPools": 0,
+    "subrentCostByCurrency": {
+      "USD": "90.000000"
+    },
+    "savingsVsFirstComeByCurrency": {
+      "USD": "50.000000"
+    }
+  },
+  "results": [
+    {
+      "pool": "LED",
+      "stockRow": 1,
+      "currency": "USD",
+      "owned": 1,
+      "turnMinutes": 30,
+      "peakDemand": 2,
+      "peakShortage": 1,
+      "shortageUnitMinutes": 630,
+      "subrentUnitLines": 1,
+      "subrentCost": "90.000000",
+      "firstComeCost": "140.000000",
+      "savingsVsFirstCome": "50.000000",
+      "valueOfOneMoreUnit": "90.000000",
+      "bookings": [
+        {
+          "line": "Expo",
+          "row": 1,
+          "quantity": 1,
+          "ownMin": 0,
+          "assignedOwn": 0,
+          "subrent": 1,
+          "firstComeOwn": 1,
+          "subrentCost": "90.000000",
+          "startUtc": "2027-01-21T08:00Z",
+          "readyAgainUtc": "2027-01-21T20:30Z"
+        },
+        {
+          "line": "Panel",
+          "row": 2,
+          "quantity": 1,
+          "ownMin": 0,
+          "assignedOwn": 1,
+          "subrent": 0,
+          "firstComeOwn": 0,
+          "subrentCost": "0.000000",
+          "startUtc": "2027-01-21T09:00Z",
+          "readyAgainUtc": "2027-01-21T12:30Z"
+        },
+        {
+          "line": "Gala",
+          "row": 3,
+          "quantity": 1,
+          "ownMin": 0,
+          "assignedOwn": 1,
+          "subrent": 0,
+          "firstComeOwn": 0,
+          "subrentCost": "0.000000",
+          "startUtc": "2027-01-21T12:30Z",
+          "readyAgainUtc": "2027-01-21T19:30Z"
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "pool": "LED",
+      "reason": "confirm_external_availability",
+      "peakDemand": 2,
+      "owned": 1,
+      "firstPeakUtc": "2027-01-21T09:00Z",
+      "peakShortage": 1
+    }
+  ]
+}

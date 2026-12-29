@@ -1,0 +1,61 @@
+{
+  "origin": "offline sample",
+  "summary": {
+    "blackouts": 1,
+    "complete": true,
+    "fixed": 1,
+    "games": 2,
+    "issues": 0,
+    "minRestMinutes": 0,
+    "requested": 1,
+    "rescheduled": 1,
+    "rows": 6,
+    "searchLimitReached": false,
+    "slots": 3,
+    "unresolved": 0,
+    "useful": 1
+  },
+  "results": [
+    {
+      "away": "T2",
+      "delayMinutes": 60,
+      "fieldChanged": true,
+      "game": "G1",
+      "home": "T1",
+      "original": {
+        "end": "2027-03-06T10:00:00Z",
+        "field": "North",
+        "start": "2027-03-06T09:00:00Z"
+      },
+      "pool": "U",
+      "proposed": {
+        "end": "2027-03-06T11:00:00Z",
+        "field": "South",
+        "start": "2027-03-06T10:00:00Z"
+      },
+      "row": 1,
+      "slot": "S3",
+      "slotRow": 3,
+      "status": "rescheduled"
+    },
+    {
+      "away": "T4",
+      "game": "G2",
+      "home": "T3",
+      "original": {
+        "end": "2027-03-06T10:00:00Z",
+        "field": "South",
+        "start": "2027-03-06T09:00:00Z"
+      },
+      "pool": "U",
+      "proposed": {
+        "end": "2027-03-06T10:00:00Z",
+        "field": "South",
+        "start": "2027-03-06T09:00:00Z"
+      },
+      "row": 2,
+      "status": "fixed"
+    }
+  ],
+  "issues": []
+}

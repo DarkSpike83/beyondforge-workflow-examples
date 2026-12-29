@@ -1,0 +1,73 @@
+{
+  "origin": "offline sample",
+  "summary": {
+    "comparedWithBaseline": 1,
+    "issues": 0,
+    "items": 1,
+    "offers": 2,
+    "potentialSavingsByCurrency": {
+      "EUR": "1.48"
+    },
+    "review": 0,
+    "rows": 3,
+    "ties": 0,
+    "useful": 1
+  },
+  "results": [
+    {
+      "currency": "EUR",
+      "currentOfferRow": 1,
+      "item": "TAPE-20",
+      "lowestNetTotal": "20.52",
+      "offers": [
+        {
+          "bestBelowThisTotalPct": "0.0000",
+          "bestBelowThisUnitPct": "0.0000",
+          "gapToBestTotal": "0.00",
+          "lowestNetUnit": true,
+          "lowestTotal": true,
+          "match": "mapped",
+          "netExtras": "0.000000",
+          "netGoods": "20.520000",
+          "netPerPurchasedUnit": "1.7100000000",
+          "netTotal": "20.52",
+          "netUnit": "1.7100000000",
+          "packs": 1,
+          "purchased": "12.000000000",
+          "row": 2,
+          "sku": "W20",
+          "sourceRef": "West-March-02",
+          "supplier": "West",
+          "surplus": "2.000000000"
+        },
+        {
+          "bestBelowThisTotalPct": "6.7273",
+          "bestBelowThisUnitPct": "14.5000",
+          "gapToBestTotal": "1.48",
+          "lowestNetUnit": false,
+          "lowestTotal": false,
+          "match": "exact",
+          "netExtras": "2.000000",
+          "netGoods": "20.000000",
+          "netPerPurchasedUnit": "2.2000000000",
+          "netTotal": "22.00",
+          "netUnit": "2.0000000000",
+          "packs": 2,
+          "purchased": "10.000000000",
+          "row": 1,
+          "sku": "TAPE-20",
+          "sourceRef": "East-March-14",
+          "supplier": "East",
+          "surplus": "0.000000000"
+        }
+      ],
+      "potentialSavings": "1.48",
+      "potentialSavingsPct": "6.7273",
+      "requested": "10",
+      "row": 1,
+      "status": "compared",
+      "unit": "each"
+    }
+  ],
+  "issues": []
+}

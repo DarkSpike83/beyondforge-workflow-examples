@@ -1,0 +1,229 @@
+{
+  "name": "BF | Supplier Price Comparison | Saved sample",
+  "flow": [
+    {
+      "id": 1,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "json": "{\"csv64\":\"cmVjb3JkLGl0ZW0scm93LHN0YXR1cyxjdXJyZW5jeSxyZXF1ZXN0ZWQsdW5pdCxsb3dlc3ROZXRUb3RhbCxjdXJyZW50T2ZmZXJSb3cscG90ZW50aWFsU2F2aW5ncyxwb3RlbnRpYWxTYXZpbmdzUGN0LHJlYXNvbixvZmZlclJvdyxzdXBwbGllcixza3UsbWF0Y2gsc291cmNlUmVmLHBhY2tzLHB1cmNoYXNlZCxzdXJwbHVzLG5ldFVuaXQsbmV0R29vZHMsbmV0RXh0cmFzLG5ldFRvdGFsLGxvd2VzdFRvdGFsLGxvd2VzdE5ldFVuaXQsZmxhZ1NvdXJjZSxmbGFnUm93LGZsYWdSZWFzb24sZmxhZ1JlZmVyZW5jZQppdGVtLFRBUEUtMjAsMSxjb21wYXJlZCxFVVIsMTAsZWFjaCwyMC41MiwxLDEuNDgsNi43MjczLCwsLCwsLCwsLCwsLCwsLCwsLApvZmZlcixUQVBFLTIwLCwsRVVSLCwsLCwsLCwyLFdlc3QsVzIwLG1hcHBlZCxXZXN0LU1hcmNoLTAyLDEsMTIuMDAwMDAwMDAwLDIuMDAwMDAwMDAwLDEuNzEwMDAwMDAwMCwyMC41MjAwMDAsMC4wMDAwMDAsMjAuNTIsdHJ1ZSx0cnVlLCwsLApvZmZlcixUQVBFLTIwLCwsRVVSLCwsLCwsLCwxLEVhc3QsVEFQRS0yMCxleGFjdCxFYXN0LU1hcmNoLTE0LDIsMTAuMDAwMDAwMDAwLDAuMDAwMDAwMDAwLDIuMDAwMDAwMDAwMCwyMC4wMDAwMDAsMi4wMDAwMDAsMjIuMDAsZmFsc2UsZmFsc2UsLCwsCg==\",\"digest\":\"2ac0bf397692183cf6e724487d039a8916816f7151ff36a8db6d537c627d6558\",\"edition\":\"SAVED_SAMPLE\",\"launch\":\"OFF\",\"product\":\"offerte\",\"receipt64\":\"eyJjaGFyZ2VkRXZlbnRzIjowLCJldmVudCI6bnVsbCwiZXZlbnRVU0QiOiIwLjAwIiwiZmlyc3RSZXN1bHQiOiJTZWUgdGhlIGNvbXBsZXRlIHJlcG9ydCBpbiBTdG9yYWdlLiIsImZpeHR1cmUiOnRydWUsImlucHV0U2hhMjU2IjoiMzljOGNkMjExOTAyN2Q2ZDg1ZTJiNzExZWE4N2NhYWY5YmVkNWUwZTRmZTIyY2EwODcxYWQ2YmJiNzllOWI2NCIsImlzc3VlcyI6MCwibW9kZSI6InByZXZpZXciLCJvdXRjb21lIjoiY29tcGxldGUiLCJyYXRlVVNEIjoiMC45OSIsInJlcG9ydEtleSI6IlJFUE9SVCIsInJlcXVlc3RTaGEyNTYiOiJkZjc5ODg3NjYyODEyMzlmODFmOTc3MjM4ZWZjZWJmOGMzY2Y5ODMzNDBlYTE3YzNmZDVkZTJhZTk4MmQ4ZGU4IiwicmV2aWV3U2hhMjU2IjoiNzZiZGQzMTAyZmEzNWZkZjFkMGUwNjEzNmJjZWExYTYzZTM5MGQ2NmYxNmVmYzBlMmJlNDU3NDYwZTVkZjYyYyIsInJvd3MiOjMsInJ1bklkIjoiU1lOVEhFVElDLURFTU8iLCJydW50aW1lUGxhbiI6InBhaWQiLCJzaGEyNTYiOiIyYWMwYmYzOTc2OTIxODNjZjZlNzI0NDg3ZDAzOWE4OTE2ODE2ZjcxNTFmZjM2YThkYjZkNTM3YzYyN2Q2NTU4IiwidXNlZnVsIjoxLCJ2aWV3IjoicmV2aWV3Lmh0bWwifQ==\",\"report64\":\"eyJpbnB1dFNoYTI1NiI6IjM5YzhjZDIxMTkwMjdkNmQ4NWUyYjcxMWVhODdjYWFmOWJlZDVlMGU0ZmUyMmNhMDg3MWFkNmJiYjc5ZTliNjQiLCJpc3N1ZXMiOltdLCJtb2RlIjoicHJldmlldyIsInJlc3VsdHMiOlt7ImN1cnJlbmN5IjoiRVVSIiwiY3VycmVudE9mZmVyUm93IjoxLCJpdGVtIjoiVEFQRS0yMCIsImxvd2VzdE5ldFRvdGFsIjoiMjAuNTIiLCJvZmZlcnMiOlt7ImJlc3RCZWxvd1RoaXNUb3RhbFBjdCI6IjAuMDAwMCIsImJlc3RCZWxvd1RoaXNVbml0UGN0IjoiMC4wMDAwIiwiZ2FwVG9CZXN0VG90YWwiOiIwLjAwIiwibG93ZXN0TmV0VW5pdCI6dHJ1ZSwibG93ZXN0VG90YWwiOnRydWUsIm1hdGNoIjoibWFwcGVkIiwibmV0RXh0cmFzIjoiMC4wMDAwMDAiLCJuZXRHb29kcyI6IjIwLjUyMDAwMCIsIm5ldFBlclB1cmNoYXNlZFVuaXQiOiIxLjcxMDAwMDAwMDAiLCJuZXRUb3RhbCI6IjIwLjUyIiwibmV0VW5pdCI6IjEuNzEwMDAwMDAwMCIsInBhY2tzIjoxLCJwdXJjaGFzZWQiOiIxMi4wMDAwMDAwMDAiLCJyb3ciOjIsInNrdSI6IlcyMCIsInNvdXJjZVJlZiI6Ildlc3QtTWFyY2gtMDIiLCJzdXBwbGllciI6Ildlc3QiLCJzdXJwbHVzIjoiMi4wMDAwMDAwMDAifSx7ImJlc3RCZWxvd1RoaXNUb3RhbFBjdCI6IjYuNzI3MyIsImJlc3RCZWxvd1RoaXNVbml0UGN0IjoiMTQuNTAwMCIsImdhcFRvQmVzdFRvdGFsIjoiMS40OCIsImxvd2VzdE5ldFVuaXQiOmZhbHNlLCJsb3dlc3RUb3RhbCI6ZmFsc2UsIm1hdGNoIjoiZXhhY3QiLCJuZXRFeHRyYXMiOiIyLjAwMDAwMCIsIm5ldEdvb2RzIjoiMjAuMDAwMDAwIiwibmV0UGVyUHVyY2hhc2VkVW5pdCI6IjIuMjAwMDAwMDAwMCIsIm5ldFRvdGFsIjoiMjIuMDAiLCJuZXRVbml0IjoiMi4wMDAwMDAwMDAwIiwicGFja3MiOjIsInB1cmNoYXNlZCI6IjEwLjAwMDAwMDAwMCIsInJvdyI6MSwic2t1IjoiVEFQRS0yMCIsInNvdXJjZVJlZiI6IkVhc3QtTWFyY2gtMTQiLCJzdXBwbGllciI6IkVhc3QiLCJzdXJwbHVzIjoiMC4wMDAwMDAwMDAifV0sInBvdGVudGlhbFNhdmluZ3MiOiIxLjQ4IiwicG90ZW50aWFsU2F2aW5nc1BjdCI6IjYuNzI3MyIsInJlcXVlc3RlZCI6IjEwIiwicm93IjoxLCJzdGF0dXMiOiJjb21wYXJlZCIsInVuaXQiOiJlYWNoIn1dLCJzdW1tYXJ5Ijp7ImJ5dGVzIjozNzgsImNvbXBhcmVkV2l0aEJhc2VsaW5lIjoxLCJpc3N1ZXMiOjAsIml0ZW1zIjoxLCJvZmZlcnMiOjIsInBvdGVudGlhbFNhdmluZ3NCeUN1cnJlbmN5Ijp7IkVVUiI6IjEuNDgifSwicmV2aWV3IjowLCJyb3dzIjozLCJ0aWVzIjowLCJ1c2VmdWwiOjF9LCJ2ZXJzaW9uIjoiMC4wIn0=\",\"schedule\":\"OFF\",\"spend\":\"OFF\"}"
+      },
+      "metadata": {
+        "designer": {
+          "name": "Saved sample | No Actor start or purchase",
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "json": "{{toString(toBinary(1.receipt64; \"base64\"))}}"
+      },
+      "metadata": {
+        "designer": {
+          "name": "Read sample receipt",
+          "x": 320,
+          "y": 0
+        }
+      },
+      "filter": {
+        "name": "Read only the supplied synthetic receipt",
+        "conditions": [
+          [
+            {
+              "a": "{{1.product}}",
+              "b": "offerte",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{1.edition}}",
+              "b": "SAVED_SAMPLE",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{1.launch}}",
+              "b": "OFF",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{1.spend}}",
+              "b": "OFF",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{1.schedule}}",
+              "b": "OFF",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{sha256(toBinary(1.receipt64; \"base64\"); \"hex\")}}",
+              "b": "12f64fd3e89e7baee0681f5126d78727b10af73388a39a77f342222c1d823630",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "json": "{{toString(toBinary(1.report64; \"base64\"))}}"
+      },
+      "metadata": {
+        "designer": {
+          "name": "Read the complete report",
+          "x": 640,
+          "y": 0
+        }
+      },
+      "filter": {
+        "name": "Verify receipt and exact report bytes",
+        "conditions": [
+          [
+            {
+              "a": "{{2.mode}}",
+              "b": "preview",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{2.runId}}",
+              "b": "SYNTHETIC-DEMO",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{2.chargedEvents}}",
+              "b": 0,
+              "o": "number:equal"
+            },
+            {
+              "a": "{{2.outcome}}",
+              "b": "complete",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{2.sha256}}",
+              "b": "2ac0bf397692183cf6e724487d039a8916816f7151ff36a8db6d537c627d6558",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{sha256(toBinary(1.report64; \"base64\"); \"hex\")}}",
+              "b": "{{2.sha256}}",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "module": "util:SetVariable2",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "name": "decision",
+        "scope": "roundtrip",
+        "value": "Items {{3.summary.items}} | Quotes {{3.summary.offers}} | Baselines {{3.summary.comparedWithBaseline}} | Check savings by currency in the CSV | To review {{3.summary.review}} | Flags {{3.summary.issues}} | Input rows {{3.summary.rows}}"
+      },
+      "metadata": {
+        "designer": {
+          "name": "Review the decision and exceptions",
+          "x": 960,
+          "y": 0
+        }
+      },
+      "filter": {
+        "name": "Match input, totals and product",
+        "conditions": [
+          [
+            {
+              "a": "{{3.inputSha256}}",
+              "b": "{{2.inputSha256}}",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{3.mode}}",
+              "b": "preview",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{3.summary.rows}}",
+              "b": "{{2.rows}}",
+              "o": "number:equal"
+            },
+            {
+              "a": "{{3.summary.issues}}",
+              "b": "{{2.issues}}",
+              "o": "number:equal"
+            },
+            {
+              "a": "{{3.summary.useful}}",
+              "b": "{{2.useful}}",
+              "o": "number:equal"
+            },
+            {
+              "a": "{{3.summary.items}}",
+              "b": 1,
+              "o": "number:equal"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "module": "util:SetVariable2",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "name": "review_csv",
+        "scope": "roundtrip",
+        "value": "{{toString(toBinary(1.csv64; \"base64\"))}}"
+      },
+      "metadata": {
+        "designer": {
+          "name": "Read verified CSV | No external write",
+          "x": 1280,
+          "y": 0
+        }
+      },
+      "filter": {
+        "name": "Check exact CSV bytes",
+        "conditions": [
+          [
+            {
+              "a": "{{sha256(toBinary(1.csv64; \"base64\"); \"hex\")}}",
+              "b": "0733415af08013e4cfce391c1e73742096e9bceaba212710020c5c33c87cf7d0",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "designer": {
+      "orphans": []
+    },
+    "scenario": {
+      "autoCommit": true,
+      "autoCommitTriggerLast": false,
+      "confidential": true,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false,
+      "maxErrors": 1,
+      "roundtrips": 1,
+      "sequential": true
+    },
+    "version": 1
+  }
+}

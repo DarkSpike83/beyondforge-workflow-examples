@@ -1,0 +1,5 @@
+"record","pool","currency","netLaborValue","currentCost","proposedCost","rotations","sku","current","proposed","action","group","step","moveSeconds","netSavedSeconds","source","sourceRow","reference","reason"
+"pool","West","USD","128.00","389.50","261.50","1","","","","","","","","","","","",""
+"assignment","West","","","","","","Carton","Front","Back","rotation","1","","600","8700","","","",""
+"assignment","West","","","","","","Insert","Back","Front","rotation","1","","360","6660","","","",""
+"issue","","","","","","","","","","","","","","","","","","verify_temporary_staging_and_labor"

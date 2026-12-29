@@ -1,0 +1,6 @@
+"record","pool","currency","shortage","subrentCost","alternative","savings","line","quantity","own","subrent","start","readyAgain","source","sourceRow","reference","reason"
+"pool","LED","USD","1","90.000000","140.000000","50.000000","","","","","","","","","",""
+"line","LED","","","","","","Expo","1","0","1","2027-01-21T08:00Z","2027-01-21T20:30Z","","","",""
+"line","LED","","","","","","Panel","1","1","0","2027-01-21T09:00Z","2027-01-21T12:30Z","","","",""
+"line","LED","","","","","","Gala","1","1","0","2027-01-21T12:30Z","2027-01-21T19:30Z","","","",""
+"issue","","","","","","","","","","","","","","","","confirm_external_availability"

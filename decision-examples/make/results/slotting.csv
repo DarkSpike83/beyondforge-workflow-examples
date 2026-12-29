@@ -1,0 +1,5 @@
+record,pool,currency,items,slots,lockedItems,moves,rotations,beforeSeconds,afterSeconds,moveSeconds,netSavedSeconds,currentCost,proposedCostIncludingMoves,pickOnlyCostIncludingMoves,netLaborValue,advantageVsPickOnly,paybackShareOfPeriod,sku,current,proposed,action,moveGroup,step,itemRow,currentSlotRow,proposedSlotRow,flagSource,flagRow,flagReason,flagReference
+pool,West,USD,2,2,0,2,1,46740,30420,960,15360,389.50,261.50,389.50,128.00,128.00,0.058824,,,,,,,,,,,,,
+assignment,West,USD,,,,,,32100,22800,600,8700,,,,,,,Carton,Front,Back,rotation,1,,1,1,2,,,,
+assignment,West,USD,,,,,,14640,7620,360,6660,,,,,,,Insert,Back,Front,rotation,1,,2,2,1,,,,
+issue,,,,,,,,,,,,,,,,,,,,,,,,,,,West,,verify_temporary_staging_and_labor,1

@@ -1,0 +1,229 @@
+{
+  "name": "BF | Rental Inventory Management | Saved sample",
+  "flow": [
+    {
+      "id": 1,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "json": "{\"csv64\":\"cmVjb3JkLHBvb2wsc3RvY2tSb3csY3VycmVuY3ksb3duZWQsdHVybk1pbnV0ZXMscGVha0RlbWFuZCxwZWFrU2hvcnRhZ2Usc2hvcnRhZ2VVbml0TWludXRlcyxzdWJyZW50VW5pdExpbmVzLHN1YnJlbnRDb3N0LGZpcnN0Q29tZUNvc3Qsc2F2aW5nc1ZzRmlyc3RDb21lLHZhbHVlT2ZPbmVNb3JlVW5pdCxsaW5lLHJvdyxxdWFudGl0eSxvd25NaW4sYXNzaWduZWRPd24sc3VicmVudCxmaXJzdENvbWVPd24sc3RhcnRVdGMscmVhZHlBZ2FpblV0YyxmbGFnU291cmNlLGZsYWdSb3csZmxhZ1JlYXNvbixmbGFnUmVmZXJlbmNlCnBvb2wsTEVELDEsVVNELDEsMzAsMiwxLDYzMCwxLDkwLjAwMDAwMCwxNDAuMDAwMDAwLDUwLjAwMDAwMCw5MC4wMDAwMDAsLCwsLCwsLCwsLCwsCmJvb2tpbmcsTEVELCxVU0QsLCwsLCwsOTAuMDAwMDAwLCwsLEV4cG8sMSwxLDAsMCwxLDEsMjAyNy0wMS0yMVQwODowMFosMjAyNy0wMS0yMVQyMDozMFosLCwsCmJvb2tpbmcsTEVELCxVU0QsLCwsLCwsMC4wMDAwMDAsLCwsUGFuZWwsMiwxLDAsMSwwLDAsMjAyNy0wMS0yMVQwOTowMFosMjAyNy0wMS0yMVQxMjozMFosLCwsCmJvb2tpbmcsTEVELCxVU0QsLCwsLCwsMC4wMDAwMDAsLCwsR2FsYSwzLDEsMCwxLDAsMCwyMDI3LTAxLTIxVDEyOjMwWiwyMDI3LTAxLTIxVDE5OjMwWiwsLCwKaXNzdWUsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLExFRCwsY29uZmlybV9leHRlcm5hbF9hdmFpbGFiaWxpdHksCg==\",\"digest\":\"680bc0a697b1ee53db415a2d0876d9ce1f18be66af26c09c70fb9c6accca17c7\",\"edition\":\"SAVED_SAMPLE\",\"launch\":\"OFF\",\"product\":\"subrent\",\"receipt64\":\"eyJjaGFyZ2VkRXZlbnRzIjowLCJldmVudCI6bnVsbCwiZXZlbnRVU0QiOiIwLjAwIiwiZml4dHVyZSI6dHJ1ZSwiaW5wdXRTaGEyNTYiOiIzNWQyYjMwMzZhZThhODU5NTA0YmI4NDg3OGY1MWEyNTI1NTdmODJhYjJmOGUxMmMzNmQ5NDA5M2RiZDkxOGI3IiwiaXNzdWVzIjoxLCJtb2RlIjoicHJldmlldyIsIm91dGNvbWUiOiJjb21wbGV0ZSIsInJhdGVVU0QiOiI0Ljk5IiwicmVwb3J0S2V5IjoiUkVQT1JUIiwicmV2aWV3U2hhMjU2IjoiNzY5MWJmZDU2NjBjMzg1ZDNlNGMzNmYyYjI2NzhlMmQyODBlZWFlYWQzMGIxNmYwNzk0MDQ5ZjU1NjFhYWQ2MSIsInJvd3MiOjQsInJ1bklkIjoiU1lOVEhFVElDLURFTU8iLCJzaGEyNTYiOiI2ODBiYzBhNjk3YjFlZTUzZGI0MTVhMmQwODc2ZDljZTFmMThiZTY2YWYyNmMwOWM3MGZiOWM2YWNjY2ExN2M3IiwidXNlZnVsIjoxfQ==\",\"report64\":\"eyJpbnB1dFNoYTI1NiI6IjM1ZDJiMzAzNmFlOGE4NTk1MDRiYjg0ODc4ZjUxYTI1MjU1N2Y4MmFiMmY4ZTEyYzM2ZDk0MDkzZGJkOTE4YjciLCJpc3N1ZXMiOlt7ImZpcnN0UGVha1V0YyI6IjIwMjctMDEtMjFUMDk6MDBaIiwib3duZWQiOjEsInBlYWtEZW1hbmQiOjIsInBlYWtTaG9ydGFnZSI6MSwicG9vbCI6IkxFRCIsInJlYXNvbiI6ImNvbmZpcm1fZXh0ZXJuYWxfYXZhaWxhYmlsaXR5In1dLCJtb2RlIjoicHJldmlldyIsInJlc3VsdHMiOlt7ImJvb2tpbmdzIjpbeyJhc3NpZ25lZE93biI6MCwiZmlyc3RDb21lT3duIjoxLCJsaW5lIjoiRXhwbyIsIm93bk1pbiI6MCwicXVhbnRpdHkiOjEsInJlYWR5QWdhaW5VdGMiOiIyMDI3LTAxLTIxVDIwOjMwWiIsInJvdyI6MSwic3RhcnRVdGMiOiIyMDI3LTAxLTIxVDA4OjAwWiIsInN1YnJlbnQiOjEsInN1YnJlbnRDb3N0IjoiOTAuMDAwMDAwIn0seyJhc3NpZ25lZE93biI6MSwiZmlyc3RDb21lT3duIjowLCJsaW5lIjoiUGFuZWwiLCJvd25NaW4iOjAsInF1YW50aXR5IjoxLCJyZWFkeUFnYWluVXRjIjoiMjAyNy0wMS0yMVQxMjozMFoiLCJyb3ciOjIsInN0YXJ0VXRjIjoiMjAyNy0wMS0yMVQwOTowMFoiLCJzdWJyZW50IjowLCJzdWJyZW50Q29zdCI6IjAuMDAwMDAwIn0seyJhc3NpZ25lZE93biI6MSwiZmlyc3RDb21lT3duIjowLCJsaW5lIjoiR2FsYSIsIm93bk1pbiI6MCwicXVhbnRpdHkiOjEsInJlYWR5QWdhaW5VdGMiOiIyMDI3LTAxLTIxVDE5OjMwWiIsInJvdyI6Mywic3RhcnRVdGMiOiIyMDI3LTAxLTIxVDEyOjMwWiIsInN1YnJlbnQiOjAsInN1YnJlbnRDb3N0IjoiMC4wMDAwMDAifV0sImN1cnJlbmN5IjoiVVNEIiwiZmlyc3RDb21lQ29zdCI6IjE0MC4wMDAwMDAiLCJvd25lZCI6MSwicGVha0RlbWFuZCI6MiwicGVha1Nob3J0YWdlIjoxLCJwb29sIjoiTEVEIiwic2F2aW5nc1ZzRmlyc3RDb21lIjoiNTAuMDAwMDAwIiwic2hvcnRhZ2VVbml0TWludXRlcyI6NjMwLCJzdG9ja1JvdyI6MSwic3VicmVudENvc3QiOiI5MC4wMDAwMDAiLCJzdWJyZW50VW5pdExpbmVzIjoxLCJ0dXJuTWludXRlcyI6MzAsInZhbHVlT2ZPbmVNb3JlVW5pdCI6IjkwLjAwMDAwMCJ9XSwic3VtbWFyeSI6eyJieXRlcyI6MjU0LCJleGNsdWRlZFBvb2xzIjowLCJpc3N1ZXMiOjEsInBvb2xzIjoxLCJyb3dzIjo0LCJzYXZpbmdzVnNGaXJzdENvbWVCeUN1cnJlbmN5Ijp7IlVTRCI6IjUwLjAwMDAwMCJ9LCJzdWJyZW50Q29zdEJ5Q3VycmVuY3kiOnsiVVNEIjoiOTAuMDAwMDAwIn0sInVzZWZ1bCI6MX0sInZlcnNpb24iOiIwLjEifQ==\",\"schedule\":\"OFF\",\"spend\":\"OFF\"}"
+      },
+      "metadata": {
+        "designer": {
+          "name": "Saved sample | No Actor start or purchase",
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "json": "{{toString(toBinary(1.receipt64; \"base64\"))}}"
+      },
+      "metadata": {
+        "designer": {
+          "name": "Read sample receipt",
+          "x": 320,
+          "y": 0
+        }
+      },
+      "filter": {
+        "name": "Read only the supplied synthetic receipt",
+        "conditions": [
+          [
+            {
+              "a": "{{1.product}}",
+              "b": "subrent",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{1.edition}}",
+              "b": "SAVED_SAMPLE",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{1.launch}}",
+              "b": "OFF",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{1.spend}}",
+              "b": "OFF",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{1.schedule}}",
+              "b": "OFF",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{sha256(toBinary(1.receipt64; \"base64\"); \"hex\")}}",
+              "b": "2e15712e2f43c5869bb6a8641f70bbbf02bedfea6c5f687838089fc22d665a36",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "json": "{{toString(toBinary(1.report64; \"base64\"))}}"
+      },
+      "metadata": {
+        "designer": {
+          "name": "Read the complete report",
+          "x": 640,
+          "y": 0
+        }
+      },
+      "filter": {
+        "name": "Verify receipt and exact report bytes",
+        "conditions": [
+          [
+            {
+              "a": "{{2.mode}}",
+              "b": "preview",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{2.runId}}",
+              "b": "SYNTHETIC-DEMO",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{2.chargedEvents}}",
+              "b": 0,
+              "o": "number:equal"
+            },
+            {
+              "a": "{{2.outcome}}",
+              "b": "complete",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{2.sha256}}",
+              "b": "680bc0a697b1ee53db415a2d0876d9ce1f18be66af26c09c70fb9c6accca17c7",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{sha256(toBinary(1.report64; \"base64\"); \"hex\")}}",
+              "b": "{{2.sha256}}",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "module": "util:SetVariable2",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "name": "decision",
+        "scope": "roundtrip",
+        "value": "Pools {{3.summary.pools}} | Excluded pools {{3.summary.excludedPools}} | Check shortages by pool and currency | Flags {{3.summary.issues}} | Input rows {{3.summary.rows}}"
+      },
+      "metadata": {
+        "designer": {
+          "name": "Review the decision and exceptions",
+          "x": 960,
+          "y": 0
+        }
+      },
+      "filter": {
+        "name": "Match input, totals and product",
+        "conditions": [
+          [
+            {
+              "a": "{{3.inputSha256}}",
+              "b": "{{2.inputSha256}}",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{3.mode}}",
+              "b": "preview",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{3.summary.rows}}",
+              "b": "{{2.rows}}",
+              "o": "number:equal"
+            },
+            {
+              "a": "{{3.summary.issues}}",
+              "b": "{{2.issues}}",
+              "o": "number:equal"
+            },
+            {
+              "a": "{{3.summary.useful}}",
+              "b": "{{2.useful}}",
+              "o": "number:equal"
+            },
+            {
+              "a": "{{3.summary.excludedPools}}",
+              "b": 0,
+              "o": "number:equal"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "module": "util:SetVariable2",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "name": "review_csv",
+        "scope": "roundtrip",
+        "value": "{{toString(toBinary(1.csv64; \"base64\"))}}"
+      },
+      "metadata": {
+        "designer": {
+          "name": "Read verified CSV | No external write",
+          "x": 1280,
+          "y": 0
+        }
+      },
+      "filter": {
+        "name": "Check exact CSV bytes",
+        "conditions": [
+          [
+            {
+              "a": "{{sha256(toBinary(1.csv64; \"base64\"); \"hex\")}}",
+              "b": "91081f2d8bc60343fed44dc5ce14e032eaa717465e48d1ef3bb02b2774ba2cd1",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "designer": {
+      "orphans": []
+    },
+    "scenario": {
+      "autoCommit": true,
+      "autoCommitTriggerLast": false,
+      "confidential": true,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false,
+      "maxErrors": 1,
+      "roundtrips": 1,
+      "sequential": true
+    },
+    "version": 1
+  }
+}

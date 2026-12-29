@@ -1,5 +1,7 @@
 # BeyondForge Apify workflow examples for Python and n8n
 
+> **Try a business decision before connecting your data.** [Open seven worked examples in Make and n8n](decision-examples/README.md) or [check 21 live input schemas in Postman](decision-examples/api/README.md) without starting an Actor.
+
 > **Checking a WooCommerce product feed?** [Try two products offline](woocommerce/README.md). Match page URLs to product IDs, see which SKU needs a fix and prepare an optional paid audit without sharing store access.
 
 > **Two prices for one SKU?** [Try a price list before import](start/price-lists/README.md). Check missing values, keep quantity discounts separate and hold conflicts for review. Try six rows with report fees off.

@@ -1,0 +1,4 @@
+"record","item","status","currency","quantity","unit","lowestTotal","potentialSavings","reason","supplier","sku","packs","netTotal","lowestOrder","lowestUnit","surplus","ref"
+"item","TAPE-20","compared","EUR","10","each","20.52","1.48","","","","","","","","",""
+"offer","TAPE-20","","EUR","","","","","","West","W20","1","20.52","true","true","2.000000000","West-March-02"
+"offer","TAPE-20","","EUR","","","","","","East","TAPE-20","2","22.00","false","false","0.000000000","East-March-14"

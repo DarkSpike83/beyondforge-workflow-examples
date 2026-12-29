@@ -1,0 +1,79 @@
+{
+  "origin": "offline sample",
+  "summary": {
+    "rows": 18,
+    "lines": 1,
+    "useful": 1,
+    "issues": 0,
+    "excludedLines": 0,
+    "comparableLines": 1,
+    "recoveredCapacityByCurrency": {
+      "USD": "80.00"
+    }
+  },
+  "results": [
+    {
+      "line": "Finish",
+      "currency": "USD",
+      "lotCount": 3,
+      "originalFeasible": true,
+      "originalFinishMinute": 150,
+      "finishMinute": 110,
+      "processingMinutes": 90,
+      "setupMinutes": 20,
+      "closingMinutes": 5,
+      "closingRow": 15,
+      "changedPositions": 3,
+      "savedMinutes": 40,
+      "recoveredCapacityValue": "80.00",
+      "sequence": [
+        {
+          "position": 1,
+          "originalPosition": 2,
+          "job": "Batch-2",
+          "family": "Light",
+          "locked": false,
+          "previousFamily": "OPEN",
+          "setupMinutes": 5,
+          "startMinute": 5,
+          "finishMinute": 35,
+          "dueMinute": null,
+          "slackMinutes": null,
+          "orderRow": 2,
+          "changeRow": 1
+        },
+        {
+          "position": 2,
+          "originalPosition": 3,
+          "job": "Batch-3",
+          "family": "Mid",
+          "locked": false,
+          "previousFamily": "Light",
+          "setupMinutes": 5,
+          "startMinute": 40,
+          "finishMinute": 70,
+          "dueMinute": null,
+          "slackMinutes": null,
+          "orderRow": 3,
+          "changeRow": 5
+        },
+        {
+          "position": 3,
+          "originalPosition": 1,
+          "job": "Batch-1",
+          "family": "Dark",
+          "locked": false,
+          "previousFamily": "Mid",
+          "setupMinutes": 5,
+          "startMinute": 75,
+          "finishMinute": 105,
+          "dueMinute": null,
+          "slackMinutes": null,
+          "orderRow": 1,
+          "changeRow": 10
+        }
+      ]
+    }
+  ],
+  "issues": []
+}

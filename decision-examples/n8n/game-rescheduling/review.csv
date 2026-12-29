@@ -1,0 +1,3 @@
+"record","game","status","home","away","oldField","oldStart","slot","newField","newStart","newEnd","delayMinutes","reason"
+"game","G1","rescheduled","T1","T2","North","2027-03-06T09:00:00Z","S3","South","2027-03-06T10:00:00Z","2027-03-06T11:00:00Z","60",""
+"game","G2","fixed","T3","T4","South","2027-03-06T09:00:00Z","","South","2027-03-06T09:00:00Z","2027-03-06T10:00:00Z","",""

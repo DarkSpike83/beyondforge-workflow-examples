@@ -1,0 +1,5 @@
+record,line,currency,lotCount,originalFeasible,originalFinishMinute,finishMinute,processingMinutes,setupMinutes,closingMinutes,closingRow,changedPositions,savedMinutes,recoveredCapacityValue,position,originalPosition,job,family,locked,previousFamily,startMinute,dueMinute,slackMinutes,orderRow,changeRow,flagSource,flagRow,flagReason,flagReference
+pool,Finish,USD,3,true,150,110,90,20,5,15,3,40,80.00,,,,,,,,,,,,,,,
+lot,Finish,USD,,,,35,,5,,,,,,1,2,Batch-2,Light,false,OPEN,5,,,2,1,,,,
+lot,Finish,USD,,,,70,,5,,,,,,2,3,Batch-3,Mid,false,Light,40,,,3,5,,,,
+lot,Finish,USD,,,,105,,5,,,,,,3,1,Batch-1,Dark,false,Mid,75,,,1,10,,,,

@@ -1,0 +1,71 @@
+{
+  "origin": "offline sample",
+  "summary": {
+    "batches": 1,
+    "designs": 2,
+    "issues": 0,
+    "plateCount": 1,
+    "rows": 3,
+    "savingsVsEqualByCurrency": {
+      "USD": "80.000000"
+    },
+    "totalCostByCurrency": {
+      "USD": "130.000000"
+    },
+    "useful": 1
+  },
+  "results": [
+    {
+      "batch": "Glass",
+      "blankPositions": 0,
+      "costRow": 1,
+      "currency": "USD",
+      "designCount": 2,
+      "equalLanesCost": "210.000000",
+      "extra": 0,
+      "lanes": 4,
+      "plateCount": 1,
+      "plates": [
+        {
+          "blankLanes": 0,
+          "designs": [
+            {
+              "design": "Lemon",
+              "extra": 0,
+              "firstLane": 1,
+              "lanes": 3,
+              "maxExtra": 0,
+              "produced": 3000,
+              "requested": 3000,
+              "row": 1
+            },
+            {
+              "design": "Lime",
+              "extra": 0,
+              "firstLane": 4,
+              "lanes": 1,
+              "maxExtra": 0,
+              "produced": 1000,
+              "requested": 1000,
+              "row": 2
+            }
+          ],
+          "overrunCost": "0.000000",
+          "plate": 1,
+          "repeats": 1000,
+          "runningCost": "50.000000",
+          "setupCost": "80.000000",
+          "totalCost": "130.000000"
+        }
+      ],
+      "repeats": 1000,
+      "requested": 4000,
+      "savingsVsEqual": "80.000000",
+      "savingsVsEqualPct": "38.0952",
+      "savingsVsSeparate": "80.000000",
+      "separateCost": "210.000000",
+      "totalCost": "130.000000"
+    }
+  ],
+  "issues": []
+}

@@ -1,0 +1,6 @@
+record,pool,stockRow,currency,owned,turnMinutes,peakDemand,peakShortage,shortageUnitMinutes,subrentUnitLines,subrentCost,firstComeCost,savingsVsFirstCome,valueOfOneMoreUnit,line,row,quantity,ownMin,assignedOwn,subrent,firstComeOwn,startUtc,readyAgainUtc,flagSource,flagRow,flagReason,flagReference
+pool,LED,1,USD,1,30,2,1,630,1,90.000000,140.000000,50.000000,90.000000,,,,,,,,,,,,,
+booking,LED,,USD,,,,,,,90.000000,,,,Expo,1,1,0,0,1,1,2027-01-21T08:00Z,2027-01-21T20:30Z,,,,
+booking,LED,,USD,,,,,,,0.000000,,,,Panel,2,1,0,1,0,0,2027-01-21T09:00Z,2027-01-21T12:30Z,,,,
+booking,LED,,USD,,,,,,,0.000000,,,,Gala,3,1,0,1,0,0,2027-01-21T12:30Z,2027-01-21T19:30Z,,,,
+issue,,,,,,,,,,,,,,,,,,,,,,,LED,,confirm_external_availability,

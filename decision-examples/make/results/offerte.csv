@@ -1,0 +1,4 @@
+record,item,row,status,currency,requested,unit,lowestNetTotal,currentOfferRow,potentialSavings,potentialSavingsPct,reason,offerRow,supplier,sku,match,sourceRef,packs,purchased,surplus,netUnit,netGoods,netExtras,netTotal,lowestTotal,lowestNetUnit,flagSource,flagRow,flagReason,flagReference
+item,TAPE-20,1,compared,EUR,10,each,20.52,1,1.48,6.7273,,,,,,,,,,,,,,,,,,,
+offer,TAPE-20,,,EUR,,,,,,,,2,West,W20,mapped,West-March-02,1,12.000000000,2.000000000,1.7100000000,20.520000,0.000000,20.52,true,true,,,,
+offer,TAPE-20,,,EUR,,,,,,,,1,East,TAPE-20,exact,East-March-14,2,10.000000000,0.000000000,2.0000000000,20.000000,2.000000,22.00,false,false,,,,

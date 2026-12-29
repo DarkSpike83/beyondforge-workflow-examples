@@ -1,0 +1,1125 @@
+{
+  "info": {
+    "name": "BeyondForge | Check 21 Apify integrations before a run",
+    "description": "Choose one folder. Send the two public GET requests to compare the live configuration with a tested snapshot. No account or input file required. No run is started. A failed test means you should review the live version before you automate. A pass does not check the price, your permission to use data or the suitability of your own input.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "Google Merchant Center Feed Validator | XML & GTIN",
+      "description": "Check price and product identifiers before submitting the next store feed. [Open the product](https://apify.com/beyondforge/merchant-feed-preflight).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~merchant-feed-preflight",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"merchant-feed-preflight\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 120, \"memoryMbytes\": 256, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~merchant-feed-preflight/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.3.3\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"authorizedFetch\", \"feedUrl\", \"feedXml\", \"maxResults\", \"offers\"]); pm.expect((s.required || []).slice().sort()).to.eql([]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Supplier Catalog Comparison | SKU Price & Stock Audit",
+      "description": "Compare prices and stock when the supplier sends a replacement list. [Open the product](https://apify.com/beyondforge/supplier-catalog-reconciliation).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~supplier-catalog-reconciliation",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"supplier-catalog-reconciliation\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 90, \"memoryMbytes\": 256, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~supplier-catalog-reconciliation/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.2.5\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"baseline\", \"billDemoReport\", \"checkedOrder\", \"currencyCode\", \"currentColumns\", \"currentFile\", \"decimalMark\", \"demoCase\", \"incoming\", \"listAction\", \"previousColumns\", \"previousFile\", \"priceTolerancePercent\", \"rights\", \"sameConfirmed\", \"uploadStore\"]); pm.expect((s.required || []).slice().sort()).to.eql([]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Purchase Order and Invoice OCR with Line Checks",
+      "description": "Review invoice lines and totals before posting new invoices. [Open the product](https://apify.com/beyondforge/purchase-order-and-invoice-ocr).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~purchase-order-and-invoice-ocr",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"purchase-order-and-invoice-ocr\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 240, \"memoryMbytes\": 512, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~purchase-order-and-invoice-ocr/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.3.9\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"acceptCharge\", \"data\", \"mode\", \"rights\", \"sample\", \"scanStore\", \"scans\"]); pm.expect((s.required || []).slice().sort()).to.eql([\"mode\"]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Migration Redirect Audit for Crawl Exports and URL Maps",
+      "description": "Compare approved product destinations with a fresh crawl after a release. [Open the product](https://apify.com/beyondforge/migration-redirect-audit).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~migration-redirect-audit",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"migration-redirect-audit\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 90, \"memoryMbytes\": 256, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~migration-redirect-audit/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.1.1\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"billDemoReport\", \"demoCase\", \"observations\", \"previousObservations\", \"redirectMap\"]); pm.expect((s.required || []).slice().sort()).to.eql([]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dataset Quality Gate for CSV and JSON",
+      "description": "Catch missing fields and type changes before importing another batch. [Open the product](https://apify.com/beyondforge/dataset-quality-gate-for-csv-and-json).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~dataset-quality-gate-for-csv-and-json",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"dataset-quality-gate-for-csv-and-json\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"0.2.1\", \"timeoutSecs\": 120, \"memoryMbytes\": 512, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~dataset-quality-gate-for-csv-and-json/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.2.1\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"acceptCharge\", \"approveRules\", \"authorizedUpload\", \"contract\", \"data\", \"mode\", \"uploadFiles\", \"uploadStore\"]); pm.expect((s.required || []).slice().sort()).to.eql([\"mode\"]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dataset Duplicate Review | CSV & JSON Conflict Report",
+      "description": "Separate exact repeats from conflicting customer records before merging. [Open the product](https://apify.com/beyondforge/dataset-duplicate-review).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~dataset-duplicate-review",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"dataset-duplicate-review\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"0.2.1\", \"timeoutSecs\": 120, \"memoryMbytes\": 512, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~dataset-duplicate-review/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.2.1\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"acceptCharge\", \"authorizedUpload\", \"keyFields\", \"mode\", \"rightsConfirmed\", \"sourceDataset\", \"sources\", \"trimKeys\", \"uniqueBy\", \"uploadFiles\", \"uploadStore\"]); pm.expect((s.required || []).slice().sort()).to.eql([\"rightsConfirmed\"]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Product Price Tracker and Stock Monitor",
+      "description": "Review price and availability changes after a new observation. [Open the product](https://apify.com/beyondforge/product-price-tracker-and-stock-monitor).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~product-price-tracker-and-stock-monitor",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"product-price-tracker-and-stock-monitor\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 240, \"memoryMbytes\": 512, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~product-price-tracker-and-stock-monitor/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.3.5\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"acceptCharge\", \"data\", \"historyQueue\", \"historyStore\", \"mode\", \"sourceStore\"]); pm.expect((s.required || []).slice().sort()).to.eql([\"mode\"]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Website Content Extractor for RAG Updates",
+      "description": "Avoid reindexing unchanged page text on the next knowledge base refresh. [Open the product](https://apify.com/beyondforge/website-content-extractor-for-rag-updates).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~website-content-extractor-for-rag-updates",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"website-content-extractor-for-rag-updates\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 240, \"memoryMbytes\": 512, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~website-content-extractor-for-rag-updates/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.3.6\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"acceptCharge\", \"data\", \"historyQueue\", \"historyStore\", \"mode\", \"sourceStore\"]); pm.expect((s.required || []).slice().sort()).to.eql([\"mode\"]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lighthouse Performance Budget Audit",
+      "description": "Identify performance budget overruns in your next Lighthouse results. [Open the product](https://apify.com/beyondforge/lighthouse-performance-budget-audit).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~lighthouse-performance-budget-audit",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"lighthouse-performance-budget-audit\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"0.7.3\", \"timeoutSecs\": 120, \"memoryMbytes\": 512, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~lighthouse-performance-budget-audit/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.7.3\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"acceptCharge\", \"data\", \"historyQueue\", \"historyStore\", \"mode\"]); pm.expect((s.required || []).slice().sort()).to.eql([\"mode\"]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Google Play Review Analysis by App Version",
+      "description": "Compare review themes after each Android app release. [Open the product](https://apify.com/beyondforge/google-play-review-analysis).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~google-play-review-analysis",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"google-play-review-analysis\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 240, \"memoryMbytes\": 512, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~google-play-review-analysis/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.2.1\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"acceptCharge\", \"appId\", \"authorizedUpload\", \"data\", \"mode\", \"uploadFiles\", \"uploadStore\", \"versionBefore\", \"versionNow\"]); pm.expect((s.required || []).slice().sort()).to.eql([\"mode\"]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PDF to Text API | Extract Digital PDF Pages",
+      "description": "Preserve page references when extracting the next batch of digital PDFs. [Open the product](https://apify.com/beyondforge/pdf-text-pages).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~pdf-text-pages",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"pdf-text-pages\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 360, \"memoryMbytes\": 256, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~pdf-text-pages/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.2.3\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"authorizedUpload\", \"documents\", \"includeManifest\", \"layout\", \"pageNumbers\", \"phrase\", \"uploadFiles\", \"uploadStore\"]); pm.expect((s.required || []).slice().sort()).to.eql([]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Responsive Image Generator with WebP and srcset",
+      "description": "Prepare responsive images for the next product collection. [Open the product](https://apify.com/beyondforge/responsive-image-generator).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~responsive-image-generator",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"responsive-image-generator\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 240, \"memoryMbytes\": 512, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~responsive-image-generator/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.2.1\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"acceptCharge\", \"authorizedUpload\", \"data\", \"mode\", \"sizes\", \"targetKB\", \"uploadFiles\", \"uploadStore\"]); pm.expect((s.required || []).slice().sort()).to.eql([\"mode\"]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Product Image Handoff | SKU Image Downloader & Change ZIP",
+      "description": "Review changed product images by SKU before handing them over. [Open the product](https://apify.com/beyondforge/product-image-handoff).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~product-image-handoff",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"product-image-handoff\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 180, \"memoryMbytes\": 512, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~product-image-handoff/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.1.1\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"acceptCharge\", \"catalogId\", \"csvText\", \"example\", \"mode\", \"previousManifest\", \"rightsConfirmed\", \"rows\", \"zipMode\"]); pm.expect((s.required || []).slice().sort()).to.eql([]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Phone Number Formatter & CRM Import Check",
+      "description": "Keep extensions and conflicting phone records separate on CRM imports. [Open the product](https://apify.com/beyondforge/phone-number-formatter-crm).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~phone-number-formatter-crm",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"phone-number-formatter-crm\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 240, \"memoryMbytes\": 512, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~phone-number-formatter-crm/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.1.1\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"acceptCharge\", \"authorizedUpload\", \"data\", \"mode\", \"region\", \"uploadFiles\", \"uploadStore\"]); pm.expect((s.required || []).slice().sort()).to.eql([\"mode\"]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RSS Feed Change Detection | RSS & Atom Revisions",
+      "description": "Identify revised items in the next RSS or Atom snapshot. [Open the product](https://apify.com/beyondforge/rss-revision-ledger).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~rss-revision-ledger",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"rss-revision-ledger\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 120, \"memoryMbytes\": 256, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~rss-revision-ledger/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.3.1\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"authorizedFetch\", \"baseline\", \"completionReceipt\", \"feedUrl\", \"feedXml\", \"maxResults\", \"previousXml\"]); pm.expect((s.required || []).slice().sort()).to.eql([]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Greenhouse Job Board Change Monitor",
+      "description": "Review hiring changes between authorized job board snapshots. [Open the product](https://apify.com/beyondforge/greenhouse-job-board-change-monitor).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~greenhouse-job-board-change-monitor",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"greenhouse-job-board-change-monitor\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"0.2.3\", \"timeoutSecs\": 120, \"memoryMbytes\": 512, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~greenhouse-job-board-change-monitor/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.2.3\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"acceptCharge\", \"board\", \"data\", \"historyQueue\", \"historyStore\", \"mode\", \"rightsConfirmed\"]); pm.expect((s.required || []).slice().sort()).to.eql([\"mode\"]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "JSON to CSV API | Nested JSON and NDJSON",
+      "description": "Check nested field names before preparing a CSV export. [Open the product](https://apify.com/beyondforge/json-csv-export).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~json-csv-export",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"json-csv-export\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 120, \"memoryMbytes\": 256, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~json-csv-export/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.2.1\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"authorizedUpload\", \"documents\", \"includeManifest\", \"requiredPaths\", \"separator\", \"uploadFiles\", \"uploadStore\"]); pm.expect((s.required || []).slice().sort()).to.eql([]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HTML to Markdown API | Tables, Articles and Email",
+      "description": "Keep tables and headings readable when converting articles to Markdown. [Open the product](https://apify.com/beyondforge/html-markdown-batch).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~html-markdown-batch",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"html-markdown-batch\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 120, \"memoryMbytes\": 256, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~html-markdown-batch/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.1.1\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"documents\", \"includeManifest\"]); pm.expect((s.required || []).slice().sort()).to.eql([\"documents\"]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bulk File Downloader with SHA-256 and Change Tracking",
+      "description": "Compare file digests before delivering a revised set of files. [Open the product](https://apify.com/beyondforge/bulk-file-downloader-and-change-tracker).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~bulk-file-downloader-and-change-tracker",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"bulk-file-downloader-and-change-tracker\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 240, \"memoryMbytes\": 512, \"restartOnError\": false}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~bulk-file-downloader-and-change-tracker/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.1.2\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"acceptCharge\", \"data\", \"mode\"]); pm.expect((s.required || []).slice().sort()).to.eql([\"mode\"]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RUI IVASS – Verifica intermediari assicurativi",
+      "description": "Controllare i campi per una nuova verifica esclusivamente societaria. [Open the product](https://apify.com/beyondforge/rui-ivass-insurance-intermediaries).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~rui-ivass-insurance-intermediaries",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"rui-ivass-insurance-intermediaries\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"0.4.3\", \"timeoutSecs\": 3600, \"memoryMbytes\": 1024}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~rui-ivass-insurance-intermediaries/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"0.4.3\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"activityRegimes\", \"entityType\", \"hasWebsite\", \"includeDataQuality\", \"includeSourceMetadata\", \"insuranceCompanies\", \"maxResults\", \"mode\", \"nameMatchMode\", \"nameQuery\", \"operationalStatus\", \"provinces\", \"regions\", \"registrationDateFrom\", \"registrationDateTo\", \"sections\", \"verificationType\", \"verificationValues\"]); pm.expect((s.required || []).slice().sort()).to.eql([]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Albo Gestori Ambientali – Ricerca e verifica",
+      "description": "Verificare i campi per la ricerca autorizzata di operatori iscritti. [Open the product](https://apify.com/beyondforge/albo-gestori-ambientali).",
+      "item": [
+        {
+          "name": "01 · Check product and run defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~albo-gestori-ambientali",
+            "description": "Confirm the public product and its configured build selector, timeout and memory. Review pricingInfos and the current Store listing before using the product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Public BeyondForge product\", function () { pm.expect(bfLive.username).to.eql('beyondforge'); pm.expect(bfLive.name).to.eql(\"albo-gestori-ambientali\"); pm.expect(bfLive.isPublic).to.eql(true); });",
+                  "pm.test(\"Limited permissions\", function () { pm.expect(bfLive.actorPermissionLevel).to.eql('LIMITED_PERMISSIONS'); });",
+                  "pm.test(\"Run defaults match snapshot\", function () { pm.expect(bfLive.defaultRunOptions).to.include({\"build\": \"latest\", \"timeoutSecs\": 3600, \"memoryMbytes\": 256}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Check default version and input fields",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.apify.com/v2/actors/beyondforge~albo-gestori-ambientali/builds/default",
+            "description": "Check the resolved default build, not just latest. Read data.inputSchema for field descriptions, examples and validation rules."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const bfLive = pm.response.json().data;",
+                  "pm.test(\"Successful default build\", function () { pm.expect(bfLive.status).to.eql('SUCCEEDED'); pm.expect(bfLive.buildNumber).to.eql(\"1.3.2\"); });",
+                  "pm.test(\"Expected input field names and required list\", function () { const s = typeof bfLive.inputSchema === 'string' ? JSON.parse(bfLive.inputSchema) : bfLive.inputSchema; pm.expect(Object.keys(s.properties).sort()).to.eql([\"maxResults\", \"province\", \"query\", \"region\", \"searchMode\"]); pm.expect((s.required || []).slice().sort()).to.eql([\"maxResults\", \"region\", \"searchMode\"]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
