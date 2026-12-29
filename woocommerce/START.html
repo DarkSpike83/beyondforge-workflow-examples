@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MtU1F+x2k/fJ43kl49hA3iaidb/QqbtaV7GEZohF998=' 'sha256-nay11DN5umeSNMyzAnLB7fiVBwesB75A0hDRbX3VJx4='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>WooCommerce product feed preview · BeyondForge</title>
+<style>
+:root{color-scheme:light;--ink:#122f40;--muted:#48616c;--green:#00675c;--line:#d5e0e1;--bg:#f4f7f6}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.5 system-ui,-apple-system,sans-serif;overflow-wrap:anywhere}
+header{background:#102e3e;color:white}
+main,header>div{max-width:1120px;padding:0 32px;margin:auto}
+header>div,.bar,.name,.actions,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div,.bar{justify-content:space-between}
+header>div{min-height:64px}
+.name{font-weight:720;letter-spacing:-.4px;font-size:19px}
+.local{display:flex;align-items:center;gap:7px;color:#b9f4e3;font-size:14px}
+.local::before{content:"";width:8px;height:8px;border-radius:100%;background:#84e2c6}
+main{padding-bottom:32px}
+.hero{padding:32px 0 25px;align-items:flex-end;gap:18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(29px,4.7vw,46px);font-weight:725;letter-spacing:-.048em;line-height:1.13}
+h2{font-size:20px;letter-spacing:-.02em;line-height:1.3}
+h3{font-size:16px}
+.intro,p{color:var(--muted)}
+.intro{max-width:670px;font-size:17px;margin-top:10px}
+.kicker{font-size:12px;font-weight:760;text-transform:uppercase;letter-spacing:.14em;color:var(--green);margin-bottom:9px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.box{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;min-width:0;box-shadow:0 2px 3px #102e3e04}
+.box>p{margin-top:9px}
+.wide{margin-top:18px}
+.step{display:inline-grid;place-items:center;background:#e6f4f0;border:1px solid #cae7dd;border-radius:50%;font-weight:680;color:var(--green);width:32px;height:32px;margin-right:8px;font-size:16px}
+button,input,select{font:inherit;color:inherit}
+button,select,input[type=text]{min-height:44px;background:white;border-radius:9px;border:1px solid #aebfc2;padding:9px 14px}
+button{cursor:pointer;font-size:15px;line-height:1.35;font-weight:630;display:inline-flex;justify-content:center;align-items:center;gap:7px}
+button:hover:not(:disabled){background:#eef7f5;border-color:#087568}
+button:disabled{background:#e8eeed;color:#566b70;border-color:#dbe4e2;cursor:default}
+.primary:not(:disabled){background:#00675c;border-color:#00675c;color:white}
+.primary:hover:not(:disabled){background:#004d44}
+button.subtle{border-color:transparent;background:transparent;color:var(--green);text-decoration:underline;text-underline-offset:3px;padding:6px}
+:focus-visible{outline:3px solid #cf6900;outline-offset:3px}
+.upload{display:flex;align-items:center;gap:14px;border:1px dashed #98b3b0;background:#f8fbfa;padding:14px;border-radius:12px;margin:17px 0 10px;flex-wrap:wrap}
+.file{font-size:14px;min-width:0;color:var(--muted);flex:1}
+small,.small{font-size:14px;line-height:1.55;color:var(--muted)}
+label{display:flex;align-items:center;gap:9px;font-weight:570}
+#currency{text-transform:uppercase;width:94px;letter-spacing:.06em}
+.settings{gap:22px;padding-top:18px;align-items:start}
+.settings label{flex-wrap:wrap;font-size:15px}
+.chip{display:inline-flex;gap:5px;align-items:center;border-radius:6px;background:#edf3f3;color:#37555f;padding:4px 8px;font-size:13px;font-weight:650}
+.success{color:#006150;background:#e6f5ee}
+.warning{background:#fff1d2;color:#854605}
+.note{padding:13px 15px;border-radius:10px;margin-top:15px;background:#edf4f5;font-size:15px}
+.note.warning{background:#fff5e3;border-left:4px solid #b75a09}
+.note.success{background:#e9f7f0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0 14px}
+.metrics>div{background:#f3f7f7;padding:15px 16px;border-radius:11px}
+dt{font-size:13px;color:var(--muted)}
+dd{margin:3px 0 0;font-weight:690;font-size:23px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.table{overflow:auto;max-height:340px;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;white-space:nowrap;line-height:1.55}
+th{position:sticky;top:0;background:#f1f5f5;font-size:13px;font-weight:630}
+th,td{padding:11px 15px}
+td{border-top:1px solid #e4ebeb;vertical-align:top;max-width:305px;white-space:normal}
+td small{display:block;font-size:13px}
+td:nth-child(3){font-variant-numeric:tabular-nums}
+.check{margin:18px 0;font-size:15px;align-items:flex-start;font-weight:500;max-width:860px}
+input[type=checkbox]{margin:2px 1px 0 0;width:20px;height:20px;flex:none;accent-color:var(--green)}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:630;color:var(--green);font-size:15px;padding:4px 0}
+details p,details li{font-size:14px;color:var(--muted);margin:7px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;max-height:275px;overflow:auto;background:#102e3e;color:#eef8fc;font-size:13px;line-height:1.5;padding:16px;border-radius:10px}
+ol{padding-left:22px}
+code{font: .94em ui-monospace,Consolas,monospace}
+footer{padding:22px 0 0}
+[hidden]{display:none!important}
+@media(max-width:850px){.metrics{grid-template-columns:1fr 1fr}.grid{gap:12px}.box{padding:18px}.file{flex-basis:100%}main,header>div{padding-inline:19px}}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.hero{padding:23px 0 18px}.file{flex-basis:auto}.settings{gap:13px}.actions>*{flex:1 1 auto}.metrics>div{padding:12px}.metrics dd{font-size:19px}.box{padding:17px}.intro{font-size:16px}.wide{margin-top:12px}main,header>div{padding-inline:14px}.local{font-size:13px}.name{font-size:17px}.settings label{width:100%;justify-content:space-between}.table thead{display:none}.table tr{display:block;padding:11px 12px;border-top:1px solid var(--line)}.table tr:first-child{border:0}.table td{display:grid;grid-template-columns:92px 1fr;gap:0 8px;max-width:none;padding:4px 0;border:0}.table td>*{grid-column:2}.table td::before{content:attr(data-label);font-weight:640;color:var(--muted);font-size:13px}.table td small{grid-column:2}.table tbody{display:block}button{font-size:14px}}
+@media(max-width:390px){.upload{gap:10px}.file{flex-basis:100%}.step{width:27px;height:27px}h2{font-size:18px}.metrics dd{font-size:17px}.local{font-size:12px}.name{gap:6px}.name svg{width:23px}.table td{grid-template-columns:76px 1fr}}
+</style>
+</head>
+<body>
+<header><div><div class="name"><svg width="25" height="28" viewBox="0 0 30 32" aria-hidden="true"><path fill="#84e2c6" d="M1 2h28L24 9H8v5H1zM1 16h20l-5 7H8v7H1z"/></svg>BeyondForge</div><div class="local">Offline · No uploads</div></div></header>
+<main>
+<div class="hero bar">
+  <div><p class="kicker">Merchant Feed Preflight</p><h1>WooCommerce feed preview</h1>
+    <p class="intro">Match products to their store pages, estimate the cost of an audit and trace any findings back to the right SKU.</p></div>
+  <div class="actions"><button id="demo" class="primary">Try two sample lamps</button><button id="reset" class="subtle">Clear all</button></div>
+</div>
+<noscript>Open this file locally in a browser with JavaScript enabled.</noscript>
+<div class="grid">
+  <section class="box">
+    <h2><span class="step">1</span>Product export</h2>
+    <p>In WooCommerce, go to <b>Products → All Products → Export</b>. Choose simple products and keep the standard columns.</p>
+    <div class="upload"><input type="file" id="catalog" accept=".csv,text/csv" hidden><button id="chooseCatalog">Choose CSV</button><span class="file" id="productName">No file selected</span></div>
+    <p class="small">Published, catalog-visible items only. English headers, UTF-8, comma-separated. Up to 5,000 rows and 8 MB.</p>
+    <details><summary>Which products fit?</summary>
+      <p>Use one store and one currency. Exclude variations, grouped, virtual or downloadable products, drafts, scheduled sales and items outside your intended channel. Use plain decimal prices, simple text and clean public HTTPS image URLs. Export the original GTIN digits as text.</p>
+      <p>For complex pricing, localization or variations, check the actual shopping feed with Merchant Feed Preflight instead.</p>
+    </details>
+  </section>
+  <section class="box">
+    <h2><span class="step">2</span>Product pages</h2>
+    <p>Match public product pages by WooCommerce ID. The standard export omits the store permalink. Use a reusable <b>ID,link</b> file.</p>
+    <div class="upload"><input type="file" id="pages" accept=".csv,text/csv" hidden><button id="chooseLinks" disabled>Choose links</button><span class="file" id="pageName">Add products first</span></div>
+    <div class="actions"><button id="template" disabled>Get ID template</button><button id="removeLinks" class="subtle" hidden>Remove links</button></div>
+    <details><summary>How do I match the pages?</summary>
+      <p>Fill the template with one real public HTTPS page per ID. An exported <code>id,link</code> table with matching <code>gla_</code> IDs also works. No passwords, query strings or fragments. Check every page belongs to this store.</p>
+      <p>Skip the extra file when your export already has a <b>Permalink</b> or <b>link</b> column. WooCommerce’s External URL is ignored.</p>
+    </details>
+  </section>
+</div>
+<div role="alert" id="notice" class="note warning" hidden></div>
+<section class="box wide">
+  <div class="bar"><h2><span class="step">3</span>Review the batch</h2><span id="state" class="chip">Waiting for products</span></div>
+  <div class="settings row">
+    <label for="currency">Store currency <input id="currency" type="text" maxlength="3" placeholder="USD" spellcheck="false" autocomplete="off"></label>
+    <label for="plan">Apify account <select id="plan"><option value="free">Free · up to 25</option><option value="paid">Paid · up to 5,000</option></select></label>
+  </div>
+  <div id="empty" class="note">Preparing files here costs nothing. No account is needed for this page. Only a separate run on Apify can incur charges.</div>
+  <div id="batch" hidden>
+    <dl class="metrics">
+      <div><dt>Offers</dt><dd id="total"></dd></div><div><dt>Pages matched</dt><dd id="matched"></dd></div>
+      <div><dt>Input size</dt><dd id="bytes"></dd></div><div><dt>Actor fees · USD</dt><dd id="cost"></dd></div>
+    </dl>
+    <p id="problems" class="note" role="status"></p>
+    <div class="table" tabindex="0" role="region" aria-label="Items for review"><table><thead><tr><th>Offer / SKU</th><th>Product</th><th>Price / Sale</th><th>Page</th><th>Audit</th></tr></thead><tbody id="lines"></tbody></table></div>
+    <div id="pager" class="bar" hidden><button id="prev">Previous</button><span id="range"></span><button id="next">Next</button></div>
+    <p class="small">One start at 256 MB costs USD 0.00005 plus USD 0.0009 per delivered audit, including passes. Free runs use credit. Account plans, storage and retries may cost more. Confirm the current price, budget and permissions before starting on Apify.</p>
+    <div id="ready" hidden>
+      <details><summary>Inspect the exact JSON</summary><pre tabindex="0" id="json"></pre></details>
+      <label class="check"><input type="checkbox" id="rights">I verified the store pages and currency. I can share the selected product data with Apify for an audit.</label>
+      <div class="actions"><button id="download" class="primary" disabled>Save audit input</button><span class="small">JSON for Apify · No upload or purchase</span></div>
+      <details><summary>How do I run the optional audit?</summary>
+        <ol>
+          <li>Sign in separately. Open <b>apify.com/beyondforge/merchant-feed-preflight</b>. Review pricing, available credit and storage privacy.</li>
+          <li>Replace the entire Input → JSON with the downloaded text. Compare the count, set a spending limit and select Start only when ready.</li>
+          <li>Check the run status, dataset, charges and RUN_SUMMARY. Download all dataset rows as a JSON array. Resolve any partial delivery before another start.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="box wide" id="returnBox" hidden>
+  <h2><span class="step">4</span>Match the audit to your SKUs</h2>
+  <p>Use the JSON dataset from that same run. This page checks IDs and counts. A different run can contain the same IDs and different prices.</p>
+  <label class="check"><input type="checkbox" id="sameRun">I checked this dataset came from the exact input above.</label>
+  <div class="actions"><input id="dataset" type="file" hidden accept=".json,application/json"><button id="chooseResult" disabled>Choose dataset JSON</button><button id="sampleResult" hidden>Show sample findings</button><button id="clearResult" hidden>Remove findings</button></div>
+  <div class="note" id="summary" role="status" hidden></div>
+</section>
+<footer class="small">BeyondForge · Local file preparation · v1.0.0. Your browser keeps this session in memory. Close the tab to clear it and protect your downloads. This snapshot does not sync products, visit URLs or certify Google approval.</footer>
+</main>
+<script id="core">
+"use strict";
+// Local format adapter. The Merchant audit runs separately on Apify.
+const Woo = (() => {
+  const size = text => new TextEncoder().encode(text).length;
+  function check(test, why) { if (!test) throw new Error(why); }
+  function csv(text) {
+    check(typeof text === "string" && size(text) <= 8000000, "Select a UTF-8 CSV of at most 8 MB.");
+    text = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    check(text && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffd]/.test(text), "Use non-empty UTF-8 text without control characters.");
+    const table = [];
+    let line = [], cell = "", quote = false, closed = false, cells = 0;
+    for (let i=0; i<=text.length; i++) {
+      const ch = i===text.length ? "\n" : text[i];
+      if (quote) {
+        if (ch !== '"') cell += ch;
+        else if (text[i+1] === '"') { cell += '"'; i++; }
+        else { quote = false; closed = true; }
+      } else if (ch === "," || ch === "\n") {
+        const blank = !closed && !line.length && !cell && ch === "\n";
+        if (!blank) {
+          line.push(cell.trim());
+          check(line.length <= 200 && ++cells <= 600000, "Export fewer columns. Use up to 200 columns and 600,000 cells.");
+          if (ch === "\n") {
+            table.push(line);
+            check(table.length <= 5001, "Limit the source to 5,000 products in one review. This tool never splits a catalog.");
+            line = [];
+          }
+        }
+        cell = ""; closed = false;
+      } else if (ch === '"' && !cell && !closed) quote = true;
+      else {
+        check(!closed && ch !== '"', "Check the CSV quotes at record " + (table.length+1) + ".");
+        cell += ch;
+      }
+    }
+    check(!quote && table.length > 1, "Include a header and data rows. Close every quoted field.");
+    const headers = table.shift().map(x => x.toLowerCase());
+    check(headers.length>1, "Use a comma-separated CSV with English column names.");
+    check(headers.every(Boolean) && new Set(headers).size===headers.length, "Give each column a unique, non-empty name.");
+    const rows = table.map((r,i) => {
+      check(r.length === headers.length, "Wrong column count at record " + (i+2) + ". Quote values containing commas.");
+      return Object.fromEntries(headers.map((h,n) => [h,r[n]]));
+    });
+    return {headers, rows};
+  }
+  function productId(value, pos) {
+    check(/^[1-9]\d{0,18}$/.test(value), "Record " + pos + " needs a positive WooCommerce ID. Keep the original digits.");
+    return value;
+  }
+  function page(value, pos) {
+    let url;
+    try { url = new URL(value); } catch { /* Report the record only. */ }
+    check(url && /^https:\/\/[^/?#\\]+(?:\/|$)/i.test(value) && !url.username && !url.password &&
+      !url.port && url.hostname.includes(".") && !/^(?:\d+\.){3}\d+$/.test(url.hostname) &&
+      !/\.(?:internal|localhost|local|lan|home|invalid)\.?$/i.test(url.hostname) && !/[\s\\?#]/.test(value) && !value.split("/")[2].includes("@"),
+      "Use a clean public HTTPS page or image at record " + pos + ". Remove credentials, query strings and fragments.");
+    return url;
+  }
+  function money(value, currency, pos) {
+    if (!value) return "";
+    check(/^\d{1,15}(?:\.\d{1,6})?$/.test(value), "At record " + pos + ", enter prices as plain decimals like 19.90 without a currency sign or thousands separator.");
+    return value + " " + currency;
+  }
+  function productText(text,pos) {
+    const safe = text.replace(/\\n/g," ").replace(/<\/?(?:p|br|div|li|ul|ol|em|strong|b|i|span)\s*\/?>/gi," ")
+      .replace(/&(?:amp|nbsp|quot|#39);/g, name => ({"&amp;":"&","&nbsp;":" ","&quot;":'"',"&#39;":"'"}[name]))
+      .replace(/\s+/g," ").trim();
+    check(!/<[!/a-z?]/i.test(safe), "Use a plain description at record " + pos + ". Remove embedded content and formatted links.");
+    return safe;
+  }
+  function products(text) {
+    const {headers,rows} = csv(text);
+    const missing = ["id","type","name","published","visibility in catalog","regular price","sale price","in stock?","images"].filter(k => !headers.includes(k));
+    check(!missing.length, "Include these WooCommerce columns in English — " + missing.join(", ") + ".");
+    check(headers.includes("description") || headers.includes("short description"), "Include Description or Short description.");
+    const ids = new Set();
+    return rows.map((r,i) => {
+      const n = i+2, id=productId(r.id,n);
+      check(!ids.has(id), "WooCommerce ID " + id + " occurs twice. Resolve the duplicate before preparing a run.");
+      ids.add(id);
+      check(r.type === "simple" && r.published === "1" && ["visible","catalog"].includes(r["visibility in catalog"]),
+        "Record " + n + " is outside this review. Export published simple products visible in the catalog.");
+      check(!r["date sale price starts"] && !r["date sale price ends"], "Scheduled sale at record " + n + ". Use an export with unscheduled prices or audit your actual feed.");
+      const stock = r["in stock?"].toLowerCase();
+      check(["1","0","backorder"].includes(stock), "Check In stock? at record " + n + ". Use 1, 0 or backorder.");
+      check(!r.images.includes("\\,"),"Use an image URL without literal commas at record " + n + ".");
+      const image = r.images.split(",")[0].trim();
+      if (image) page(image,n);
+      check(!r.link || !r.permalink || r.link === r.permalink, "Conflicting product links at record " + n + ".");
+      const link = r.permalink || r.link || "";
+      if (link) page(link,n);
+      const gtin = r["gtin, upc, ean, or isbn"] || r.gtin || "";
+      check(!r.gtin || r.gtin === gtin,"Resolve two different GTIN fields at record " + n + ".");
+      check(!/^\d+(?:\.\d+)?e[+-]?\d+$/i.test(gtin),"Export GTIN as text. Scientific notation at record " + n + " may hide lost digits.");
+      return {id, sku:r.sku||"", name:r.name, description:productText(r.description || r["short description"] || "",n),
+        link, image, stock, price:r["regular price"], sale:r["sale price"], gtin, mpn:r.mpn||""};
+    });
+  }
+  function links(text) {
+    const map = new Map();
+    if (!text) return map;
+    const {headers,rows} = csv(text);
+    check(headers.includes("id") && headers.includes("link"), "Use a separate CSV with ID and link columns.");
+    for (const [i,r] of rows.entries()) {
+      const id = productId(r.id.replace(/^gla_/,""),i+2);
+      check(!map.has(id), "Duplicate link for WooCommerce ID " + id + ".");
+      check(r.link, "Missing product page for WooCommerce ID " + id + ".");
+      page(r.link,i+2);
+      map.set(id,r.link);
+    }
+    return map;
+  }
+  function prepare(items,map,currency,plan) {
+    check(items.length>0 && items.length<=5000, "Choose 1 to 5,000 simple products.");
+    const found = new Set(), origins = new Set(), problems = [];
+    const offers = items.map((p,i) => {
+      const mapped = map.get(p.id);
+      if (mapped) found.add(p.id);
+      check(!(mapped && p.link && mapped !== p.link),"Two pages for ID " + p.id + ". Fix the map or the export.");
+      const link = mapped || p.link;
+      if (link) origins.add(page(link,i+2).origin);
+      const row = {id:"gla_"+p.id,title:p.name,description:p.description,link,image_link:p.image,
+        price:money(p.price,currency,i+2),availability:({"0":"out_of_stock","1":"in_stock",backorder:"backorder"})[p.stock]};
+      if (p.sale) row.sale_price=money(p.sale,currency,i+2);
+      if (p.gtin) row.gtin=p.gtin;
+      if (p.mpn) row.mpn=p.mpn;
+      return row;
+    });
+    const missing=offers.filter(o=>!o.link).length;
+    if (missing) problems.push("Add " + missing + " missing product page" + (missing===1?"":"s") + " using the link template.");
+    if (origins.size>1) problems.push("Product pages must all belong to one store. Check the link file.");
+    if (map.size!==found.size) problems.push("Remove " + (map.size-found.size) + " unused IDs from the link file. Use the same export.");
+    if (!/^[A-Z]{3}$/.test(currency)) problems.push("Enter your store’s three-letter currency.");
+    if (!(plan==="paid" || (plan==="free" && items.length<=25))) problems.push("This file exceeds 25 offers. Verify a paid account before selecting Paid.");
+    const json=JSON.stringify({offers,maxResults:offers.length,authorizedFetch:false},null,2);
+    const bytes=size(json);
+    if(bytes>8000000) problems.push("The JSON exceeds 8 MB. Reduce the source export before any run.");
+    return {offers, problems, missing, bytes, host:origins.size===1?[...origins][0]:"", json:problems.length?"":json,
+      cost:((5+90*offers.length)/100000).toFixed(5)};
+  }
+  function results(text,offers) {
+    check(size(text)<=16000000,"Use a dataset JSON file of up to 16 MB.");
+    let rows;
+    try { rows=JSON.parse(text); } catch { throw new Error("Export the Apify dataset as a JSON array, without filtering."); }
+    check(Array.isArray(rows) && rows.length===offers.length, "Row count differs. Check the run summary and retrieve the original dataset before repeating a run.");
+    const expected = new Set(offers.map(o=>o.id)), seen = new Map();
+    for (const row of rows) {
+      check(row && expected.delete(row.offerId),"Unexpected or repeated offer ID. Verify the store, run and dataset.");
+      check(row.distinctVersions===1 && Array.isArray(row.findings) && row.findings.length<=50 &&
+        row.findings.every(x=>x && typeof x.code==="string" && /^[A-Z][A-Z_0-9]{0,63}$/.test(x.code)) &&
+        row.status===(row.findings.length?"review":"passed_checks"),"Unexpected audit details. Use the unmodified dataset for this input.");
+      seen.set(row.offerId,row.findings.map(x=>x.code));
+    }
+    return seen;
+  }
+  function template(items) { return "ID,link\r\n" + items.map(p=>p.id+",").join("\r\n") + "\r\n"; }
+  return {products,links,prepare,results,template};
+})();
+</script>
+<script id="interface">
+"use strict";
+const sample = "ID,Type,SKU,\"GTIN, UPC, EAN, or ISBN\",Name,Published,Is featured?,Visibility in catalog,Short description,Description,Date sale price starts,Date sale price ends,Tax status,Tax class,In stock?,Stock,Backorders allowed?,Sold individually?,Weight (lbs),Length (in),Width (in),Height (in),Allow customer reviews?,Purchase note,Sale price,Regular price,Categories,Tags,Shipping class,Images,Parent,External URL,Position\n1401,simple,DESK-LAMP-01,00012345600012,\"Desk lamp, copper\",1,0,visible,Desktop light,\"<p>Adjustable \"\"reading\"\" lamp.</p>\",,,taxable,,1,30,0,0,,,,,1,,35.00,30.00,Lighting,,,\"https://shop.example/images/copper.jpg, https://shop.example/images/copper-side.jpg\",,,0\n1402,simple,DESK-LAMP-02,00012345600029,Blue desk lamp,1,0,visible,Adjustable reading light.,,,,taxable,,1,12,0,0,,,,,1,,25.00,30.00,Lighting,,,https://shop.example/images/blue.jpg,,,1";
+const sampleLinks = "ID,link\n1402,https://shop.example/product/blue-lamp/\n1401,https://shop.example/product/copper-lamp/";
+const sampleAudit = "[\n  {\"id\":\"id:gla_1401\",\"offerId\":\"gla_1401\",\"status\":\"review\",\"distinctVersions\":1,\"findings\":[{\"code\":\"SALE_PRICE\",\"action\":\"Use the regular currency and a positive sale price below the regular price.\"}]},\n  {\"id\":\"id:gla_1402\",\"offerId\":\"gla_1402\",\"status\":\"passed_checks\",\"distinctVersions\":1,\"findings\":[]}\n]";
+const el = id => document.getElementById(id);
+function text(id,value) { el(id).textContent=value; }
+function show(id,on=true) { el(id).hidden=!on; }
+const firstPage=20;
+let items=[], map=new Map(), review=null, matched=null, offset=0, demo=false, generation=0, loading=false;
+function status(value,kind="") {
+  text("state",value);
+  el("state").className="chip "+kind;
+}
+function message(value="") { text("notice",value); show("notice",!!value); }
+function controls() {
+  for (const id of ["chooseCatalog","chooseLinks","template","currency","plan","removeLinks","rights","sameRun"]) {
+    el(id).disabled=loading || (!items.length && ["chooseLinks","template"].includes(id));
+  }
+  el("download").disabled=loading || !review?.json || !el("rights").checked;
+  el("chooseResult").disabled=loading || !review?.json || !el("sameRun").checked;
+}
+function clearAudit() {
+  matched=null; offset=0; el("sameRun").checked=false;
+  show("summary",false); text("summary",""); show("clearResult",false);
+  controls();
+}
+function invalidate() {
+  review=null; el("rights").checked=false; clearAudit();
+  text("json",""); text("lines",""); show("ready",false); show("returnBox",false);
+  show("batch",false); show("empty",!items.length); show("sampleResult",false);
+  message(); controls();
+}
+function reset() {
+  generation++; items=[]; map=new Map(); loading=demo=false;
+  for (const id of ["currency","catalog","pages","dataset"]) el(id).value="";
+  el("plan").value="free";
+  text("productName","No file selected"); text("pageName","Add products first");
+  show("removeLinks",false); status("Waiting for products"); invalidate();
+  document.querySelectorAll("details").forEach(d => d.open=false);
+}
+function rowCell(tr,name,value,extra="") {
+  const td=document.createElement("td");
+  td.dataset.label=name; td.textContent=value;
+  if (extra) {
+    const sub=document.createElement("small");
+    sub.textContent=extra; td.append(sub);
+  }
+  tr.append(td); return td;
+}
+function renderTable() {
+  text("lines","");
+  if (!review) return;
+  const ids = review.offers.map((_,i)=>i);
+  if (matched) ids.sort((a,b)=>Number(!!matched.get(review.offers[b].id).length)-Number(!!matched.get(review.offers[a].id).length));
+  for (const i of ids.slice(offset,offset+firstPage)) {
+    const o=review.offers[i], tr=document.createElement("tr"), codes=matched?.get(o.id);
+    rowCell(tr,"Offer / SKU",o.id,items[i].sku||"No SKU");
+    rowCell(tr,"Product",o.title||"No title",o.availability.replaceAll("_"," "));
+    rowCell(tr,"Price / Sale",o.price||"Missing price",o.sale_price ? "Sale "+o.sale_price : "");
+    rowCell(tr,"Page",o.link||"Missing");
+    const td=rowCell(tr,"Audit",codes ? (codes.length ? codes.join(", ") : "Passed checks") : "No results");
+    if (codes) td.className=codes.length?"warning":"success";
+    el("lines").append(tr);
+  }
+  show("pager",ids.length>firstPage);
+  text("range",(offset+1)+"–"+Math.min(offset+firstPage,ids.length)+" of "+ids.length);
+  el("prev").disabled=!offset; el("next").disabled=offset+firstPage>=ids.length;
+  document.querySelector(".table").scrollTop=0;
+}
+function refresh() {
+  invalidate();
+  if (!items.length) return;
+  try {
+    const currency=el("currency").value.toUpperCase();
+    review=Woo.prepare(items,map,currency,el("plan").value);
+    const ok=!!review.json;
+    const activeDemo=demo && currency==="USD";
+    status(ok ? (activeDemo?"Sample prepared":"Ready to inspect") : "Needs attention",ok?"success":"warning");
+    text("total",items.length); text("matched",items.length-review.missing);
+    text("bytes",currency.length===3 ? review.bytes.toLocaleString("en-US")+" B":"—");
+    text("cost","$"+review.cost);
+    text("problems",ok ? "Check every page for "+review.host+". "+(activeDemo?"This example has one incorrect sale price. See the saved findings in step 4.":"Only the input format has been checked here.") : review.problems.join(" "));
+    el("problems").className="note "+(ok?"success":"warning");
+    show("batch"); show("ready",ok); show("returnBox",ok); show("sampleResult",ok && activeDemo);
+    text("json",review.json);
+    renderTable(); controls();
+  } catch(e) { status("Check source","warning"); message(e.message); }
+}
+function attach(data,fixture=false) {
+  clearAudit();
+  matched=Woo.results(data,review.offers);
+  const flags=Array.from(matched.values()).filter(c=>c.length).length;
+  el("summary").className="note "+(flags?"warning":"success");
+  text("summary",(fixture?"Saved example · ":"")+"All "+items.length+" IDs matched. "+flags+" to review. "+
+    (flags?"See the flagged SKUs first in step 3. ":"")+"Check the original dataset for actions. Only Google can approve an offer.");
+  show("summary"); show("clearResult"); renderTable();
+}
+async function load(kind,file) {
+  if (!file || loading) return;
+  if (kind==="catalog") reset();
+  if (kind==="pages") {
+    demo=false; map=new Map(); text("pageName","No links matched"); show("removeLinks"); invalidate();
+  }
+  if (kind==="dataset") { if (!el("sameRun").checked || !review?.json) return; clearAudit(); renderTable(); }
+  const token=++generation;
+  loading=true; controls(); message(); status("Reading locally");
+  try {
+    const limit=kind==="dataset"?16000000:8000000;
+    if(file.size>limit) throw new Error("Choose a file up to "+(limit/1000000)+" MB.");
+    const raw=await file.arrayBuffer();
+    if(token!==generation) return;
+    let data;
+    try { data=new TextDecoder("utf-8",{fatal:true}).decode(raw); }
+    catch { throw new Error("Save this file in UTF-8 and choose it again."); }
+    if (kind==="catalog") {
+      items=Woo.products(data); text("productName",file.name); text("pageName","Optional if links are included");
+    }
+    if (kind==="pages") {
+      if (!data.trim()) throw new Error("The link file is empty.");
+      map=Woo.links(data); text("pageName",file.name);
+    }
+    if (kind==="dataset") { attach(data); status("IDs matched","success"); }
+    else refresh();
+  } catch (e) {
+    if(token!==generation) return;
+    if (kind==="dataset") {
+      text("summary",e.message); el("summary").className="note warning"; show("summary"); show("clearResult");
+      status("Check dataset","warning");
+    } else {
+      status("Check source","warning");
+      if (kind==="pages") { refresh(); status("Check links","warning"); }
+      message(e.message);
+    }
+  } finally { if(token===generation) {loading=false; controls();} }
+}
+function save(name,bytes,type) {
+  const href=URL.createObjectURL(new Blob([bytes],{type})), a=document.createElement("a");
+  a.href=href; a.download=name; document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(href),30000);
+}
+for (const [button,field] of [["chooseCatalog","catalog"],["chooseLinks","pages"],["chooseResult","dataset"]]) {
+  el(button).onclick=()=>el(field).click();
+  el(field).onchange=()=>{ const file=el(field).files[0]; el(field).value=""; load(field,file); };
+}
+el("reset").onclick=reset;
+el("demo").onclick=()=>{
+  reset(); items=Woo.products(sample); map=Woo.links(sampleLinks); demo=true;
+  text("productName","Sample products"); text("pageName","Sample pages"); show("removeLinks");
+  el("currency").value="USD"; refresh();
+};
+el("removeLinks").onclick=()=>{map=new Map(); demo=false; text("pageName","No file selected");show("removeLinks",false);refresh();};
+el("template").onclick=()=>{if(items.length && !loading) save("product-pages.csv",Woo.template(items),"text/csv;charset=utf-8");};
+el("download").onclick=()=>{if(!el("download").disabled && review?.json) save("merchant-offers.json",review.json,"application/json");};
+el("currency").oninput=()=>{el("currency").value=el("currency").value.replace(/[^A-Za-z]/g,"").toUpperCase();refresh();};
+el("plan").onchange=refresh;
+el("rights").onchange=el("sameRun").onchange=controls;
+el("sampleResult").onclick=()=>{if(!loading && demo && review?.json && el("currency").value==="USD") attach(sampleAudit,true);};
+el("clearResult").onclick=()=>{clearAudit(); renderTable(); status("Ready to inspect","success");};
+el("prev").onclick=()=>{offset=Math.max(0,offset-firstPage);renderTable();};
+el("next").onclick=()=>{offset+=firstPage;renderTable();};
+reset();
+</script>
+</body>
+</html>

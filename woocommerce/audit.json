@@ -1,0 +1,4 @@
+[
+  {"id":"id:gla_1401","offerId":"gla_1401","status":"review","distinctVersions":1,"findings":[{"code":"SALE_PRICE","action":"Use the regular currency and a positive sale price below the regular price."}]},
+  {"id":"id:gla_1402","offerId":"gla_1402","status":"passed_checks","distinctVersions":1,"findings":[]}
+]
