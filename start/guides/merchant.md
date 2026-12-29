@@ -9,13 +9,13 @@
 **Look for these fields in Input** · Merchant RSS XML · Authorized public HTTPS feed (Paid)
 
 1. Open Input in your Apify account. Check the active build (tested baseline **0.3.3**), pricing, source rights and storage privacy. Try the built-in example or an allowed small input first. Keep paid switches off for a preview. Free plans can still consume credits.
-2. Upload Google RSS XML or paste offers. Free plan up to 25 inline, metered. Paid up to 5,000 offers within 8 MB, including a direct authorized feed URL. Check issue counts separately from affected products.
+2. Choose one input. Paste Google RSS XML or enter offers as JSON. The complete input must fit in 8 MB, including JSON formatting. Free allows up to 25 inline audits per run. Paid allows up to 5,000. For a direct feed URL on Paid, the download limit is 3 MB. A larger feed may still fit as inline XML. Each check is metered. Count affected offers separately from issues.
 3. **$0.00005/start at 256 MB + $0.0009/offer. $0.90005 for 1,000.** in USD at the reference settings. Check the actual run limit, permissions, remaining credit and total plan costs before pressing Start. Storage, retries and external services can cost extra. Never grant general access to fix an error.
 4. Open the run's Output and Storage. Compare the source and item counts with the files, dataset and charges. Save the original result privately. Resolve incomplete or ambiguous runs before paying again.
 
 ## Fresh URL
 
-Save one stable URL per store. Each check can cost money even if nothing changed. Confirm availability first. [Decide whether to schedule and set a budget](../REPEAT.md). One direct start and a Make start are separate jobs. Use one route per source.
+For a direct fetch, use an authorized public HTTPS link to UTF-8 XML on port 443. Use a host with public IPv4. The response must arrive within 12 seconds without redirects, sign-in or a query string. Save one stable URL per store. Each check can cost money even if nothing changed. [Decide whether to schedule and set a budget](../REPEAT.md). One direct start and a Make start are separate jobs. Use one route per source.
 
 [Practical guide](../../field-guides/merchant-feed-preflight.md) · Use the current limits above.
 

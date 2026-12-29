@@ -1,9 +1,9 @@
 {
   "merchant": [
     "Catch problems before you publish a shopping feed",
-    "Upload Google RSS XML or paste offers. Free plan up to 25 inline, metered. Paid up to 5,000 offers within 8 MB, including a direct authorized feed URL. Check issue counts separately from affected products.",
+    "Choose one input. Paste Google RSS XML or enter offers as JSON. The complete input must fit in 8 MB, including JSON formatting. Free allows up to 25 inline audits per run. Paid allows up to 5,000. For a direct feed URL on Paid, the download limit is 3 MB. A larger feed may still fit as inline XML. Each check is metered. Count affected offers separately from issues.",
     "Fresh URL",
-    "Save one stable URL per store. Each check can cost money even if nothing changed. Confirm availability first.",
+    "For a direct fetch, use an authorized public HTTPS link to UTF-8 XML on port 443. Use a host with public IPv4. The response must arrive within 12 seconds without redirects, sign-in or a query string. Save one stable URL per store. Each check can cost money even if nothing changed.",
     "$0.00005/start at 256 MB + $0.0009/offer. $0.90005 for 1,000.",
     "feed.xml"
   ],
