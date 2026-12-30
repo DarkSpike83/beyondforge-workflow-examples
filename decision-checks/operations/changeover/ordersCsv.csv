@@ -1,0 +1,6 @@
+line,position,job,family,runMinutes,dueMinute,locked,hourlyRate,currency
+Line,1,Job-D,D,30,,0,90,EUR
+Line,2,Job-B,B,30,94,0,90,EUR
+Line,3,Job-E,E,30,,1,90,EUR
+Line,4,Job-A,A,30,,0,90,EUR
+Line,5,Job-C,C,30,,0,90,EUR

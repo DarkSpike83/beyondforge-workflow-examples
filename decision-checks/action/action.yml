@@ -1,0 +1,14 @@
+name: Compare expected redirects against crawl snapshots
+description: Detect broken redirect maps, loops and incomplete evidence in approved crawl exports
+inputs:
+  snapshot:
+    description: Relative path to the comparison JSON in your trusted checkout
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Check final URLs and status
+      shell: bash
+      env:
+        BF_EXPORT: ${{ inputs.snapshot }}
+      run: node "$GITHUB_ACTION_PATH/check.cjs"

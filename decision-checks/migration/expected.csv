@@ -1,0 +1,6 @@
+﻿decision,priority,change,source,expected,current,previous,lastObserved,hops,action
+REVIEW,1,new issue,https://old.example/p/0,https://new.example/r/0,wrong destination,correct,https://new.example/bad/0,1,"Correct mapping or server, then retest"
+REVIEW,1,open issue,https://old.example/p/2,https://new.example/r/2,temporary redirect,temporary redirect,https://new.example/r/2,1,"Correct mapping or server, then retest"
+REVIEW,1,new issue,https://old.example/p/3,https://new.example/r/3,HTTP 404,correct,https://new.example/r/3,1,"Correct mapping or server, then retest"
+REVIEW,3,fixed,https://old.example/p/1,https://new.example/r/1,correct,temporary redirect,https://new.example/r/1,1,Retain evidence
+REVIEW,3,unchanged,https://old.example/p/4,https://new.example/r/4,correct,correct,https://new.example/r/4,1,Retain evidence

@@ -1,0 +1,10 @@
+{
+  "format": "paired-json-html-v1",
+  "job": "sample-slotting",
+  "inputSha256": "f01e2024d2bb2db9696d3f7fcb7b1b57aa771c33d76eed00bbaf25b70cc40555",
+  "rows": 28,
+  "useful": 1,
+  "issues": 2,
+  "sha256": "7175f150b6ed5289a428c576d2594d86ae93855206ce61521c495767c7f033f4",
+  "reviewSha256": "99dfa17eb1a23c4d358f7bd14c805963c43b6d6b8f09f2707c33efa6c72aa6dd"
+}

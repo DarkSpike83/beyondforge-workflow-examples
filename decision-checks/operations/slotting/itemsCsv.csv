@@ -1,0 +1,15 @@
+pool,sku,current,picks,refills,moveSeconds,locked
+Zone,Article-01,S01,250,6,240,0
+Zone,Article-02,S02,280,21,360,0
+Zone,Article-03,S03,310,5,480,0
+Zone,Article-04,S04,340,4,240,0
+Zone,Article-05,S05,370,43,360,0
+Zone,Article-06,S06,400,33,480,0
+Zone,Article-07,S07,430,7,240,1
+Zone,Article-08,S08,460,78,360,0
+Zone,Article-09,S09,490,44,480,0
+Zone,Article-10,S10,520,2,240,0
+Zone,Article-11,S11,550,31,360,0
+Zone,Article-12,S12,580,86,480,0
+Zone,Article-13,S13,610,3,240,0
+Zone,Article-14,S14,640,155,360,0

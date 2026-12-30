@@ -1,0 +1,282 @@
+{
+  "name": "Check SEO migration redirects against approved URLs and export fixes to CSV",
+  "active": false,
+  "nodes": [
+    {
+      "id": "8c4b8cda-de33-530c-aebc-d8d374e2181c",
+      "name": "Run a release check",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        144
+      ]
+    },
+    {
+      "id": "4f428fb7-1fc5-50ee-84cd-72ebf35e39b7",
+      "name": "Paste authorized exports",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"plan\": [\n    {\n      \"source\": \"https://old.example/p/0\",\n      \"expected\": \"https://new.example/r/0\"\n    },\n    {\n      \"source\": \"https://old.example/p/1\",\n      \"expected\": \"https://new.example/r/1\"\n    },\n    {\n      \"source\": \"https://old.example/p/2\",\n      \"expected\": \"https://new.example/r/2\"\n    },\n    {\n      \"source\": \"https://old.example/p/3\",\n      \"expected\": \"https://new.example/r/3\"\n    },\n    {\n      \"source\": \"https://old.example/p/4\",\n      \"expected\": \"https://new.example/r/4\"\n    }\n  ],\n  \"current\": [\n    {\n      \"url\": \"https://old.example/p/0\",\n      \"status\": \"301\",\n      \"location\": \"https://new.example/bad/0\"\n    },\n    {\n      \"url\": \"https://new.example/bad/0\",\n      \"status\": \"200\",\n      \"location\": \"\"\n    },\n    {\n      \"url\": \"https://old.example/p/1\",\n      \"status\": \"301\",\n      \"location\": \"https://new.example/r/1\"\n    },\n    {\n      \"url\": \"https://new.example/r/1\",\n      \"status\": \"200\",\n      \"location\": \"\"\n    },\n    {\n      \"url\": \"https://old.example/p/2\",\n      \"status\": \"302\",\n      \"location\": \"https://new.example/r/2\"\n    },\n    {\n      \"url\": \"https://new.example/r/2\",\n      \"status\": \"200\",\n      \"location\": \"\"\n    },\n    {\n      \"url\": \"https://old.example/p/3\",\n      \"status\": \"301\",\n      \"location\": \"https://new.example/r/3\"\n    },\n    {\n      \"url\": \"https://new.example/r/3\",\n      \"status\": \"404\",\n      \"location\": \"\"\n    },\n    {\n      \"url\": \"https://old.example/p/4\",\n      \"status\": \"301\",\n      \"location\": \"https://new.example/r/4\"\n    },\n    {\n      \"url\": \"https://new.example/r/4\",\n      \"status\": \"200\",\n      \"location\": \"\"\n    }\n  ],\n  \"previous\": [\n    {\n      \"url\": \"https://old.example/p/0\",\n      \"status\": \"301\",\n      \"location\": \"https://new.example/r/0\"\n    },\n    {\n      \"url\": \"https://new.example/r/0\",\n      \"status\": \"200\",\n      \"location\": \"\"\n    },\n    {\n      \"url\": \"https://old.example/p/1\",\n      \"status\": \"302\",\n      \"location\": \"https://new.example/r/1\"\n    },\n    {\n      \"url\": \"https://new.example/r/1\",\n      \"status\": \"200\",\n      \"location\": \"\"\n    },\n    {\n      \"url\": \"https://old.example/p/2\",\n      \"status\": \"302\",\n      \"location\": \"https://new.example/r/2\"\n    },\n    {\n      \"url\": \"https://new.example/r/2\",\n      \"status\": \"200\",\n      \"location\": \"\"\n    },\n    {\n      \"url\": \"https://old.example/p/3\",\n      \"status\": \"301\",\n      \"location\": \"https://new.example/r/3\"\n    },\n    {\n      \"url\": \"https://new.example/r/3\",\n      \"status\": \"200\",\n      \"location\": \"\"\n    },\n    {\n      \"url\": \"https://old.example/p/4\",\n      \"status\": \"301\",\n      \"location\": \"https://new.example/r/4\"\n    },\n    {\n      \"url\": \"https://new.example/r/4\",\n      \"status\": \"200\",\n      \"location\": \"\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "position": [
+        240,
+        144
+      ]
+    },
+    {
+      "id": "13a115e7-f5fb-5150-8556-49f02be7ff1c",
+      "name": "Trace both captures",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Compare exact, absolute URL exports. No live requests are sent.\nconst {plan,current,previous=[]}=$input.first().json;\nfunction guard(ok,msg){ if(!ok) throw Error(msg); }\nfunction url(s,field) {\n guard(typeof s==='string' && /^https?:\\/\\/[A-Za-z0-9.-]+(?::[0-9]{1,5})?(?:[/?][^\\s#\\\\]*)?$/.test(s) && !/[\\u0000-\\u001f\\u007f]/.test(s)&&s.length<=2048,'Supply a clean absolute http(s) URL without fragments or credentials in '+field+'.');\n return s;\n}\nguard(Array.isArray(plan)&&plan.length>0&&plan.length<=2000,'Use 1 to 2,000 source and expected pairs.');\nfunction index(records,stage){\n guard(Array.isArray(records)&&records.length<=12000,'Use up to 12,000 '+stage+' observations.');\n const seen=new Map();\n for(const x of records){\n  const key=url(x?.url,stage+' url'), code=String(x.status);\n  guard(/^[1-5]\\d\\d$/.test(code),'Check the HTTP status in '+stage+'.');\n  if(x.location)url(x.location,stage+' location');\n  seen.set(key,seen.has(key)?null:{status:Number(code),location:x.location});\n }\n return seen;\n}\nconst recent=index(current,'current'), prior=index(previous,'previous');\nconst keys=new Set();\nfunction trace(graph,start,expected){\n let pos=start, temporary=false,depth=0;\n const visited=new Set();\n const result=(why)=>({why,pos,depth,ok:why==='correct'});\n for(;;){\n  if(visited.has(pos))return result('loop');\n  visited.add(pos);\n  if(!graph.has(pos))return result('missing observation');\n  const x=graph.get(pos);\n  if(!x)return result('ambiguous capture');\n  if(x.status===200){\n   if(pos!==expected)return result('wrong destination');\n   if(temporary)return result('temporary redirect');\n   return result(depth>1?'multiple hops':'correct');\n  }\n  if(![301,302,303,307,308].includes(x.status))return result('HTTP '+x.status);\n  if(!x.location)return result('missing location');\n  if(++depth>10)return result('hop limit');\n  temporary ||= ![301,308].includes(x.status);\n  pos=x.location;\n }\n}\nconst rows=plan.map(p=>{\n const source=url(p?.source,'source'), expected=url(p.expected,'expected');\n guard(!keys.has(source),'Remove duplicate source rows from plan before retrying.');keys.add(source);\n const now=trace(recent,source,expected), old=prior.size?trace(prior,source,expected):null;\n const uncertain=v=>!v||['missing observation','ambiguous capture','hop limit','missing location'].includes(v.why);\n const change=uncertain(now)?'collect data':uncertain(old)?'baseline':old.ok&&!now.ok?'new issue':!old.ok&&now.ok?'fixed':!now.ok&&old.why!==now.why?'changed issue':now.ok?'unchanged':'open issue';\n return {priority:now.ok?3:uncertain(now)?2:1,change,source,expected,current:now.why,previous:old?.why??'not supplied',lastObserved:now.pos,hops:now.depth,action:now.ok?'Retain evidence':uncertain(now)?'Recapture this path':'Correct mapping or server, then retest'};\n});\nrows.sort((a,b)=>a.priority-b.priority||a.source.localeCompare(b.source));\nreturn [{json:{decision:rows.every(r=>r.priority===3)?'PASS':'REVIEW',rows}}];\n"
+      },
+      "position": [
+        560,
+        144
+      ]
+    },
+    {
+      "id": "89fe6bc1-2642-52b4-8d2c-869d299b790b",
+      "name": "One row per old URL",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "parameters": {
+        "fieldToSplitOut": "rows",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "position": [
+        816,
+        144
+      ]
+    },
+    {
+      "id": "8f204f09-d29f-572c-b05a-6e636f8f0d86",
+      "name": "Prepare review columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ed22597e-213b-58fb-a302-0a9aec2ba30d",
+              "name": "decision",
+              "type": "string",
+              "value": "={{ String($json.decision) }}"
+            },
+            {
+              "id": "8960dbec-e1c6-5e4f-8686-ebc056f2974c",
+              "name": "priority",
+              "type": "string",
+              "value": "={{ String($json.rows.priority) }}"
+            },
+            {
+              "id": "33e58c55-ee24-5118-ae31-7a2e51a4ca79",
+              "name": "change",
+              "type": "string",
+              "value": "={{ String($json.rows.change) }}"
+            },
+            {
+              "id": "f5991219-bd4e-527b-8a70-d9ab89670055",
+              "name": "source",
+              "type": "string",
+              "value": "={{ String($json.rows.source) }}"
+            },
+            {
+              "id": "663969fa-3682-5756-befe-63061c6dc1f8",
+              "name": "expected",
+              "type": "string",
+              "value": "={{ String($json.rows.expected) }}"
+            },
+            {
+              "id": "76292692-c261-541e-b933-07925630a629",
+              "name": "current",
+              "type": "string",
+              "value": "={{ String($json.rows.current) }}"
+            },
+            {
+              "id": "a432c958-b192-5ad6-b767-5608206fd801",
+              "name": "previous",
+              "type": "string",
+              "value": "={{ String($json.rows.previous) }}"
+            },
+            {
+              "id": "d1a7c67f-8422-52dc-9024-abc69a8328b2",
+              "name": "lastObserved",
+              "type": "string",
+              "value": "={{ String($json.rows.lastObserved) }}"
+            },
+            {
+              "id": "0b112c84-c8bb-5fe6-89d9-e6be06aabed3",
+              "name": "hops",
+              "type": "string",
+              "value": "={{ String($json.rows.hops) }}"
+            },
+            {
+              "id": "dccf3ce4-897f-5c33-bddf-d766f173c665",
+              "name": "action",
+              "type": "string",
+              "value": "={{ String($json.rows.action) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1152,
+        144
+      ]
+    },
+    {
+      "id": "92e2e62f-b814-5be8-959b-15b9e394bc0b",
+      "name": "Download the checklist",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "redirect-checklist.csv",
+          "headerRow": true
+        }
+      },
+      "position": [
+        1408,
+        144
+      ]
+    },
+    {
+      "id": "81e2af7b-b484-5614-88b5-f9cdf2491777",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### How it works\n\nCompare your approved redirect map with two crawl exports before signing off a website migration. A successful response can still send buyers to the wrong product. This workflow follows the recorded hops without visiting sites. It flags loops, temporary redirects, multiple hops, ambiguous captures and missing pages. It also distinguishes a new problem from a fix.\n\n### Setup\n\n1. Run the built-in sample first. No accounts or credentials are required. Open **Download the checklist** and save the CSV.\n2. In **Paste authorized exports**, replace the three arrays. Use source and expected for plan, then url, status and optional location for current and previous. Use absolute URLs with matching spelling. Set previous to an empty array for the first check. Remove sensitive query strings before import.\n3. Check up to 2,000 approved links. Investigate every REVIEW row, correct the source data and rerun. Keep the CSV privately. Use a fresh crawl to confirm a fix. No redirects are changed.",
+        "width": 536,
+        "height": 884,
+        "color": 1
+      },
+      "position": [
+        -654,
+        -240
+      ]
+    },
+    {
+      "id": "68dabc19-efba-5a28-999a-e8f19690d052",
+      "name": "Set the scope",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 1  •  Start from exports\nUse normalized URLs from your own crawl. No live requests.",
+        "width": 512,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        -80,
+        -80
+      ]
+    },
+    {
+      "id": "ecc89e4e-d4ea-53a0-8121-4b399eb15820",
+      "name": "Check the routes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 2  •  Spot regressions\nAn unknown path needs evidence before sign-off.",
+        "width": 536,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        480,
+        -80
+      ]
+    },
+    {
+      "id": "df4a34c3-f1d3-5c00-b2b1-e3946298ef7a",
+      "name": "Save your evidence",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 3  •  Review and repeat\nDownload the CSV before closing the execution.",
+        "width": 544,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        1072,
+        -80
+      ]
+    }
+  ],
+  "connections": {
+    "Run a release check": {
+      "main": [
+        [
+          {
+            "node": "Paste authorized exports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste authorized exports": {
+      "main": [
+        [
+          {
+            "node": "Trace both captures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trace both captures": {
+      "main": [
+        [
+          {
+            "node": "One row per old URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One row per old URL": {
+      "main": [
+        [
+          {
+            "node": "Prepare review columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare review columns": {
+      "main": [
+        [
+          {
+            "node": "Download the checklist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

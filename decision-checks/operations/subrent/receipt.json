@@ -1,0 +1,10 @@
+{
+  "format": "paired-json-html-v1",
+  "job": "sample-subrent",
+  "inputSha256": "60699084ceb67c67228b9b53cd9116459f9af85e9c6c5fd7dd3607d01e6f29b2",
+  "rows": 27,
+  "useful": 1,
+  "issues": 1,
+  "sha256": "34fd5123ea31e916ffe3c355135b32c8a99525618377f815ff753b13a5696afe",
+  "reviewSha256": "a36c609f4d0e9364b158453047e9aa8f0bc4797feeee19d487cfe1cb927194e8"
+}

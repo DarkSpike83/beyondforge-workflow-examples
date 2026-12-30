@@ -1,0 +1,10 @@
+{
+  "format": "paired-json-html-v1",
+  "job": "sample-changeover",
+  "inputSha256": "123f8d6e0674ee9d1a158035448e2f0d2b8d36a8bd12e5ebd08fe51dbd46012b",
+  "rows": 40,
+  "useful": 1,
+  "issues": 0,
+  "sha256": "d672a3c331579e4306aa7d99f70a8bfee1451195fa57ef8952eebb8ee20667a1",
+  "reviewSha256": "fcc7687f833747ef80b03db77d79cf3875176d80dd50a2efae348c5c3688c0ec"
+}

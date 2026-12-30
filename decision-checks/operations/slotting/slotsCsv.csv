@@ -1,0 +1,15 @@
+pool,slot,pickSeconds,refillSeconds,hourlyRate,currency
+Zone,S01,8,105,27,EUR
+Zone,S02,10,98,27,EUR
+Zone,S03,12,91,27,EUR
+Zone,S04,14,84,27,EUR
+Zone,S05,16,77,27,EUR
+Zone,S06,18,70,27,EUR
+Zone,S07,20,63,27,EUR
+Zone,S08,22,56,27,EUR
+Zone,S09,24,49,27,EUR
+Zone,S10,26,42,27,EUR
+Zone,S11,28,35,27,EUR
+Zone,S12,30,28,27,EUR
+Zone,S13,32,21,27,EUR
+Zone,S14,34,14,27,EUR
