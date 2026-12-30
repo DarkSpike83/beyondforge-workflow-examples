@@ -2,7 +2,13 @@
 
 **For a site move**, turn your map and crawl CSVs into a private, ready-to-import n8n workflow. Find temporary hops, missing evidence and wrong destinations before sign-off. The preparation page runs locally.
 
-[Download the offline kit](../Release-review.zip) · [SHA-256](../Release-review.zip.sha256) · [Free workflow](../decision-checks/migration/README.md) · [CI release](https://github.com/DarkSpike83/beyondforge-redirect-review/releases/tag/v1.0.0)
+[Download the offline kit](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/Release-review.zip) · [SHA-256](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/Release-review.zip.sha256) · [Free workflow](https://github.com/DarkSpike83/beyondforge-workflow-examples/blob/main/decision-checks/migration/README.md) · [CI release](https://github.com/DarkSpike83/beyondforge-redirect-review/releases/tag/v1.0.0)
+
+## The error count stayed at one. Which customer is affected?
+
+Open **Shop.html** in the extracted kit. Six responses are successful in every scan. A shopper looking for a blue mug sees a red one. After the fix, a desk leads to a chair instead. The last scan clears both. Switch between English and Italian, download the synthetic files and reproduce each decision in **Prepare.html**. The first run uses no previous crawl.
+
+For weekly supplier, invoice, stock, rental, production or picking checks, see [six local n8n workflows](operations/README.md). Open **operations/Setup.html** to prepare a private copy without editing JSON.
 
 ## Start with a rehearsal
 

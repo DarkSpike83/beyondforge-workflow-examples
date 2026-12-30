@@ -1,0 +1,252 @@
+{
+  "name": "Check unit costs and stock across two supplier lists",
+  "active": false,
+  "nodes": [
+    {
+      "id": "c214f465-8f35-592e-aa0e-4d9f326ec4f6",
+      "name": "Run a private check",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        144
+      ]
+    },
+    {
+      "id": "9ae105df-8250-5305-96e4-048bd64cfb92",
+      "name": "Paste authorized rows",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"before\": [\n    {\n      \"sku\": \"001\",\n      \"pack\": 10,\n      \"packCost\": 1000,\n      \"currency\": \"EUR\",\n      \"available\": 4\n    },\n    {\n      \"sku\": \"002\",\n      \"pack\": 1,\n      \"packCost\": 52,\n      \"currency\": \"EUR\",\n      \"available\": 0\n    },\n    {\n      \"sku\": \"003\",\n      \"pack\": 1,\n      \"packCost\": 30,\n      \"currency\": \"USD\",\n      \"available\": 3\n    },\n    {\n      \"sku\": \"005\",\n      \"pack\": 1,\n      \"packCost\": 30,\n      \"currency\": \"USD\",\n      \"available\": 3\n    }\n  ],\n  \"after\": [\n    {\n      \"sku\": \"001\",\n      \"pack\": 6,\n      \"packCost\": 720,\n      \"currency\": \"EUR\",\n      \"available\": 0\n    },\n    {\n      \"sku\": \"002\",\n      \"pack\": 1,\n      \"packCost\": 49,\n      \"currency\": \"EUR\",\n      \"available\": 3\n    },\n    {\n      \"sku\": \"004\",\n      \"pack\": 5,\n      \"packCost\": 200,\n      \"currency\": \"EUR\",\n      \"available\": 4\n    },\n    {\n      \"sku\": \"005\",\n      \"pack\": 1,\n      \"packCost\": 29,\n      \"currency\": \"EUR\",\n      \"available\": 1\n    }\n  ]\n}",
+        "options": {}
+      },
+      "position": [
+        240,
+        144
+      ]
+    },
+    {
+      "id": "a5da234e-2662-52f0-a970-f62554829386",
+      "name": "Normalize pack changes and stock",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const d=$input.first().json;\nfunction test(x,msg){if(!x)throw Error(msg)}\nfunction list(x){test(Array.isArray(x)&&x.length>0&&x.length<=2000,'Use 1 to 2000 rows in each list.');return x}\nfunction key(v){test(typeof v==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,49}$/.test(v),'Use text identifiers, 1 to 50 letters, digits, dots, dashes or underscores. Start with a letter or digit.');return v}\nfunction n(v,min=0,max=1000000){test(Number.isSafeInteger(v)&&v>=min&&v<=max,'Check the whole-number range in the guide.');return v}\nfunction cur(v){test(typeof v==='string'&&/^[A-Z]{3}$/.test(v),'Use a three-letter uppercase currency.');return v}\nfunction unique(a,col){const m=new Map();for(const obj of list(a)){const k=key(obj[col]);test(!m.has(k),'Duplicate '+col+' '+k);m.set(k,obj)}return m}\nconst rows=[];\n\nconst a=unique(d.before,'sku'),b=unique(d.after,'sku');\nfor(const p of [...a.values(),...b.values()]){n(p.pack,1);n(p.packCost);n(p.available);cur(p.currency)}\nfor(const sku of new Set([...a.keys(),...b.keys()])){\n const x=a.get(sku),y=b.get(sku),s=x&&y&&Math.sign(y.packCost*x.pack-x.packCost*y.pack);\n const price=!x?'new':!y?'missing':x.currency!==y.currency?'check currency':['lower','same','higher'][1+s];\n const stock=!y?'unknown':!y.available?'out':x&&!x.available?'back':'available';\n const show=o=>o?o.currency+' '+o.packCost+'/'+o.pack:'absent';\n rows.push({sku,oldMinorPerPackSize:show(x),newMinorPerPackSize:show(y),price,stock});\n}\nreturn [{json:{rows}}];"
+      },
+      "position": [
+        560,
+        144
+      ]
+    },
+    {
+      "id": "e193dce9-2ef1-5e62-a4a6-35a8556a7237",
+      "name": "Split review lines",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "parameters": {
+        "fieldToSplitOut": "rows",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "position": [
+        816,
+        144
+      ]
+    },
+    {
+      "id": "822407bf-d7a5-50ac-b73f-7ae2d02be6d9",
+      "name": "Select report columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "43c55ca4-b6b6-57b6-bae0-647485461cc7",
+              "name": "sku",
+              "type": "string",
+              "value": "={{ String($json.rows.sku) }}"
+            },
+            {
+              "id": "f52c72aa-97f8-560d-93aa-19359fb4b97b",
+              "name": "oldMinorPerPackSize",
+              "type": "string",
+              "value": "={{ String($json.rows.oldMinorPerPackSize) }}"
+            },
+            {
+              "id": "46eee14f-5c26-539e-b704-77da67d7dd3e",
+              "name": "newMinorPerPackSize",
+              "type": "string",
+              "value": "={{ String($json.rows.newMinorPerPackSize) }}"
+            },
+            {
+              "id": "5ef020e2-01f7-5dda-8830-b98e81c3f78c",
+              "name": "price",
+              "type": "string",
+              "value": "={{ String($json.rows.price) }}"
+            },
+            {
+              "id": "35717f54-926c-5e10-aa60-4afddb0e2dca",
+              "name": "stock",
+              "type": "string",
+              "value": "={{ String($json.rows.stock) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1152,
+        144
+      ]
+    },
+    {
+      "id": "3bec16e4-3867-5e7d-9266-bea12e07af4e",
+      "name": "Download review CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "supplier.csv",
+          "headerRow": true
+        }
+      },
+      "position": [
+        1408,
+        144
+      ]
+    },
+    {
+      "id": "58882a84-2c8e-5941-9cb3-8e2f0357e3f3",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### How it works\nCheck unit costs and stock across two supplier lists. Cross-multiply pack prices to compare unit costs without rounding. A currency change needs review.\n\n### Setup\n1. Execute once with synthetic data. Open **Download review CSV** to get the file.\n2. In your private copy, replace the example in **Paste authorized rows**. Use one row per SKU in each list. Enter pack cost in minor units and availability in packs.\n3. Run again and check each exception. Check price and stock changes separately. A missing SKU is not a confirmed discontinuation.\n\nLocal logic only. No account connection or purchases. Keep your exports and run history private.",
+        "width": 536,
+        "height": 884,
+        "color": 1
+      },
+      "position": [
+        -654,
+        -240
+      ]
+    },
+    {
+      "id": "7b5af39c-3199-57ec-9995-890633f4fc2a",
+      "name": "Set the scope",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 1 · Match your columns\nUse one row per SKU in each list. Enter pack cost in minor units and availability in packs.",
+        "width": 512,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        -80,
+        -80
+      ]
+    },
+    {
+      "id": "311b1345-b7c4-57d1-85dc-ff6b323419a1",
+      "name": "Check the routes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 2 · Check the decision\nCross-multiply pack prices to compare unit costs without rounding. A currency change needs review.",
+        "width": 536,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        480,
+        -80
+      ]
+    },
+    {
+      "id": "e751b84c-d6fd-51be-9cc1-a06b24db72f6",
+      "name": "Save your evidence",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 3 · Use the CSV\nCheck price and stock changes separately. A missing SKU is not a confirmed discontinuation.",
+        "width": 544,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        1072,
+        -80
+      ]
+    }
+  ],
+  "connections": {
+    "Run a private check": {
+      "main": [
+        [
+          {
+            "node": "Paste authorized rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste authorized rows": {
+      "main": [
+        [
+          {
+            "node": "Normalize pack changes and stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize pack changes and stock": {
+      "main": [
+        [
+          {
+            "node": "Split review lines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split review lines": {
+      "main": [
+        [
+          {
+            "node": "Select report columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select report columns": {
+      "main": [
+        [
+          {
+            "node": "Download review CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

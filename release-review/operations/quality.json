@@ -1,0 +1,252 @@
+{
+  "name": "Check a stock export before replacing the last good snapshot",
+  "active": false,
+  "nodes": [
+    {
+      "id": "0b89862b-da1f-5880-85a5-345e43b345d8",
+      "name": "Run a private check",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        144
+      ]
+    },
+    {
+      "id": "39d5b8da-af47-5bd3-9f4d-f1f6502ddc74",
+      "name": "Paste authorized rows",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"required\": [\n    {\n      \"sku\": \"A\"\n    },\n    {\n      \"sku\": \"B\"\n    },\n    {\n      \"sku\": \"C\"\n    }\n  ],\n  \"current\": [\n    {\n      \"sku\": \"A\",\n      \"qty\": 0\n    },\n    {\n      \"sku\": \"C\",\n      \"qty\": 2\n    },\n    {\n      \"sku\": \"C\",\n      \"qty\": -1\n    },\n    {\n      \"sku\": \"D\",\n      \"qty\": 2\n    }\n  ]\n}",
+        "options": {}
+      },
+      "position": [
+        240,
+        144
+      ]
+    },
+    {
+      "id": "d6e649ca-df04-578e-b07a-2901779d7944",
+      "name": "Reconcile expected and received SKUs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const d=$input.first().json;\nfunction test(x,msg){if(!x)throw Error(msg)}\nfunction list(x){test(Array.isArray(x)&&x.length>0&&x.length<=2000,'Use 1 to 2000 rows in each list.');return x}\nfunction key(v){test(typeof v==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,49}$/.test(v),'Use text identifiers, 1 to 50 letters, digits, dots, dashes or underscores. Start with a letter or digit.');return v}\nfunction n(v,min=0,max=1000000){test(Number.isSafeInteger(v)&&v>=min&&v<=max,'Check the whole-number range in the guide.');return v}\nfunction cur(v){test(typeof v==='string'&&/^[A-Z]{3}$/.test(v),'Use a three-letter uppercase currency.');return v}\nfunction unique(a,col){const m=new Map();for(const obj of list(a)){const k=key(obj[col]);test(!m.has(k),'Duplicate '+col+' '+k);m.set(k,obj)}return m}\nconst rows=[];\n\nconst a=unique(d.required,'sku'),m=new Map();\nfor(const e of list(d.current)){if(!m.has(key(e.sku)))m.set(e.sku,[]);m.get(e.sku).push(e.qty)}\nfor(const sku of new Set([...a.keys(),...m.keys()])){\n const x=m.get(sku)||[],issues=[];if(!a.has(sku))issues.push('unexpected');if(!x.length)issues.push('missing');if(x.length>1)issues.push('duplicate');if(x.some(v=>!Number.isSafeInteger(v)||v<0||v>1000000))issues.push('invalid');\n rows.push({sku,count:x.length,qty:issues.length?'check':x[0],issue:issues.join(' / ')||'ok'});\n}\nconst batch=rows.some(x=>x.issue!=='ok')?'HOLD':'PASS';for(const x of rows)x.batch=batch;\n\nreturn [{json:{rows}}];"
+      },
+      "position": [
+        560,
+        144
+      ]
+    },
+    {
+      "id": "629a38a7-221d-55f3-bc9e-eeb02b35b6a6",
+      "name": "Split review lines",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "parameters": {
+        "fieldToSplitOut": "rows",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "position": [
+        816,
+        144
+      ]
+    },
+    {
+      "id": "85dea455-a47c-5053-a63a-2f0b6cdf2f76",
+      "name": "Select report columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "16c41796-cad9-5b8b-af62-3bbb900eaa1f",
+              "name": "sku",
+              "type": "string",
+              "value": "={{ String($json.rows.sku) }}"
+            },
+            {
+              "id": "b60f8612-4057-513a-806f-f890923195a8",
+              "name": "count",
+              "type": "string",
+              "value": "={{ String($json.rows.count) }}"
+            },
+            {
+              "id": "6f28011b-2bc8-509a-9202-362a01ba62cc",
+              "name": "qty",
+              "type": "string",
+              "value": "={{ String($json.rows.qty) }}"
+            },
+            {
+              "id": "37398902-3f25-5041-97e5-b51988134e5e",
+              "name": "issue",
+              "type": "string",
+              "value": "={{ String($json.rows.issue) }}"
+            },
+            {
+              "id": "17d440d3-b8bd-5a06-83c7-e48a6959e155",
+              "name": "batch",
+              "type": "string",
+              "value": "={{ String($json.rows.batch) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1152,
+        144
+      ]
+    },
+    {
+      "id": "f260d720-2196-5488-a582-89c03493232e",
+      "name": "Download review CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "quality.csv",
+          "headerRow": true
+        }
+      },
+      "position": [
+        1408,
+        144
+      ]
+    },
+    {
+      "id": "b8a04a89-1a8f-58ae-84e0-71ab7cb1104c",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### How it works\nCheck a stock export before replacing the last good snapshot. An explicit zero is valid. Missing, duplicate, unexpected or invalid entries put the entire batch on hold.\n\n### Setup\n1. Execute once with synthetic data. Open **Download review CSV** to get the file.\n2. In your private copy, replace the example in **Paste authorized rows**. List expected SKUs once. Use integer quantities for the current snapshot.\n3. Run again and check each exception. Fix the source and rerun. PASS covers only these checks. No system is updated.\n\nLocal logic only. No account connection or purchases. Keep your exports and run history private.",
+        "width": 536,
+        "height": 884,
+        "color": 1
+      },
+      "position": [
+        -654,
+        -240
+      ]
+    },
+    {
+      "id": "37e30eb0-1ad3-532a-ad11-a99c08fdab35",
+      "name": "Set the scope",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 1 · Match your columns\nList expected SKUs once. Use integer quantities for the current snapshot.",
+        "width": 512,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        -80,
+        -80
+      ]
+    },
+    {
+      "id": "3e50bc44-5d6c-540f-83fc-f142a1f3e54e",
+      "name": "Check the routes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 2 · Check the decision\nAn explicit zero is valid. Missing, duplicate, unexpected or invalid entries put the entire batch on hold.",
+        "width": 536,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        480,
+        -80
+      ]
+    },
+    {
+      "id": "0a59a4e9-b771-5825-8c15-4958ba06f87b",
+      "name": "Save your evidence",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 3 · Use the CSV\nFix the source and rerun. PASS covers only these checks. No system is updated.",
+        "width": 544,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        1072,
+        -80
+      ]
+    }
+  ],
+  "connections": {
+    "Run a private check": {
+      "main": [
+        [
+          {
+            "node": "Paste authorized rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste authorized rows": {
+      "main": [
+        [
+          {
+            "node": "Reconcile expected and received SKUs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reconcile expected and received SKUs": {
+      "main": [
+        [
+          {
+            "node": "Split review lines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split review lines": {
+      "main": [
+        [
+          {
+            "node": "Select report columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select report columns": {
+      "main": [
+        [
+          {
+            "node": "Download review CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

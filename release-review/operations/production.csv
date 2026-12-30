@@ -1,0 +1,4 @@
+﻿job,family,begin,setup,finish,late,check
+P1,A,0,0,30,0,on time
+P2,B,30,12,50,5,late
+P3,A,65,18,90,0,on time

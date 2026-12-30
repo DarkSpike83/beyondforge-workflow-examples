@@ -1,0 +1,264 @@
+{
+  "name": "Check a proposed production sequence against deadlines",
+  "active": false,
+  "nodes": [
+    {
+      "id": "58737fdb-e9b8-5429-a073-f097b7626577",
+      "name": "Run a private check",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        144
+      ]
+    },
+    {
+      "id": "6b134f07-07be-5d67-953a-873805a2158f",
+      "name": "Paste authorized rows",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"start\": [\n    {\n      \"family\": \"A\"\n    }\n  ],\n  \"changes\": [\n    {\n      \"from\": \"A\",\n      \"to\": \"B\",\n      \"minutes\": 12\n    },\n    {\n      \"from\": \"B\",\n      \"to\": \"A\",\n      \"minutes\": 18\n    }\n  ],\n  \"jobs\": [\n    {\n      \"job\": \"P1\",\n      \"family\": \"A\",\n      \"ready\": 0,\n      \"duration\": 30,\n      \"due\": 30\n    },\n    {\n      \"job\": \"P2\",\n      \"family\": \"B\",\n      \"ready\": 20,\n      \"duration\": 8,\n      \"due\": 45\n    },\n    {\n      \"job\": \"P3\",\n      \"family\": \"A\",\n      \"ready\": 65,\n      \"duration\": 7,\n      \"due\": 100\n    }\n  ]\n}",
+        "options": {}
+      },
+      "position": [
+        240,
+        144
+      ]
+    },
+    {
+      "id": "4f8747c3-3569-56b6-98f2-004a644b5da2",
+      "name": "Apply directional setup times",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const d=$input.first().json;\nfunction test(x,msg){if(!x)throw Error(msg)}\nfunction list(x){test(Array.isArray(x)&&x.length>0&&x.length<=2000,'Use 1 to 2000 rows in each list.');return x}\nfunction key(v){test(typeof v==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,49}$/.test(v),'Use text identifiers, 1 to 50 letters, digits, dots, dashes or underscores. Start with a letter or digit.');return v}\nfunction n(v,min=0,max=1000000){test(Number.isSafeInteger(v)&&v>=min&&v<=max,'Check the whole-number range in the guide.');return v}\nfunction cur(v){test(typeof v==='string'&&/^[A-Z]{3}$/.test(v),'Use a three-letter uppercase currency.');return v}\nfunction unique(a,col){const m=new Map();for(const obj of list(a)){const k=key(obj[col]);test(!m.has(k),'Duplicate '+col+' '+k);m.set(k,obj)}return m}\nconst rows=[];\n\ntest(list(d.start).length===1,'Specify one start family.');let f=key(d.start[0].family),t=0;const m=new Map();\nfor(const c of list(d.changes)){const name=key(c.from)+'/'+key(c.to);test(!m.has(name)&&c.from!==c.to,'Use unique switches between distinct families.');m.set(name,n(c.minutes))}\nfor(const [job,j] of unique(d.jobs,'job')){\n const family=key(j.family),setup=family===f?0:m.get(f+'/'+family);test(setup!==undefined,'Missing change from '+f+' to '+family);\n const begin=Math.max(t,n(j.ready));t=begin+setup+n(j.duration,1);const late=Math.max(0,t-n(j.due));rows.push({job,family,begin,setup,finish:t,late,check:late?'late':'on time'});f=family;\n}\nreturn [{json:{rows}}];"
+      },
+      "position": [
+        560,
+        144
+      ]
+    },
+    {
+      "id": "6443caa2-b6d0-597c-995e-e461172b4fbe",
+      "name": "Split review lines",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "parameters": {
+        "fieldToSplitOut": "rows",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "position": [
+        816,
+        144
+      ]
+    },
+    {
+      "id": "23cc7e9a-78e0-526e-8327-a5db9a90b6d9",
+      "name": "Select report columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "071d483f-1a5a-5dd5-8f9f-48037448ab44",
+              "name": "job",
+              "type": "string",
+              "value": "={{ String($json.rows.job) }}"
+            },
+            {
+              "id": "4e121fd7-4ead-596f-a9e6-9a380de67971",
+              "name": "family",
+              "type": "string",
+              "value": "={{ String($json.rows.family) }}"
+            },
+            {
+              "id": "f1f4c6c5-31fd-540e-9e4b-2fce20072c81",
+              "name": "begin",
+              "type": "string",
+              "value": "={{ String($json.rows.begin) }}"
+            },
+            {
+              "id": "78fd3d67-8f53-59d6-a569-ba0f4d023f8f",
+              "name": "setup",
+              "type": "string",
+              "value": "={{ String($json.rows.setup) }}"
+            },
+            {
+              "id": "7a225429-7e35-51cf-aaf9-13aa341c98a7",
+              "name": "finish",
+              "type": "string",
+              "value": "={{ String($json.rows.finish) }}"
+            },
+            {
+              "id": "7238c7c8-7942-5391-80e4-e64e67b5201a",
+              "name": "late",
+              "type": "string",
+              "value": "={{ String($json.rows.late) }}"
+            },
+            {
+              "id": "de8c5898-3538-5863-8ed7-e71f4961ce6d",
+              "name": "check",
+              "type": "string",
+              "value": "={{ String($json.rows.check) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1152,
+        144
+      ]
+    },
+    {
+      "id": "a433f9e9-8ad2-5f83-9af4-38207d4d5463",
+      "name": "Download review CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "production.csv",
+          "headerRow": true
+        }
+      },
+      "position": [
+        1408,
+        144
+      ]
+    },
+    {
+      "id": "b6cf3d34-efb3-5011-9c8d-990439ea28d6",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### How it works\nCheck a proposed production sequence against deadlines. For each job wait until release, set up, then process. The same family needs no setup.\n\n### Setup\n1. Execute once with synthetic data. Open **Download review CSV** to get the file.\n2. In your private copy, replace the example in **Paste authorized rows**. Use one machine, one start family and a fixed queue. All times are minutes from shift start. Include every family change.\n3. Run again and check each exception. Check overdue jobs before accepting the queue. No optimization, calendar breaks or parallel machines.\n\nLocal logic only. No account connection or purchases. Keep your exports and run history private.",
+        "width": 536,
+        "height": 884,
+        "color": 1
+      },
+      "position": [
+        -654,
+        -240
+      ]
+    },
+    {
+      "id": "649b2755-68c7-52e7-82d2-6d3b5e67d802",
+      "name": "Set the scope",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 1 · Match your columns\nUse one machine, one start family and a fixed queue. All times are minutes from shift start. Include every family change.",
+        "width": 512,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        -80,
+        -80
+      ]
+    },
+    {
+      "id": "00893b51-952b-57ff-be9d-51b60f6b8dee",
+      "name": "Check the routes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 2 · Check the decision\nFor each job wait until release, set up, then process. The same family needs no setup.",
+        "width": 536,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        480,
+        -80
+      ]
+    },
+    {
+      "id": "1635b0f2-819e-52cf-a5f7-bd2e968933b5",
+      "name": "Save your evidence",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 3 · Use the CSV\nCheck overdue jobs before accepting the queue. No optimization, calendar breaks or parallel machines.",
+        "width": 544,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        1072,
+        -80
+      ]
+    }
+  ],
+  "connections": {
+    "Run a private check": {
+      "main": [
+        [
+          {
+            "node": "Paste authorized rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste authorized rows": {
+      "main": [
+        [
+          {
+            "node": "Apply directional setup times",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply directional setup times": {
+      "main": [
+        [
+          {
+            "node": "Split review lines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split review lines": {
+      "main": [
+        [
+          {
+            "node": "Select report columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select report columns": {
+      "main": [
+        [
+          {
+            "node": "Download review CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

@@ -1,0 +1,5 @@
+﻿sku,count,qty,issue,batch
+A,1,0,ok,HOLD
+B,0,check,missing,HOLD
+C,2,check,duplicate / invalid,HOLD
+D,1,check,unexpected,HOLD

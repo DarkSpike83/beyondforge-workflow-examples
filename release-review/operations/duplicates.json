@@ -1,0 +1,252 @@
+{
+  "name": "Separate repeated bills from conflicting supplier references",
+  "active": false,
+  "nodes": [
+    {
+      "id": "cbecf54e-8968-504d-a358-6c7c09c05ac9",
+      "name": "Run a private check",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        144
+      ]
+    },
+    {
+      "id": "2c7aa2a2-882c-5294-b446-1715bce8fe9e",
+      "name": "Paste authorized rows",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"bills\": [\n    {\n      \"vendor\": \"N\",\n      \"ref\": \"001\",\n      \"currency\": \"USD\",\n      \"minor\": 500\n    },\n    {\n      \"vendor\": \"S\",\n      \"ref\": \"001\",\n      \"currency\": \"USD\",\n      \"minor\": 500\n    },\n    {\n      \"vendor\": \"N\",\n      \"ref\": \"001\",\n      \"currency\": \"USD\",\n      \"minor\": 400\n    },\n    {\n      \"vendor\": \"N\",\n      \"ref\": \"002\",\n      \"currency\": \"USD\",\n      \"minor\": 730\n    },\n    {\n      \"vendor\": \"N\",\n      \"ref\": \"002\",\n      \"currency\": \"USD\",\n      \"minor\": 730\n    }\n  ]\n}",
+        "options": {}
+      },
+      "position": [
+        240,
+        144
+      ]
+    },
+    {
+      "id": "92b20359-c2c7-5a56-84f7-7311296a75a4",
+      "name": "Group by vendor and reference",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const d=$input.first().json;\nfunction test(x,msg){if(!x)throw Error(msg)}\nfunction list(x){test(Array.isArray(x)&&x.length>0&&x.length<=2000,'Use 1 to 2000 rows in each list.');return x}\nfunction key(v){test(typeof v==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,49}$/.test(v),'Use text identifiers, 1 to 50 letters, digits, dots, dashes or underscores. Start with a letter or digit.');return v}\nfunction n(v,min=0,max=1000000){test(Number.isSafeInteger(v)&&v>=min&&v<=max,'Check the whole-number range in the guide.');return v}\nfunction cur(v){test(typeof v==='string'&&/^[A-Z]{3}$/.test(v),'Use a three-letter uppercase currency.');return v}\nfunction unique(a,col){const m=new Map();for(const obj of list(a)){const k=key(obj[col]);test(!m.has(k),'Duplicate '+col+' '+k);m.set(k,obj)}return m}\nconst rows=[];\n\nconst groups=new Map();\nlist(d.bills).forEach((b,i)=>{const k=key(b.vendor)+'/'+key(b.ref);if(!groups.has(k))groups.set(k,{vendor:b.vendor,ref:b.ref,lines:[],values:new Set()});const g=groups.get(k);g.lines.push(i+1);g.values.add(cur(b.currency)+' '+n(b.minor))});\nfor(const g of groups.values())rows.push({vendor:g.vendor,ref:g.ref,lines:g.lines.join(' / '),amounts:[...g.values].join(' / '),check:g.values.size>1?'conflict':g.lines.length>1?'repeat candidate':'single'});\n\nreturn [{json:{rows}}];"
+      },
+      "position": [
+        560,
+        144
+      ]
+    },
+    {
+      "id": "28f9941f-ddca-595e-8843-311a86accc85",
+      "name": "Split review lines",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "parameters": {
+        "fieldToSplitOut": "rows",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "position": [
+        816,
+        144
+      ]
+    },
+    {
+      "id": "c3fde22a-70f9-5bf5-85c6-591ccf1b480a",
+      "name": "Select report columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b63ab9eb-c98f-5159-afee-598e028c05fe",
+              "name": "vendor",
+              "type": "string",
+              "value": "={{ String($json.rows.vendor) }}"
+            },
+            {
+              "id": "41902a3a-7aa3-54e1-ae4a-a1c666437843",
+              "name": "ref",
+              "type": "string",
+              "value": "={{ String($json.rows.ref) }}"
+            },
+            {
+              "id": "8122844c-c5c8-56b9-92b2-f5c4050aedc5",
+              "name": "lines",
+              "type": "string",
+              "value": "={{ String($json.rows.lines) }}"
+            },
+            {
+              "id": "a8b86700-da48-58b6-9ec7-27d48c6cb9c2",
+              "name": "amounts",
+              "type": "string",
+              "value": "={{ String($json.rows.amounts) }}"
+            },
+            {
+              "id": "92d29e2b-9617-54f7-aea5-11d4f8eb8d91",
+              "name": "check",
+              "type": "string",
+              "value": "={{ String($json.rows.check) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1152,
+        144
+      ]
+    },
+    {
+      "id": "5fdab611-898d-504f-b5b6-8b65953b2717",
+      "name": "Download review CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "duplicates.csv",
+          "headerRow": true
+        }
+      },
+      "position": [
+        1408,
+        144
+      ]
+    },
+    {
+      "id": "608d22fb-c27c-5369-ad80-5227088d56cc",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### How it works\nSeparate repeated bills from conflicting supplier references. A reference is scoped to its vendor. A different amount or currency blocks a repeat classification.\n\n### Setup\n1. Execute once with synthetic data. Open **Download review CSV** to get the file.\n2. In your private copy, replace the example in **Paste authorized rows**. Use bill totals in minor units. Keep case and leading zeros.\n3. Run again and check each exception. Use row numbers to inspect the originals. Never delete or pay automatically.\n\nLocal logic only. No account connection or purchases. Keep your exports and run history private.",
+        "width": 536,
+        "height": 884,
+        "color": 1
+      },
+      "position": [
+        -654,
+        -240
+      ]
+    },
+    {
+      "id": "b42ee32a-385a-5eab-aca0-7e31f39c3c88",
+      "name": "Set the scope",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 1 · Match your columns\nUse bill totals in minor units. Keep case and leading zeros.",
+        "width": 512,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        -80,
+        -80
+      ]
+    },
+    {
+      "id": "3f91d4dc-8481-5cd3-b07e-19d4356194ef",
+      "name": "Check the routes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 2 · Check the decision\nA reference is scoped to its vendor. A different amount or currency blocks a repeat classification.",
+        "width": 536,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        480,
+        -80
+      ]
+    },
+    {
+      "id": "99951c75-7f1f-552d-bfe2-218db24ff79a",
+      "name": "Save your evidence",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 3 · Use the CSV\nUse row numbers to inspect the originals. Never delete or pay automatically.",
+        "width": 544,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        1072,
+        -80
+      ]
+    }
+  ],
+  "connections": {
+    "Run a private check": {
+      "main": [
+        [
+          {
+            "node": "Paste authorized rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste authorized rows": {
+      "main": [
+        [
+          {
+            "node": "Group by vendor and reference",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group by vendor and reference": {
+      "main": [
+        [
+          {
+            "node": "Split review lines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split review lines": {
+      "main": [
+        [
+          {
+            "node": "Select report columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select report columns": {
+      "main": [
+        [
+          {
+            "node": "Download review CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

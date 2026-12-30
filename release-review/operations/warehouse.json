@@ -1,0 +1,258 @@
+{
+  "name": "Estimate whether moving picking slots saves walking distance",
+  "active": false,
+  "nodes": [
+    {
+      "id": "b4a47373-1cfa-5e92-a3b2-0c1f4ed17ce1",
+      "name": "Run a private check",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        144
+      ]
+    },
+    {
+      "id": "a23d64b0-f726-5982-9454-6a768a7952fc",
+      "name": "Paste authorized rows",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"moves\": [\n    {\n      \"sku\": \"BX\",\n      \"current\": \"A\",\n      \"proposed\": \"B\",\n      \"picks\": 80,\n      \"oldM\": 35,\n      \"newM\": 10,\n      \"moveM\": 1700,\n      \"needed\": 2,\n      \"capacity\": 3\n    },\n    {\n      \"sku\": \"CY\",\n      \"current\": \"B\",\n      \"proposed\": \"A\",\n      \"picks\": 20,\n      \"oldM\": 10,\n      \"newM\": 35,\n      \"moveM\": 450,\n      \"needed\": 1,\n      \"capacity\": 2\n    }\n  ]\n}",
+        "options": {}
+      },
+      "position": [
+        240,
+        144
+      ]
+    },
+    {
+      "id": "71f9e169-6fe6-5e09-a907-1faaffebb218",
+      "name": "Check candidate slots and move break-even",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const d=$input.first().json;\nfunction test(x,msg){if(!x)throw Error(msg)}\nfunction list(x){test(Array.isArray(x)&&x.length>0&&x.length<=2000,'Use 1 to 2000 rows in each list.');return x}\nfunction key(v){test(typeof v==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,49}$/.test(v),'Use text identifiers, 1 to 50 letters, digits, dots, dashes or underscores. Start with a letter or digit.');return v}\nfunction n(v,min=0,max=1000000){test(Number.isSafeInteger(v)&&v>=min&&v<=max,'Check the whole-number range in the guide.');return v}\nfunction cur(v){test(typeof v==='string'&&/^[A-Z]{3}$/.test(v),'Use a three-letter uppercase currency.');return v}\nfunction unique(a,col){const m=new Map();for(const obj of list(a)){const k=key(obj[col]);test(!m.has(k),'Duplicate '+col+' '+k);m.set(k,obj)}return m}\nconst rows=[];\n\nconst items=unique(d.moves,'sku');unique(d.moves,'current');unique(d.moves,'proposed');let net=0,cost=0,bad=false;\nconst dist=new Map();\nfor(const [sku,x] of items){\n for(const [k,v] of [[x.current,n(x.oldM)],[x.proposed,n(x.newM)]]){test(!dist.has(k)||dist.get(k)===v,'Use a consistent distance for each slot.');dist.set(k,v)}\n const delta=n(x.picks)*(x.oldM-x.newM),fits=n(x.needed,1)<=n(x.capacity);net+=delta;cost+=n(x.moveM);bad=bad||!fits;\n rows.push({sku,proposed:x.proposed,weeklyMetresSaved:delta,fit:fits?'yes':'no'});\n}\nfor(const x of rows){x.planWeekly=net;x.planWeeks=bad?'blocked':net>0?Math.ceil(cost/net):'no saving'}\n\nreturn [{json:{rows}}];"
+      },
+      "position": [
+        560,
+        144
+      ]
+    },
+    {
+      "id": "dfd9b7df-76ef-5e5e-b66b-ce0036abe613",
+      "name": "Split review lines",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "parameters": {
+        "fieldToSplitOut": "rows",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "position": [
+        816,
+        144
+      ]
+    },
+    {
+      "id": "d814834d-fa50-59ea-8fbf-889cabf8577c",
+      "name": "Select report columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ff08e120-7d17-5564-9dee-84b4605cacd0",
+              "name": "sku",
+              "type": "string",
+              "value": "={{ String($json.rows.sku) }}"
+            },
+            {
+              "id": "49990bae-c3e6-51ae-8cc1-5df6017e347a",
+              "name": "proposed",
+              "type": "string",
+              "value": "={{ String($json.rows.proposed) }}"
+            },
+            {
+              "id": "efd594b2-4625-5e6b-a35e-61a2c90205e5",
+              "name": "weeklyMetresSaved",
+              "type": "string",
+              "value": "={{ String($json.rows.weeklyMetresSaved) }}"
+            },
+            {
+              "id": "c304c724-c692-569c-8397-0c56f7da2605",
+              "name": "fit",
+              "type": "string",
+              "value": "={{ String($json.rows.fit) }}"
+            },
+            {
+              "id": "2d8a2522-f550-5994-b50f-9965994dce8a",
+              "name": "planWeekly",
+              "type": "string",
+              "value": "={{ String($json.rows.planWeekly) }}"
+            },
+            {
+              "id": "fcf87408-c06c-5d75-b49e-4d6f55f93e99",
+              "name": "planWeeks",
+              "type": "string",
+              "value": "={{ String($json.rows.planWeeks) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1152,
+        144
+      ]
+    },
+    {
+      "id": "6853ff3c-2499-5900-854c-05f5ddf35841",
+      "name": "Download review CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "warehouse.csv",
+          "headerRow": true
+        }
+      },
+      "position": [
+        1408,
+        144
+      ]
+    },
+    {
+      "id": "4baea99d-c3a6-5429-b093-9598c60e8ff0",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### How it works\nEstimate whether moving picking slots saves walking distance. Reject slot collisions and capacity mismatches. Compare the whole proposal, including negative contributions.\n\n### Setup\n1. Execute once with synthetic data. Open **Download review CSV** to get the file.\n2. In your private copy, replace the example in **Paste authorized rows**. Use one SKU per slot. Enter round-trip metres per pick, picks per week and one-time move effort in equivalent metres.\n3. Run again and check each exception. Confirm access, lifting rules and safe sequencing separately. No stock is moved.\n\nLocal logic only. No account connection or purchases. Keep your exports and run history private.",
+        "width": 536,
+        "height": 884,
+        "color": 1
+      },
+      "position": [
+        -654,
+        -240
+      ]
+    },
+    {
+      "id": "48213047-2281-575d-8cbe-ae58616fbf58",
+      "name": "Set the scope",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 1 · Match your columns\nUse one SKU per slot. Enter round-trip metres per pick, picks per week and one-time move effort in equivalent metres.",
+        "width": 512,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        -80,
+        -80
+      ]
+    },
+    {
+      "id": "969a3be4-25ab-5bc7-96f4-4a5d3572382d",
+      "name": "Check the routes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 2 · Check the decision\nReject slot collisions and capacity mismatches. Compare the whole proposal, including negative contributions.",
+        "width": 536,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        480,
+        -80
+      ]
+    },
+    {
+      "id": "b73f9251-0065-5b84-8e65-c227f0d66e85",
+      "name": "Save your evidence",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 3 · Use the CSV\nConfirm access, lifting rules and safe sequencing separately. No stock is moved.",
+        "width": 544,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        1072,
+        -80
+      ]
+    }
+  ],
+  "connections": {
+    "Run a private check": {
+      "main": [
+        [
+          {
+            "node": "Paste authorized rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste authorized rows": {
+      "main": [
+        [
+          {
+            "node": "Check candidate slots and move break-even",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check candidate slots and move break-even": {
+      "main": [
+        [
+          {
+            "node": "Split review lines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split review lines": {
+      "main": [
+        [
+          {
+            "node": "Select report columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select report columns": {
+      "main": [
+        [
+          {
+            "node": "Download review CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

@@ -1,5 +1,7 @@
 # BeyondForge Apify workflow examples for Python and n8n
 
+> **Six pages load. One shopper gets the wrong product.** [Download the free kit](Release-review.zip) and open **Shop.html** to follow a redirect regression across three releases in English or Italian. For supplier costs, duplicate bills, stock checks and operations, [prepare a private n8n workflow from CSVs](release-review/operations/README.md) with **operations/Setup.html**.
+
 > **Start with your own crawl exports.** [Prepare a private n8n workflow from CSVs](release-review/README.md) or [check redirects in your release pipeline](https://github.com/DarkSpike83/beyondforge-redirect-review/releases/tag/v1.0.0). Explore four worked examples for purchasing, pricing, printing and scheduling in the [offline kit](Release-review.zip).
 
 > **Planning a site move?** [Find redirects that return 200 on the wrong page](decision-checks/migration/README.md) with a free n8n workflow. [Review three planning decisions](decision-checks/operations/README.md), [check a delivery](decision-checks/README.md) or [inspect 21 integrations in Postman](https://www.postman.com/postme-263583-xs-team/beyondforge-public-workflow-examples/collection/mrrnv7n/beyondforge-check-21-apify-integrations-before-a-run).
