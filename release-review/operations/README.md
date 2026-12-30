@@ -1,4 +1,4 @@
-# Six checks for a weekly operations review
+# Ten checks for a weekly operations review
 
 **Use your own CSVs without editing a workflow.** Extract the [offline kit](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/Release-review.zip) and open **operations/Setup.html** in a browser. Choose a decision. Start with the sample. Then replace all lists using your own authorized exports. Create a separate workflow per check. No add-on, external connection or report fee is required. Hosting and execution costs on your installation may apply.
 
@@ -73,6 +73,51 @@ Use positive space requirements. Map the complete set of affected slots. The exa
 
 [Import sample](warehouse.json) · [Expected review](warehouse.csv)
 
+
+## Compare full pack costs before choosing a supplier
+
+Enter one SKU and currency per decision. Give one quote per vendor in minor units. Keep shipping fixed for that order. Round demand up to full packs, respect minimum packs and include shipping. Compare only in-stock quotes. Use the lowest feasible outlay as a shortlist. Check dates, duties and supplier eligibility separately.
+
+Oak quotes 90 cents per unit against Elm at 95. The pack minimum makes Oak 1,550 cents more expensive for 25 units. Fir lacks stock.
+
+- **quotes** · sku, vendor, currency, needed, pack, minimum, available, minor, shipping
+
+[Example workflow](minorder.json) · [Expected review](minorder.csv)
+
+
+## Explain a marketplace price alert with shipping and seller evidence
+
+Enter one observation per SKU and period in minor units. Keep pack size and destination constant. Compare only the same seller and currency. Check whether shipping reverses an apparent saving. Use two authorized exports. Missing rows need review. No automatic repricing or live requests.
+
+A 50-cent price cut plus 80 cents of extra shipping costs 30 cents more. The second offer changed seller.
+
+- **before** · sku, vendor, currency, minor, shipping
+- **after** · sku, vendor, currency, minor, shipping
+
+[Example workflow](delivered.json) · [Expected review](delivered.csv)
+
+
+## Check a label print run against the approved overrun allowance
+
+Enter one row per artwork. Use identical sheets and labels per sheet within a row. Subtract rejected labels before checking quantity. Round minimum rerun sheets up and flag overs. Assumes a clean rerun. Check spoilage and approval before printing. No order is placed.
+
+A shortfall of 13 at ten labels per sheet takes two sheets. Three labels would exceed the approved excess.
+
+- **runs** · sku, needed, over, sheets, perSheet, rejects
+
+[Example workflow](overrun.json) · [Expected review](overrun.csv)
+
+
+## Check moved matches for pitch and team conflicts
+
+Include unchanged fixtures as well as moved matches. Give minutes from one common start. Use distinct team and pitch codes. Compare half-open match intervals for pitch conflicts and require rest between games for either team. Review both sides of any collision. Use the same rest minutes throughout. No calendar changes.
+
+M1 overlaps M3 on the same pitch and leaves team A five minutes short before M2. Each row gives one conflicting match ID.
+
+- **games** · ref, home, away, venue, start, duration, rest
+
+[Example workflow](fixture.json) · [Expected review](fixture.csv)
+
 ## When to move to a hosted report
 
 For a larger job, check the supported input, paid plan, budget and output on the product page first. Supply a separate input there. The options below are independent of these offline workflows. Platform costs can also apply.
@@ -81,4 +126,4 @@ For a larger job, check the supported input, paid plan, budget and output on the
 - [Dataset Duplicate Review](https://apify.com/beyondforge/dataset-duplicate-review) · USD 0.99 per review.
 - [Dataset Quality Gate](https://apify.com/beyondforge/dataset-quality-gate-for-csv-and-json) · USD 0.39 per report.
 
-The rental, production and warehouse checks are standalone tools. No hosted service is offered for them here.
+The seven checks for rentals, production, picking, quotes, delivered prices, labels and fixtures are standalone tools. No hosted service is offered for them here.

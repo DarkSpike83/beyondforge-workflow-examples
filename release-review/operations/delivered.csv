@@ -1,0 +1,3 @@
+﻿sku,currency,item,freight,total,reason
+A,USD,-50,80,30,shipping reversal
+B,USD,na,na,na,seller

@@ -1,0 +1,3 @@
+url,status,location
+https://old.example/store/17,301,https://shop.example/19
+https://shop.example/19,200,

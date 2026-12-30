@@ -1,0 +1,4 @@
+﻿sku,vendor,currency,packs,spare,amount,decision,overLow
+001,Oak,EUR,5,25,4500,eligible,1550
+001,Elm,EUR,5,5,2950,lowest,0
+001,Fir,EUR,5,0,1000,short,na

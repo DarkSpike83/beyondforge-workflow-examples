@@ -1,0 +1,258 @@
+{
+  "name": "Explain a marketplace price alert with shipping and seller evidence",
+  "active": false,
+  "nodes": [
+    {
+      "id": "8fbda3cc-9704-523b-b095-260717d1f63e",
+      "name": "Run a private check",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        144
+      ]
+    },
+    {
+      "id": "be275db7-bbf8-54e1-af71-d09907fa2af8",
+      "name": "Paste authorized rows",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"before\": [\n    {\n      \"sku\": \"A\",\n      \"vendor\": \"Oak\",\n      \"currency\": \"USD\",\n      \"minor\": 800,\n      \"shipping\": 100\n    },\n    {\n      \"sku\": \"B\",\n      \"vendor\": \"Bee\",\n      \"currency\": \"USD\",\n      \"minor\": 60,\n      \"shipping\": 0\n    }\n  ],\n  \"after\": [\n    {\n      \"sku\": \"A\",\n      \"vendor\": \"Oak\",\n      \"currency\": \"USD\",\n      \"minor\": 750,\n      \"shipping\": 180\n    },\n    {\n      \"sku\": \"B\",\n      \"vendor\": \"Oak\",\n      \"currency\": \"USD\",\n      \"minor\": 60,\n      \"shipping\": 0\n    }\n  ]\n}",
+        "options": {}
+      },
+      "position": [
+        240,
+        144
+      ]
+    },
+    {
+      "id": "35f6b3e2-b26d-532b-9ba9-fed4d7294961",
+      "name": "Separate price, freight and seller switches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const d=$input.first().json;\nfunction test(x,msg){if(!x)throw Error(msg)}\nfunction list(x){test(Array.isArray(x)&&x.length>0&&x.length<=2000,'Use 1 to 2000 rows in each list.');return x}\nfunction key(v){test(typeof v==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,49}$/.test(v),'Use text identifiers, 1 to 50 letters, digits, dots, dashes or underscores. Start with a letter or digit.');return v}\nfunction n(v,min=0,max=1000000){test(Number.isSafeInteger(v)&&v>=min&&v<=max,'Check the whole-number range in the guide.');return v}\nfunction cur(v){test(typeof v==='string'&&/^[A-Z]{3}$/.test(v),'Use a three-letter uppercase currency.');return v}\nfunction unique(a,col){const m=new Map();for(const obj of list(a)){const k=key(obj[col]);test(!m.has(k),'Duplicate '+col+' '+k);m.set(k,obj)}return m}\nconst rows=[];\n\nfunction offers(a){const m=unique(a,'sku');for(const x of m.values()){key(x.vendor);cur(x.currency);n(x.minor);n(x.shipping)}return m}\nconst left=offers(d.before),right=offers(d.after);\nfor(const sku of new Set([...left.keys(),...right.keys()])){\n const a=left.get(sku),b=right.get(sku);\n let item='na',freight='na',total='na',reason='missing';\n if(a&&b){\n  if(a.currency!==b.currency)reason='currency';\n  else if(a.vendor!==b.vendor)reason='seller';\n  else{item=b.minor-a.minor;freight=b.shipping-a.shipping;total=item+freight;\n    reason=item<0&&total>0?'shipping reversal':total>0?'higher':total<0?'lower':'flat'}\n }\n rows.push({sku,currency:(b||a).currency,item,freight,total,reason})\n}\nreturn [{json:{rows}}];"
+      },
+      "position": [
+        560,
+        144
+      ]
+    },
+    {
+      "id": "37948954-618f-52cf-b16e-4c790ba0357b",
+      "name": "Split review lines",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "parameters": {
+        "fieldToSplitOut": "rows",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "position": [
+        816,
+        144
+      ]
+    },
+    {
+      "id": "6e0f5383-9635-5022-970c-aca21124fa59",
+      "name": "Select report columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "523e3717-9899-59d3-b381-4ca15913b6cb",
+              "name": "sku",
+              "type": "string",
+              "value": "={{ String($json.rows.sku) }}"
+            },
+            {
+              "id": "2f9a0ca7-8853-5e8a-a060-f9a2a0ca9162",
+              "name": "currency",
+              "type": "string",
+              "value": "={{ String($json.rows.currency) }}"
+            },
+            {
+              "id": "2db697b9-267b-532f-8488-6ed357ae2d03",
+              "name": "item",
+              "type": "string",
+              "value": "={{ String($json.rows.item) }}"
+            },
+            {
+              "id": "001be245-5da2-5561-a8d5-aa78bb03df83",
+              "name": "freight",
+              "type": "string",
+              "value": "={{ String($json.rows.freight) }}"
+            },
+            {
+              "id": "e9ae3d48-356d-5c08-89cf-fc7739af7b8f",
+              "name": "total",
+              "type": "string",
+              "value": "={{ String($json.rows.total) }}"
+            },
+            {
+              "id": "fa075f7e-5adc-5c16-beec-afbc214701d6",
+              "name": "reason",
+              "type": "string",
+              "value": "={{ String($json.rows.reason) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1152,
+        144
+      ]
+    },
+    {
+      "id": "7184e497-3255-55c5-9655-adb694647fd0",
+      "name": "Download review CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "delivered.csv",
+          "headerRow": true
+        }
+      },
+      "position": [
+        1408,
+        144
+      ]
+    },
+    {
+      "id": "736c40d9-0a96-59b7-9cdd-33a82f60c044",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### How it works\nExplain a marketplace price alert with shipping and seller evidence. Compare only the same seller and currency. Check whether shipping reverses an apparent saving.\n\n### Setup\n1. Execute once with synthetic data. Open **Download review CSV** to get the file.\n2. In your private copy, replace the example in **Paste authorized rows**. Enter one observation per SKU and period in minor units. Keep pack size and destination constant.\n3. Run again and check each exception. Use two authorized exports. Missing rows need review. No automatic repricing or live requests.\n\nLocal logic only. No account connection or purchases. Keep your exports and run history private.",
+        "width": 536,
+        "height": 884,
+        "color": 1
+      },
+      "position": [
+        -654,
+        -240
+      ]
+    },
+    {
+      "id": "27444764-eb56-5706-a545-87455433c3e6",
+      "name": "Set the scope",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 1 · Match your columns\nEnter one observation per SKU and period in minor units. Keep pack size and destination constant.",
+        "width": 512,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        -80,
+        -80
+      ]
+    },
+    {
+      "id": "4ebfa151-8e7e-56f5-9289-e7925a0b2cc7",
+      "name": "Check the routes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 2 · Check the decision\nCompare only the same seller and currency. Check whether shipping reverses an apparent saving.",
+        "width": 536,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        480,
+        -80
+      ]
+    },
+    {
+      "id": "a2ff31b8-9cac-5bc4-a624-bfba89ffd8a1",
+      "name": "Save your evidence",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 3 · Use the CSV\nUse two authorized exports. Missing rows need review. No automatic repricing or live requests.",
+        "width": 544,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        1072,
+        -80
+      ]
+    }
+  ],
+  "connections": {
+    "Run a private check": {
+      "main": [
+        [
+          {
+            "node": "Paste authorized rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste authorized rows": {
+      "main": [
+        [
+          {
+            "node": "Separate price, freight and seller switches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separate price, freight and seller switches": {
+      "main": [
+        [
+          {
+            "node": "Split review lines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split review lines": {
+      "main": [
+        [
+          {
+            "node": "Select report columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select report columns": {
+      "main": [
+        [
+          {
+            "node": "Download review CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

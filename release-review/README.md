@@ -8,7 +8,15 @@
 
 Open **Shop.html** in the extracted kit. Six responses are successful in every scan. A shopper looking for a blue mug sees a red one. After the fix, a desk leads to a chair instead. The last scan clears both. Switch between English and Italian, download the synthetic files and reproduce each decision in **Prepare.html**. The first run uses no previous crawl.
 
-For weekly supplier, invoice, stock, rental, production or picking checks, see [six local n8n workflows](operations/README.md). Open **operations/Setup.html** to prepare a private copy without editing JSON.
+For weekly supplier, invoice, stock, rental, production or picking checks, see [ten local n8n workflows](operations/README.md). Open **operations/Setup.html** to prepare a private copy without editing JSON.
+
+## The wrong page changed. Can you tell which one?
+
+Suppose the approved product is 17. Last time the redirect opened product 18. Now it opens 19. Both pages work. Open **Prepare.html**, load the map and both snapshots, check the preview and choose **Get detailed n8n workflow**. Import into a new private workflow, run once and save the checklist. Compare **previousLastObserved** with **lastObserved**. The **targetChange** column says **different wrong target**. If both ended on 19, it says **same wrong target**. To reproduce it, use the three CSV files in **samples/routes** with scan-19 as current. Replace scan-18 with scan-19 for the repeat case.
+
+A **new wrong target** previously matched. A **fixed target** now matches. **Same correct target** means two matches. **Insufficient evidence** means at least one crawl lacked a confirmed final HTTP 200 page. The last observed address can be an intermediate stop. A loop, extra hop or temporary redirect can still block release. Always check **decision** and **current**. No previous export? Use the same buttons for a baseline.
+
+The standard workflow keeps all ten original columns. The detailed workflow adds two at the end. Both run locally on saved data in your own n8n installation. For a hosted mapping audit, follow the separate product instructions below. The extra columns belong to the offline workflow.
 
 ## Start with a rehearsal
 

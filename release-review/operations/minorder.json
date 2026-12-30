@@ -1,0 +1,270 @@
+{
+  "name": "Compare full pack costs before choosing a supplier",
+  "active": false,
+  "nodes": [
+    {
+      "id": "286145bb-ae2b-5bb8-83d2-d81c9cf6ecbc",
+      "name": "Run a private check",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        144
+      ]
+    },
+    {
+      "id": "7ec7aa3f-dfe6-53b7-aa33-ad9ad1a79f2f",
+      "name": "Paste authorized rows",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"quotes\": [\n    {\n      \"sku\": \"001\",\n      \"vendor\": \"Oak\",\n      \"currency\": \"EUR\",\n      \"needed\": 25,\n      \"pack\": 10,\n      \"minimum\": 5,\n      \"available\": 8,\n      \"minor\": 900,\n      \"shipping\": 0\n    },\n    {\n      \"sku\": \"001\",\n      \"vendor\": \"Elm\",\n      \"currency\": \"EUR\",\n      \"needed\": 25,\n      \"pack\": 6,\n      \"minimum\": 0,\n      \"available\": 9,\n      \"minor\": 570,\n      \"shipping\": 100\n    },\n    {\n      \"sku\": \"001\",\n      \"vendor\": \"Fir\",\n      \"currency\": \"EUR\",\n      \"needed\": 25,\n      \"pack\": 5,\n      \"minimum\": 1,\n      \"available\": 3,\n      \"minor\": 200,\n      \"shipping\": 0\n    }\n  ]\n}",
+        "options": {}
+      },
+      "position": [
+        240,
+        144
+      ]
+    },
+    {
+      "id": "35650dce-0944-54d6-a0af-c4d3286bd7d4",
+      "name": "Calculate purchase commitments",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const d=$input.first().json;\nfunction test(x,msg){if(!x)throw Error(msg)}\nfunction list(x){test(Array.isArray(x)&&x.length>0&&x.length<=2000,'Use 1 to 2000 rows in each list.');return x}\nfunction key(v){test(typeof v==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,49}$/.test(v),'Use text identifiers, 1 to 50 letters, digits, dots, dashes or underscores. Start with a letter or digit.');return v}\nfunction n(v,min=0,max=1000000){test(Number.isSafeInteger(v)&&v>=min&&v<=max,'Check the whole-number range in the guide.');return v}\nfunction cur(v){test(typeof v==='string'&&/^[A-Z]{3}$/.test(v),'Use a three-letter uppercase currency.');return v}\nfunction unique(a,col){const m=new Map();for(const obj of list(a)){const k=key(obj[col]);test(!m.has(k),'Duplicate '+col+' '+k);m.set(k,obj)}return m}\nconst rows=[];\n\nconst vendors=unique(d.quotes,'vendor'),first=d.quotes[0];let best=Infinity;\nfor(const [vendor,x] of vendors){\n const sku=key(x.sku),currency=cur(x.currency),need=n(x.needed,1);\n test(sku===first.sku&&currency===first.currency&&need===first.needed,'Compare one item, quantity and currency per file.');\n const packs=Math.max(n(x.minimum),Math.ceil(need/n(x.pack,1))),spare=packs*x.pack-need,amount=packs*n(x.minor)+n(x.shipping);\n const fits=packs<=n(x.available);if(fits)best=Math.min(best,amount);\n rows.push({sku,vendor,currency,packs,spare,amount,decision:fits?'eligible':'short'});\n}\nfor(const x of rows){x.overLow=x.decision==='short'?'na':x.amount-best;if(x.overLow===0)x.decision='lowest'}\n\nreturn [{json:{rows}}];"
+      },
+      "position": [
+        560,
+        144
+      ]
+    },
+    {
+      "id": "fa74e804-d47e-5091-a9f0-927da5a5dd88",
+      "name": "Split review lines",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "parameters": {
+        "fieldToSplitOut": "rows",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "position": [
+        816,
+        144
+      ]
+    },
+    {
+      "id": "9662aa38-3559-5645-9084-06de188ac19b",
+      "name": "Select report columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "04083241-cad2-5a25-a3b9-d7a324f69715",
+              "name": "sku",
+              "type": "string",
+              "value": "={{ String($json.rows.sku) }}"
+            },
+            {
+              "id": "c4b69327-cd91-5703-b645-046eab5ef6e7",
+              "name": "vendor",
+              "type": "string",
+              "value": "={{ String($json.rows.vendor) }}"
+            },
+            {
+              "id": "49aeaf5c-864a-52cc-94cb-c1bd476da351",
+              "name": "currency",
+              "type": "string",
+              "value": "={{ String($json.rows.currency) }}"
+            },
+            {
+              "id": "dfa1c3da-781d-5b0f-95e4-b33f24659404",
+              "name": "packs",
+              "type": "string",
+              "value": "={{ String($json.rows.packs) }}"
+            },
+            {
+              "id": "d551b4f5-f9ce-570a-aa55-6a01b7cb14b3",
+              "name": "spare",
+              "type": "string",
+              "value": "={{ String($json.rows.spare) }}"
+            },
+            {
+              "id": "ef2e55ca-9819-583f-a1bf-515ee96ba342",
+              "name": "amount",
+              "type": "string",
+              "value": "={{ String($json.rows.amount) }}"
+            },
+            {
+              "id": "a722a0b3-ed07-5d35-8238-15c1af639ab4",
+              "name": "decision",
+              "type": "string",
+              "value": "={{ String($json.rows.decision) }}"
+            },
+            {
+              "id": "a0745f11-9898-54a2-bf3a-da83172f1f17",
+              "name": "overLow",
+              "type": "string",
+              "value": "={{ String($json.rows.overLow) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1152,
+        144
+      ]
+    },
+    {
+      "id": "a6b49196-f027-564f-9d41-d73ce41f5bc1",
+      "name": "Download review CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "minorder.csv",
+          "headerRow": true
+        }
+      },
+      "position": [
+        1408,
+        144
+      ]
+    },
+    {
+      "id": "85f414da-8041-552a-b06f-93693fc244a7",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### How it works\nCompare full pack costs before choosing a supplier. Round demand up to full packs, respect minimum packs and include shipping. Compare only in-stock quotes.\n\n### Setup\n1. Execute once with synthetic data. Open **Download review CSV** to get the file.\n2. In your private copy, replace the example in **Paste authorized rows**. Enter one SKU and currency per decision. Give one quote per vendor in minor units. Keep shipping fixed for that order.\n3. Run again and check each exception. Use the lowest feasible outlay as a shortlist. Check dates, duties and supplier eligibility separately.\n\nLocal logic only. No account connection or purchases. Keep your exports and run history private.",
+        "width": 536,
+        "height": 884,
+        "color": 1
+      },
+      "position": [
+        -654,
+        -240
+      ]
+    },
+    {
+      "id": "fee715c5-c1d1-5f3b-9ca5-d031313308a2",
+      "name": "Set the scope",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 1 · Match your columns\nEnter one SKU and currency per decision. Give one quote per vendor in minor units. Keep shipping fixed for that order.",
+        "width": 512,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        -80,
+        -80
+      ]
+    },
+    {
+      "id": "4f7a34a0-a0ce-5811-afaf-d58377043d73",
+      "name": "Check the routes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 2 · Check the decision\nRound demand up to full packs, respect minimum packs and include shipping. Compare only in-stock quotes.",
+        "width": 536,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        480,
+        -80
+      ]
+    },
+    {
+      "id": "24db8b6a-1290-5ad1-b187-1867755b7619",
+      "name": "Save your evidence",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 3 · Use the CSV\nUse the lowest feasible outlay as a shortlist. Check dates, duties and supplier eligibility separately.",
+        "width": 544,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        1072,
+        -80
+      ]
+    }
+  ],
+  "connections": {
+    "Run a private check": {
+      "main": [
+        [
+          {
+            "node": "Paste authorized rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste authorized rows": {
+      "main": [
+        [
+          {
+            "node": "Calculate purchase commitments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate purchase commitments": {
+      "main": [
+        [
+          {
+            "node": "Split review lines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split review lines": {
+      "main": [
+        [
+          {
+            "node": "Select report columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select report columns": {
+      "main": [
+        [
+          {
+            "node": "Download review CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

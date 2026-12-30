@@ -1,0 +1,252 @@
+{
+  "name": "Check moved matches for pitch and team conflicts",
+  "active": false,
+  "nodes": [
+    {
+      "id": "17ec8577-fc97-56ae-98e6-22d7196674f5",
+      "name": "Run a private check",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        144
+      ]
+    },
+    {
+      "id": "6efa095f-3ce0-5e46-9ac1-a3cefe7d755f",
+      "name": "Paste authorized rows",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"games\": [\n    {\n      \"ref\": \"M1\",\n      \"home\": \"A\",\n      \"away\": \"B\",\n      \"venue\": \"Hall\",\n      \"start\": 0,\n      \"duration\": 30,\n      \"rest\": 10\n    },\n    {\n      \"ref\": \"M2\",\n      \"home\": \"A\",\n      \"away\": \"C\",\n      \"venue\": \"Park\",\n      \"start\": 35,\n      \"duration\": 30,\n      \"rest\": 10\n    },\n    {\n      \"ref\": \"M3\",\n      \"home\": \"E\",\n      \"away\": \"F\",\n      \"venue\": \"Hall\",\n      \"start\": 25,\n      \"duration\": 30,\n      \"rest\": 10\n    }\n  ]\n}",
+        "options": {}
+      },
+      "position": [
+        240,
+        144
+      ]
+    },
+    {
+      "id": "dd6b6329-f7ed-563e-9f49-9db49a88ee57",
+      "name": "Compare reserved time intervals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const d=$input.first().json;\nfunction test(x,msg){if(!x)throw Error(msg)}\nfunction list(x){test(Array.isArray(x)&&x.length>0&&x.length<=2000,'Use 1 to 2000 rows in each list.');return x}\nfunction key(v){test(typeof v==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,49}$/.test(v),'Use text identifiers, 1 to 50 letters, digits, dots, dashes or underscores. Start with a letter or digit.');return v}\nfunction n(v,min=0,max=1000000){test(Number.isSafeInteger(v)&&v>=min&&v<=max,'Check the whole-number range in the guide.');return v}\nfunction cur(v){test(typeof v==='string'&&/^[A-Z]{3}$/.test(v),'Use a three-letter uppercase currency.');return v}\nfunction unique(a,col){const m=new Map();for(const obj of list(a)){const k=key(obj[col]);test(!m.has(k),'Duplicate '+col+' '+k);m.set(k,obj)}return m}\nconst rows=[];\n\nconst matches=unique(d.games,'ref');\nfor(const [ref,x] of matches){\n test(key(x.home)!==key(x.away),'Use two different teams.');key(x.venue);n(x.start);n(x.duration,1);n(x.rest);test(x.rest===d.games[0].rest,'Use a single rest policy.');\n}\nfor(const [ref,x] of matches){\n let pitch=0,team=0,example='none';\n for(const [code,y]of matches){\n  if(ref===code)continue;\n  const gap=Math.max(x.start,y.start)-Math.min(x.start+x.duration,y.start+y.duration);\n  const a=gap<0&&x.venue===y.venue,b=gap<x.rest&&(x.home===y.home||x.home===y.away||x.away===y.home||x.away===y.away);\n  if(a)pitch++;if(b)team++;if(a||b)example=code;\n }\n rows.push({ref,pitch,team,example,decision:pitch||team?'reschedule':'clear'});\n}\nreturn [{json:{rows}}];"
+      },
+      "position": [
+        560,
+        144
+      ]
+    },
+    {
+      "id": "f10fcdf8-fbaa-55ae-bf8c-e8598cc53600",
+      "name": "Split review lines",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "parameters": {
+        "fieldToSplitOut": "rows",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "position": [
+        816,
+        144
+      ]
+    },
+    {
+      "id": "0b990fff-5027-562d-91c7-16d37233379d",
+      "name": "Select report columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d4b9477f-b51e-54e6-a0f1-4987ba0fc1e5",
+              "name": "ref",
+              "type": "string",
+              "value": "={{ String($json.rows.ref) }}"
+            },
+            {
+              "id": "990cbab7-8190-5ff9-9995-ac8a520f6c33",
+              "name": "pitch",
+              "type": "string",
+              "value": "={{ String($json.rows.pitch) }}"
+            },
+            {
+              "id": "b120f27e-897e-560c-8cd5-fc1a6597856a",
+              "name": "team",
+              "type": "string",
+              "value": "={{ String($json.rows.team) }}"
+            },
+            {
+              "id": "3ead8a79-7d6b-5b01-810f-d592c02ad30d",
+              "name": "example",
+              "type": "string",
+              "value": "={{ String($json.rows.example) }}"
+            },
+            {
+              "id": "ed3338f0-3554-5f66-988d-2c7e7949b077",
+              "name": "decision",
+              "type": "string",
+              "value": "={{ String($json.rows.decision) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1152,
+        144
+      ]
+    },
+    {
+      "id": "0f416b33-0014-5bda-9d51-bd0b649e34db",
+      "name": "Download review CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "fixture.csv",
+          "headerRow": true
+        }
+      },
+      "position": [
+        1408,
+        144
+      ]
+    },
+    {
+      "id": "d9dd980b-80ce-5698-bb48-729fc3c7e6ef",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "### How it works\nCheck moved matches for pitch and team conflicts. Compare half-open match intervals for pitch conflicts and require rest between games for either team.\n\n### Setup\n1. Execute once with synthetic data. Open **Download review CSV** to get the file.\n2. In your private copy, replace the example in **Paste authorized rows**. Include unchanged fixtures as well as moved matches. Give minutes from one common start. Use distinct team and pitch codes.\n3. Run again and check each exception. Review both sides of any collision. Use the same rest minutes throughout. No calendar changes.\n\nLocal logic only. No account connection or purchases. Keep your exports and run history private.",
+        "width": 536,
+        "height": 884,
+        "color": 1
+      },
+      "position": [
+        -654,
+        -240
+      ]
+    },
+    {
+      "id": "88ad50de-b204-576f-88b5-88d87a6264d2",
+      "name": "Set the scope",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 1 · Match your columns\nInclude unchanged fixtures as well as moved matches. Give minutes from one common start. Use distinct team and pitch codes.",
+        "width": 512,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        -80,
+        -80
+      ]
+    },
+    {
+      "id": "888a5f99-31bc-53bb-9d70-e07f780c1556",
+      "name": "Check the routes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 2 · Check the decision\nCompare half-open match intervals for pitch conflicts and require rest between games for either team.",
+        "width": 536,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        480,
+        -80
+      ]
+    },
+    {
+      "id": "4564e56b-2b79-55d7-9d17-d2b1b61a5949",
+      "name": "Save your evidence",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## 3 · Use the CSV\nReview both sides of any collision. Use the same rest minutes throughout. No calendar changes.",
+        "width": 544,
+        "height": 448,
+        "color": 7
+      },
+      "position": [
+        1072,
+        -80
+      ]
+    }
+  ],
+  "connections": {
+    "Run a private check": {
+      "main": [
+        [
+          {
+            "node": "Paste authorized rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste authorized rows": {
+      "main": [
+        [
+          {
+            "node": "Compare reserved time intervals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare reserved time intervals": {
+      "main": [
+        [
+          {
+            "node": "Split review lines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split review lines": {
+      "main": [
+        [
+          {
+            "node": "Select report columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select report columns": {
+      "main": [
+        [
+          {
+            "node": "Download review CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}
