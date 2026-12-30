@@ -1,0 +1,23 @@
+{
+  "rows": 32,
+  "useful": 16,
+  "issues": 0,
+  "sha256": "ef5e90de2331a217475351bfe6b8b4e7c586d48ce1b0f09252d30031333b92ec",
+  "reviewSha256": "2e77138ae9730c40fbeee5a8e887a9f07f54b8a34524a208ea8fc98cb57d1a5a",
+  "inputSha256": "470b33d90e3c22215599d13ab11d4be92c4f21962b8c175739373ec428b4ceb2",
+  "example": "pricing",
+  "kind": "synthetic-decision-v1",
+  "resultCount": 16,
+  "inputs": {
+    "before.csv": "4099acc6ac18bee521801cf2ca353b0efe884231474bb711e22cfcda00b85003",
+    "after.csv": "7bc33bf9628e699bab78b9bd22e07f42bb5b990dfade82c261274075207cde35"
+  },
+  "settings": {
+    "beforeAt": "2026-03-01T09:00:00Z",
+    "afterAt": "2026-03-08T09:00:00Z",
+    "alertPct": 10,
+    "beforeComplete": true,
+    "afterComplete": true,
+    "sameScopeConfirmed": true
+  }
+}

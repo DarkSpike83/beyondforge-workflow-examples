@@ -1,0 +1,16 @@
+{
+  "rows": 36,
+  "useful": 12,
+  "issues": 0,
+  "sha256": "283c25bbd0c3a5d5be499321bf1301140ef4e5d278f2250a4d76ed6aec4591ac",
+  "reviewSha256": "75fadad91d60951e28b4ba719007ebc99e34fe64b89518a8df86c4f2af122964",
+  "inputSha256": "79b9da470b1306c33e094792548f576a190ec36edca39c946fb18d020b991605",
+  "example": "quotes",
+  "kind": "synthetic-decision-v1",
+  "resultCount": 12,
+  "inputs": {
+    "items.csv": "324754db8157ab35b634ff784eb949b1809c573440b0d51cec3f2037fccf52c0",
+    "offers.csv": "6b2606c03d852e8c57ad3bd98a492899d97801d47dee4fcf7b29e20e41e15454"
+  },
+  "settings": {}
+}

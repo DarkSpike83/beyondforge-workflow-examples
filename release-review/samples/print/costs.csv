@@ -1,0 +1,6 @@
+batch,lanes,setupCost,repeatCost,extraCost,currency
+Material-1,8,80,0.05,0.01,USD
+Material-2,8,80,0.05,0.01,USD
+Material-3,8,80,0.05,0.01,USD
+Material-4,8,80,0.05,0.01,USD
+Material-5,8,80,0.05,0.01,USD

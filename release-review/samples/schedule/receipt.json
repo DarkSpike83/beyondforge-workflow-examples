@@ -1,0 +1,19 @@
+{
+  "rows": 30,
+  "useful": 6,
+  "issues": 0,
+  "sha256": "c8e1fc684d07feecb6c191c536fe3191293f2ee422c8109d2e9c260928fefa24",
+  "reviewSha256": "69ba6953869710e43ddb89c0599af700c3b0a2842dcfea425c988b7a4b8a0512",
+  "inputSha256": "232354637031a026220b38da181ee343a2f352c18df8f4b56f936df5acaf6a19",
+  "example": "schedule",
+  "kind": "synthetic-decision-v1",
+  "resultCount": 12,
+  "inputs": {
+    "games.csv": "944ae78b3f321a293b991fdb591e76026247c6b3323162cc1dcce9611b391d37",
+    "slots.csv": "553b1d512bafc4e07b3e871e468cc65e23d73120ed1e11fc4288caf2f2788114",
+    "blackouts.csv": "a92a0d9801733e943fd12ed09e8eca14b9e0f44e097c70272bac11ec56ff996a"
+  },
+  "settings": {
+    "minRestMinutes": 0
+  }
+}

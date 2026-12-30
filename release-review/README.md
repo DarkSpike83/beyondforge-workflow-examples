@@ -1,0 +1,30 @@
+# Check a site migration or inspect a worked decision
+
+**For a site move**, turn your map and crawl CSVs into a private, ready-to-import n8n workflow. Find temporary hops, missing evidence and wrong destinations before sign-off. The preparation page runs locally.
+
+[Download the offline kit](../Release-review.zip) · [SHA-256](../Release-review.zip.sha256) · [Free workflow](../decision-checks/migration/README.md) · [CI release](https://github.com/DarkSpike83/beyondforge-redirect-review/releases/tag/v1.0.0)
+
+## Start with a rehearsal
+
+1. Extract the kit and open **Prepare.html** in a browser. Choose **Try 100 sample URLs**, then **Get n8n workflow**. Import into a new private workflow and execute once. Download the checklist. The sample contains deliberate problems.
+2. On your computer, select the approved map and current crawl. Add the previous crawl to separate recurring problems from new ones. Use UTF-8 CSVs with headers. The map uses source and expected. Crawls use url, status and location. Include a row for each response, including the final page. Match URLs exactly. Use public, authorized addresses without secrets.
+3. Check how the columns match before exporting. Missing evidence is a reason to investigate. The workflow embeds your data. Keep inputs, exports and run history private. Store no client data in a public repository.
+
+| What you need | Choose | Limits and cost |
+|---|---|---|
+| An occasional handover or repeated manual checks | Local n8n | Up to 2,000 pairs, 12,000 observations per capture and 10 redirects. No report fee. |
+| A check on each deployment | GitHub Action | Same logic on a prepared comparison.json up to 8 MB. Runner charges may apply. |
+| A larger batch or a hosted report with a receipt | [Migration Redirect Audit](https://apify.com/beyondforge/migration-redirect-audit) | 5,000 pairs, 20,000 observations per capture, 20 redirects. Fixed preview with no report fee. Paid own-data reports cost USD 2.75 on completion, including clean reports, plus applicable platform costs. |
+
+For a hosted job, prepare the Actor's inputs separately. Check the paid plan, cost cap, 4 MiB compact input, 6 MiB report and URL limits before authorizing a single launch. This kit never submits a job. For repeated checks, save each run ID before retrying delivery. Check its status and receipt instead of starting it again. None of these options crawls your website.
+
+## Four worked decisions
+
+Review the inputs, the readable result and the paired receipt before evaluating an automated process. These are synthetic examples only. The four hosted products are not yet available to buy.
+
+- [Supplier Price Comparison](samples/quotes/README.md) · Compare the cost of 24 offers for 12 items.
+- [Marketplace Price Monitoring](samples/pricing/README.md) · Identify price alerts across two exports.
+- [Label Print Run Planner](samples/print/README.md) · Compare plate allocation with equal splits.
+- [Tournament Scheduling](samples/schedule/README.md) · Move six games without displacing fixed ones.
+
+Run `python verify.py` in the extracted folder to verify file integrity and paired results offline. A valid digest proves the file matches this sample, not that the assumptions fit your operation.

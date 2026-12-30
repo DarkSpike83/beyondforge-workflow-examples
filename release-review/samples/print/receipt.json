@@ -1,0 +1,16 @@
+{
+  "rows": 30,
+  "useful": 5,
+  "issues": 0,
+  "sha256": "f64763c690b63a9e650b918d76049e7d235becc36d8560ca500ee6d0875d4487",
+  "reviewSha256": "9247566c35bcece6d39e6f6aa8249051a4a6446de1c816b33e6e01472701a6f4",
+  "inputSha256": "9c7438842fd170bce8b0cbabd3bce5c198295fdabda63d7be34fb60bb879e730",
+  "example": "print",
+  "kind": "synthetic-decision-v1",
+  "resultCount": 5,
+  "inputs": {
+    "orders.csv": "6444edccbbeb13b92a6d0cab367a9985b03ecf275342f58e4ca7da703f5b58df",
+    "costs.csv": "fda9e81323cec679e5fc399b7fcd81b80520a8808176471bea58ed751bdac634"
+  },
+  "settings": {}
+}

@@ -1,0 +1,17 @@
+market,item,variant,offer,seller,requestedSeller,price,shipping,currency,availability,featured
+Market-US,P008,ONE,O8-1,South,South,24,0,USD,in_stock,no
+Market-US,P008,ONE,O8-0,North,North,20,5,USD,in_stock,yes
+Market-US,P007,ONE,O7-1,South,South,24,0,USD,in_stock,no
+Market-US,P007,ONE,O7-0,North,North,20,5,USD,in_stock,yes
+Market-US,P006,ONE,O6-1,South,South,24,0,USD,in_stock,no
+Market-US,P006,ONE,O6-0,North,North,20,5,USD,in_stock,yes
+Market-US,P005,ONE,O5-1,South,South,24,0,USD,in_stock,no
+Market-US,P005,ONE,O5-0,North,North,20,5,USD,in_stock,yes
+Market-US,P004,ONE,O4-1,South,South,23,0,USD,in_stock,yes
+Market-US,P004,ONE,O4-0,North,North,18,9,USD,in_stock,no
+Market-US,P003,ONE,O3-1,South,South,23,0,USD,in_stock,yes
+Market-US,P003,ONE,O3-0,North,North,18,9,USD,in_stock,no
+Market-US,P002,ONE,O2-1,South,South,23,0,USD,in_stock,yes
+Market-US,P002,ONE,O2-0,North,North,18,9,USD,in_stock,no
+Market-US,P001,ONE,O1-1,South,South,23,0,USD,in_stock,yes
+Market-US,P001,ONE,O1-0,North,North,18,9,USD,in_stock,no
