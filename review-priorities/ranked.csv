@@ -1,0 +1,6 @@
+priority,source,current,change,clicks,coverage
+"1","https://old.example/p/0","wrong destination","new issue","900","matched"
+"1","https://old.example/p/2","temporary redirect","open issue","70","matched"
+"1","https://old.example/p/3","HTTP 404","new issue","","unknown"
+"3","https://old.example/p/1","correct","fixed","1990","matched"
+"3","https://old.example/p/4","correct","unchanged","0","matched"

@@ -1,0 +1,35 @@
+{
+  "case": "difference",
+  "synthetic": true,
+  "results": [
+    {
+      "billedCents": 3400,
+      "channel": "BW",
+      "copies": 1500,
+      "currency": "USD",
+      "differenceCents": 455,
+      "end": "2026-02-01",
+      "excess": 500,
+      "expectedCents": 2945,
+      "key": "B",
+      "pool": "East",
+      "start": "2026-01-01",
+      "status": "DIFFERENCE"
+    },
+    {
+      "billedCents": 500,
+      "channel": "COLOR",
+      "copies": 260,
+      "currency": "USD",
+      "differenceCents": 0,
+      "end": "2026-02-01",
+      "excess": 60,
+      "expectedCents": 500,
+      "key": "C",
+      "pool": "East",
+      "start": "2026-01-01",
+      "status": "MATCH"
+    }
+  ],
+  "issues": []
+}

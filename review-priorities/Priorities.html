@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Redirect mapping · Prioritize fixes by historical clicks | BeyondForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ef;color:#142e31;font:16px/1.5 system-ui,sans-serif}main,nav{max-width:1090px;margin:auto;padding:20px clamp(14px,4vw,36px)}nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{border-bottom:1px solid #c9d4ce}strong{font-size:18px}strong i{display:inline-block;background:#ffb558;color:#132c30;padding:3px 8px;border-radius:4px;margin-right:8px;font-style:normal}h1{font-size:clamp(31px,5vw,54px);max-width:800px;margin:12px 0;letter-spacing:-.04em;line-height:1.04}p{max-width:780px}h2{font-size:20px;margin:0}small,.k{color:#24645c;font-weight:650;font-size:13px}.grid,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0}label,section{display:block;background:white;padding:17px;border-radius:12px;border:1px solid #d5dad3}label{font-weight:650}label small{display:block;font-weight:450;margin-top:8px}input{display:block;width:100%;margin-top:12px;font:inherit;font-size:14px}button,input::file-selector-button{border:1px solid #98aca8;border-radius:8px;padding:10px 15px;font:bold 14px system-ui;color:inherit;background:white;cursor:pointer}button:disabled{opacity:.5;cursor:default}#go,#dl{background:#145952;color:white;border:1px solid #145952}.stats span{background:#133a3f;color:white;border-radius:12px;padding:14px;min-width:0;font-size:14px}.stats b{font-size:clamp(22px,3vw,34px);display:block;letter-spacing:-.03em;color:#ffd299;overflow-wrap:anywhere}table{border-collapse:collapse;font-size:14px;width:100%;text-align:left}th,td{padding:10px 8px;vertical-align:top;border-bottom:1px solid #dce2dc;overflow-wrap:anywhere}td:nth-child(4),th:nth-child(4){text-align:right;font-variant-numeric:tabular-nums}td:first-child{width:15%;font-weight:700}tr[data-p="1"] td:first-child{color:#a0390f}td:nth-child(2){width:34%}td:last-child{width:20%}a{color:#075953;font-weight:650}#msg{font-weight:600;background:#ebede5;padding:12px;border-radius:8px}#msg.bad{background:#fce7d7;color:#8b2d16}.run{margin-top:16px}.box{overflow:auto}footer{margin:24px auto;color:#375054;font-size:14px}
+@media(max-width:670px){.grid{grid-template-columns:1fr}.stats{gap:5px}.stats span{font-size:12px;padding:9px}table,tbody,tr,td{display:block}tr{padding:10px 0;border-top:1px solid #ccd3cb}thead{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}tr td:nth-child(n){width:100%;border:0;display:grid;grid-template-columns:32% 1fr;padding:4px 0}td:before{content:attr(data-key);text-align:left;color:#486860;font-weight:600}section{padding:12px}button{padding:11px}}
+</style>
+<nav><strong><i>BF</i>BeyondForge</strong><button id="lang">Italiano</button></nav>
+<main><div class=k id=tag></div><h1 id=title></h1><p id=intro></p>
+<div class=grid><label><span id=one></span><small id=oneHelp></small><input type=file accept=".csv,text/csv" id=plan></label>
+<label><span id=two></span><small id=twoHelp></small><input type=file accept=".csv,text/csv" id=traffic></label></div>
+<div class="flex run"><button id=go></button><button id=demo></button></div><p id=msg role=status></p>
+<div class=stats id=stats></div><section><div class=flex><h2 id=heading></h2><button id=dl disabled></button></div>
+<p id=detail></p><div class=box><table><thead id=head></thead><tbody id=body></tbody></table></div></section>
+<footer><p id=small></p><a id=next href="https://github.com/DarkSpike83/beyondforge-workflow-examples/blob/main/start/guides/migration.md" target=_blank rel="noreferrer"></a></footer></main>
+<script id="logic">
+function csv(text){
+ if(!text||text.length>5000000)throw Error('size')
+ const lines=text.replace(/^\uFEFF/,'').trimEnd().split(/\r?\n/);
+ if(lines.length<2||lines.length>10001)throw Error('size')
+ const delim=lines[0].includes('\t')?'\t':lines[0].includes(';')?';':',';
+ const matrix=lines.map(line=>{
+  if(!line||/[\r\0]/.test(line))throw Error('csv')
+  let row=[],s='',quote=false,end=false;
+  for(let i=0;i<line.length;i++){
+   let c=line[i];
+   if(quote){
+    if(c==='"'&&line[i+1]==='"'){s+='"';i++}
+    else if(c==='"'){quote=false;end=true}
+    else s+=c
+   }else if(c===delim){row.push(s);s='';end=false;if(row.length>30)throw Error('csv')}
+   else if(!end&&c==='"'&&!s)quote=true
+   else if(end||c==='"')throw Error('csv')
+   else s+=c
+  }
+  if(quote)throw Error('csv');return row.concat(s)
+ });
+ const hdr=matrix.shift().map(x=>x.trim().toLowerCase())
+ if(hdr.includes('')||new Set(hdr).size!==hdr.length||matrix.some(row=>row.length!==hdr.length))throw Error('csv')
+ return matrix.map(row=>Object.fromEntries(hdr.map((h,i)=>[h,row[i]])))
+}
+function index8(t,plan){
+ const out=new Map()
+ for(const row of csv(t)){
+  const fields=(plan?['source']:['source','top pages','pages','pagine principali','pagine']).filter(k=>Object.hasOwn(row,k));
+  if(fields.length!==1)throw Error('header')
+  const url=row[fields[0]]
+  if(!/^https?:\/\/[^\/?#]+/i.test(url)||/[\s\\#\x00-\x1f"<>]/.test(url)||url.length>2048)throw Error('url')
+  let parsed;try{parsed=new URL(url)}catch{throw Error('url')}
+  if(parsed.username||parsed.password||!parsed.hostname)throw Error('url')
+  if(out.has(url))throw Error('dup')
+  if(plan){
+   if(!/^[123]$/.test(row.priority||'')||!row.current||!row.change)throw Error('header')
+   for(const v of [row.current,row.change])if(!/^[A-Za-z0-9][A-Za-z0-9 ._:()\/-]{0,100}$/.test(v))throw Error('header')
+   out.set(url,{source:url,p:+row.priority,current:row.current,change:row.change})
+  }else{
+   const keys=['clicks','clic'].filter(k=>Object.hasOwn(row,k))
+   if(keys.length!==1)throw Error('header')
+   const n=row[keys[0]];if(!/^\d{1,10}$/.test(n))throw Error('num')
+   out.set(url,Number(n))
+  }
+ }
+ return out
+}
+function prioritize(a,b){
+ const map=index8(a,true),clicks=index8(b,false);
+ const rows=Array.from(map.values(),r=>({...r,clicks:clicks.get(r.source)??null}))
+ const known=rows.filter(x=>x.clicks!==null).length
+ if(!known)throw Error('none')
+ rows.sort((a,b)=>a.p-b.p||(b.clicks??-1)-(a.clicks??-1)||a.source.localeCompare(b.source,'en'))
+ const fixes=rows.filter(x=>x.p===1)
+ return {rows,extra:clicks.size-known,missing:rows.length-known,fixes:fixes.length,total:fixes.some(x=>x.clicks!==null)?fixes.reduce((s,x)=>s+(x.clicks??0),0):null}
+}
+function export8(result){
+ const q=x=>'"'+String(x).replaceAll('"','""')+'"'
+ return 'priority,source,current,change,clicks,coverage\r\n'+result.rows.map(r=>[r.p,r.source,r.current,r.change,r.clicks??'',r.clicks===null?'unknown':'matched'].map(q).join(',')).join('\r\n')+'\r\n'
+}
+</script>
+<script>
+const example=["decision,priority,change,source,expected,current,previous,lastObserved,hops,action\nREVIEW,1,new issue,https://old.example/p/0,https://new.example/r/0,wrong destination,correct,https://new.example/bad/0,1,\"Correct mapping or server, then retest\"\nREVIEW,1,open issue,https://old.example/p/2,https://new.example/r/2,temporary redirect,temporary redirect,https://new.example/r/2,1,\"Correct mapping or server, then retest\"\nREVIEW,1,new issue,https://old.example/p/3,https://new.example/r/3,HTTP 404,correct,https://new.example/r/3,1,\"Correct mapping or server, then retest\"\nREVIEW,3,fixed,https://old.example/p/1,https://new.example/r/1,correct,temporary redirect,https://new.example/r/1,1,Retain evidence\nREVIEW,3,unchanged,https://old.example/p/4,https://new.example/r/4,correct,correct,https://new.example/r/4,1,Retain evidence", "Top pages,Clicks\nhttps://old.example/p/0,900\nhttps://old.example/p/1,1990\nhttps://old.example/p/2,70\nhttps://old.example/p/4,0\nhttps://old.example/other,50\n"];
+const el=id=>document.getElementById(id)
+let it=false,data=null,status='demo',serial=0
+const tr=(a,b)=>it?b:a
+const labels={size:['Use two CSVs, each 1–10,000 rows and up to 5 MB.','Usa due CSV da 1 a 10.000 righe e fino a 5 MB ciascuno.'],csv:['Check quotes, empty lines and column counts. Use UTF-8.','Controlla virgolette, righe vuote e numero di colonne. Usa UTF-8.'],url:['Use full HTTP(S) addresses with no spaces, fragments or sign-in details.','Servono URL HTTP(S) completi senza spazi, frammenti o credenziali.'],dup:['Resolve duplicate page URLs before comparing.','Risolvi gli URL duplicati prima del confronto.'],none:['No exact match. Check domains, dates, slashes and URL parameters.','Nessuna corrispondenza. Controlla domini, date, barre finali e parametri.'],num:['Clicks must be whole numbers with no separators or blanks.','I clic devono essere numeri interi senza separatori o celle vuote.'],header:['Check headers and status fields against the examples.','Controlla intestazioni e stati rispetto agli esempi.'],demo:['Sample only · Five pages. Fix the wrong product first.','Solo esempio · Cinque pagine. Correggi prima la destinazione errata.'],ok:['Your files · Check missing data before assigning work.','File personali · Valuta i dati mancanti prima di assegnare i lavori.'],wait:['Choose both files, then select Rank fixes.','Scegli entrambi i file e premi Ordina correzioni.']}
+function node8(tag,s){const e=document.createElement(tag);e.textContent=s;return e}
+function draw(){
+ document.documentElement.lang=it?'it':'en'
+ for(const [id,pair] of Object.entries({
+ lang:['Italiano','English'],tag:['MIGRATION   /   OFFLINE   /   FREE','MIGRAZIONI   /   LOCALE   /   GRATIS'],title:['Which redirects should you fix first?','Quali reindirizzamenti correggere per primi?'],intro:['Rank each group in your redirect mapping checklist by clicks before the move. Files stay in this browser. No sign-in or site requests.','Ordina ogni gruppo della lista per clic precedenti alla migrazione. I file restano nel browser. Nessun accesso o richiesta ai siti.'],one:['1   Redirect review CSV','1   Esiti del controllo CSV'],oneHelp:['source, priority, current, change','source, priority, current, change'],two:['2   Historical page clicks CSV','2   Clic storici delle pagine CSV'],twoHelp:['Top pages, Clicks   or   source, clicks','Pagine principali, Clic   oppure   source, clicks'],go:['Rank fixes','Ordina correzioni'],demo:['Load sample','Mostra esempio'],heading:['Review queue','Ordine di revisione'],dl:['Download CSV','Scarica CSV'],small:['Use just one period and one row per old URL. Historical clicks measure previous visibility. Lost visits and revenue cannot be inferred. Free local tool. A separate hosted audit uses your map and crawl data at $2.75 per completed audit plus applicable platform costs on Paid.','Usa un solo periodo e una riga per vecchio URL. I clic misurano la visibilità passata. Non indicano visite o ricavi persi. Strumento locale gratuito. Il controllo cloud separato usa mappa e dati di scansione a 2,75 USD per rapporto completato più eventuali costi Apify su Paid.'],next:['Open the online guide to repeat the check →','Apri la guida online per ripetere il controllo →']
+ }))el(id).textContent=tr(...pair)
+ el('msg').textContent=tr(...(labels[status]||labels.csv));el('msg').className=['ok','demo','wait'].includes(status)?'':'bad'
+ el('dl').disabled=!data
+ for(const x of ['stats','head','body','detail'])el(x).replaceChildren()
+ if(!data)return
+ const fmt=n=>n===null?'—':n.toLocaleString(it?'it-IT':'en-US')
+ ;[tr('Fix now','Da correggere'),tr('Known clicks on fixes','Clic noti da verificare'),tr('URLs without data','URL senza dati')].forEach((label,i)=>{const s=node8('span',label);s.prepend(node8('b',fmt([data.fixes,data.total,data.missing][i])));el('stats').append(s)})
+ el('detail').textContent=tr('Showing up to 100 of ','Fino a 100 righe su ')+data.rows.length+tr('. Unmatched traffic rows excluded: ','. Righe dei clic non associate escluse: ')+data.extra+tr('. A dash means unknown. Download all rows for review.','. Il trattino indica un dato assente. Scarica tutte le righe per la verifica.')
+ const heads=tr(['Queue','Old page','Observation','Clicks','Change'],['Gruppo','Vecchia pagina','Esito','Clic','Variazione'])
+ const h=node8('tr','');for(const t of heads)h.append(node8('th',t));el('head').append(h)
+ for(const r of data.rows.slice(0,100)){const line=node8('tr','');line.dataset.p=r.p
+ ;[tr(['Fix','Check','Retain'],['Correggi','Verifica','Conserva'])[r.p-1],r.source,r.current,fmt(r.clicks),r.change].forEach((v,i)=>{const t=node8('td',v);t.dataset.key=heads[i];line.append(t)});el('body').append(line)}
+}
+function demo8(){serial++;el('plan').value='';el('traffic').value='';data=prioritize(...example);status='demo';draw()}
+el('demo').onclick=demo8
+el('lang').onclick=()=>{it=!it;draw()}
+el('plan').onchange=el('traffic').onchange=()=>{serial++;data=null;status='wait';draw()}
+el('go').onclick=async()=>{const id=++serial;data=null;status='wait';draw()
+ try{const files=[el('plan').files[0],el('traffic').files[0]];if(files.some(f=>!f))return
+ if(files.some(f=>f.size>5000000))throw Error('size')
+ const xs=await Promise.all(files.map(async f=>new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())))
+ if(id!==serial)return;data=prioritize(...xs);status='ok'
+ }catch(e){if(id!==serial)return;status=e.message}draw()}
+el('dl').onclick=()=>{if(!data)return;const a=node8('a','');a.href=URL.createObjectURL(new Blob([export8(data)],{type:'text/csv;charset=utf-8'}));a.download=status==='demo'?'sample-priorities.csv':'redirect-priorities.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+demo8()
+</script></html>

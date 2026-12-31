@@ -1,0 +1,36 @@
+{
+  "case": "coverage",
+  "synthetic": true,
+  "results": [
+    {
+      "billedCents": 6890,
+      "channel": "BW",
+      "copies": 3000,
+      "currency": "USD",
+      "differenceCents": 0,
+      "end": "2027-01-01",
+      "excess": 1000,
+      "expectedCents": 6890,
+      "key": "T1",
+      "pool": "East",
+      "start": "2026-01-01",
+      "status": "MATCH"
+    },
+    {
+      "channel": "BW",
+      "currency": "USD",
+      "differenceCents": null,
+      "end": "2027-01-01",
+      "key": "T2",
+      "pool": "West",
+      "start": "2026-01-01",
+      "status": "REVIEW"
+    }
+  ],
+  "issues": [
+    {
+      "check": "missing, overlapping or unmatched meter coverage",
+      "key": "T2"
+    }
+  ]
+}

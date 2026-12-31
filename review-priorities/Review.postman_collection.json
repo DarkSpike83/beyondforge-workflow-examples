@@ -1,0 +1,98 @@
+{
+  "info": {
+    "name": "BeyondForge | Copier audit examples for invoice review",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "**Find a $4.55 difference and avoid a false claim.** Run two free GET requests against public, synthetic examples. Validate the arithmetic and identify where more evidence is needed. The private prototype has no public processing endpoint. Do not send customer records. [See the calculation](https://github.com/DarkSpike83/beyondforge-workflow-examples/tree/main/review-priorities/print)."
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "Compare pooled copies and credit",
+      "request": {
+        "url": "https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/review-priorities/print/difference.json",
+        "method": "GET",
+        "header": [],
+        "description": "Check 500 excess monochrome copies and the posted credit. Compare the $4.55 difference with the signed rate and billing adjustments. Read only. No account or input required."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Read the public example\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Two synthetic decisions\", () => pm.expect(r.synthetic === true && r.results.length === 2).to.equal(true));",
+              "pm.test(\"Correct treatment\", () => pm.expect(r.results[0].differenceCents === 455 && r.results[0].expectedCents === 2945 && r.results[1].differenceCents === 0).to.equal(true));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Compare pooled copies and credit • sample",
+          "originalRequest": {
+            "url": "https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/review-priorities/print/difference.json",
+            "method": "GET",
+            "header": [],
+            "description": "Check 500 excess monochrome copies and the posted credit. Compare the $4.55 difference with the signed rate and billing adjustments. Read only. No account or input required."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"case\": \"difference\",\n  \"synthetic\": true,\n  \"results\": [\n    {\n      \"billedCents\": 3400,\n      \"channel\": \"BW\",\n      \"copies\": 1500,\n      \"currency\": \"USD\",\n      \"differenceCents\": 455,\n      \"end\": \"2026-02-01\",\n      \"excess\": 500,\n      \"expectedCents\": 2945,\n      \"key\": \"B\",\n      \"pool\": \"East\",\n      \"start\": \"2026-01-01\",\n      \"status\": \"DIFFERENCE\"\n    },\n    {\n      \"billedCents\": 500,\n      \"channel\": \"COLOR\",\n      \"copies\": 260,\n      \"currency\": \"USD\",\n      \"differenceCents\": 0,\n      \"end\": \"2026-02-01\",\n      \"excess\": 60,\n      \"expectedCents\": 500,\n      \"key\": \"C\",\n      \"pool\": \"East\",\n      \"start\": \"2026-01-01\",\n      \"status\": \"MATCH\"\n    }\n  ],\n  \"issues\": []\n}\n"
+        }
+      ]
+    },
+    {
+      "name": "Hold an incomplete meter period",
+      "request": {
+        "url": "https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/review-priorities/print/coverage.json",
+        "method": "GET",
+        "header": [],
+        "description": "East is complete. Obtain all West readings before comparing the annual allowance. A missing amount must remain unknown. Read only. No account or input required."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Read the public example\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Two synthetic decisions\", () => pm.expect(r.synthetic === true && r.results.length === 2).to.equal(true));",
+              "pm.test(\"Correct treatment\", () => pm.expect(r.results[0].status === \"MATCH\" && r.results[1].status === \"REVIEW\" && r.results[1].differenceCents === null).to.equal(true));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Hold an incomplete meter period • sample",
+          "originalRequest": {
+            "url": "https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/review-priorities/print/coverage.json",
+            "method": "GET",
+            "header": [],
+            "description": "East is complete. Obtain all West readings before comparing the annual allowance. A missing amount must remain unknown. Read only. No account or input required."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"case\": \"coverage\",\n  \"synthetic\": true,\n  \"results\": [\n    {\n      \"billedCents\": 6890,\n      \"channel\": \"BW\",\n      \"copies\": 3000,\n      \"currency\": \"USD\",\n      \"differenceCents\": 0,\n      \"end\": \"2027-01-01\",\n      \"excess\": 1000,\n      \"expectedCents\": 6890,\n      \"key\": \"T1\",\n      \"pool\": \"East\",\n      \"start\": \"2026-01-01\",\n      \"status\": \"MATCH\"\n    },\n    {\n      \"channel\": \"BW\",\n      \"currency\": \"USD\",\n      \"differenceCents\": null,\n      \"end\": \"2027-01-01\",\n      \"key\": \"T2\",\n      \"pool\": \"West\",\n      \"start\": \"2026-01-01\",\n      \"status\": \"REVIEW\"\n    }\n  ],\n  \"issues\": [\n    {\n      \"check\": \"missing, overlapping or unmatched meter coverage\",\n      \"key\": \"T2\"\n    }\n  ]\n}\n"
+        }
+      ]
+    }
+  ]
+}
