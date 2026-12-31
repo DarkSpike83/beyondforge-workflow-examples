@@ -4,6 +4,12 @@
 
 [Download the offline kit](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/Release-review.zip) · [SHA-256](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/Release-review.zip.sha256) · [Free workflow](https://github.com/DarkSpike83/beyondforge-workflow-examples/blob/main/decision-checks/migration/README.md) · [CI release](https://github.com/DarkSpike83/beyondforge-redirect-review/releases/tag/v1.0.0)
 
+## Keep a release record without sharing the URLs
+
+Import [Release-counts.json](Release-counts.json) into a private n8n workflow. Run the synthetic example manually and download the one-row CSV. Product 17 first leads to 18 and then to 19. Expect **REVIEW**, **changed = 1** and **issues = 1**. Open **Shop.html** to see it and get the three source files. For your exports use **Get release counts for n8n** in Prepare. The generated JSON contains your data. Keep it private. Only the resulting totals CSV omits URLs. Archive it with a release date and keep the detailed checklist separately for repairs.
+
+**Changed**, **repeated**, **repaired**, **introduced**, **stable** and **incomplete** classify each pair exactly once. **Issues** and **missing** describe the current capture separately. Never add them to the six comparison counts. A current PASS can still have an incomplete comparison if an earlier observation is missing. A stable target reached through a temporary hop can still need review. The free checks compare saved captures. They do not crawl, purchase or schedule anything.
+
 ## The error count stayed at one. Which customer is affected?
 
 Open **Shop.html** in the extracted kit. Six responses are successful in every scan. A shopper looking for a blue mug sees a red one. After the fix, a desk leads to a chair instead. The last scan clears both. Switch between English and Italian, download the synthetic files and reproduce each decision in **Prepare.html**. The first run uses no previous crawl.
