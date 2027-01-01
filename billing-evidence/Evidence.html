@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Billing evidence | BeyondForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142d40;font:16px/1.53 system-ui;background:#f1f5f6}main{max-width:1090px;margin:auto;padding:28px 4vw}header{background:#123448;color:white;padding:28px 4vw 34px;border-radius:22px;border-bottom:5px solid #1ac0a4}small,.tag{font-weight:750;letter-spacing:.11em;font-size:12px;color:#93eddd}h1{font-size:clamp(25px,4vw,40px);line-height:1.13;margin:26px 0 10px;letter-spacing:-.03em}p{margin:.5em 0;max-width:70ch}h2{font-size:21px;margin:6px 0}section{margin-top:18px;background:white;padding:22px;border-radius:18px;border:1px solid #d5e0e5}button,input::file-selector-button{background:#006354;color:white;border:1px solid #006354;padding:10px 15px;border-radius:10px;font:inherit;font-weight:650;cursor:pointer}button:disabled{opacity:.52}button:focus-visible,input:focus-visible{outline:3px solid #f79b42;outline-offset:3px}nav,.line{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}nav button{background:#25495d;border-color:#587588}nav button[aria-pressed=true]{background:white;color:#133647}button.alt{background:transparent;color:#143548;border-color:#96aab5}.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px;margin:22px 0}label{border-radius:12px;border:1px dashed #9bafbf;padding:16px;min-width:0}input{display:block;width:100%;margin:12px 0;font:inherit;font-size:14px}code{display:block;overflow-wrap:anywhere;font-size:13px;color:#39556b}#message{font-weight:700;color:#87410c}#counts{font-size:26px;letter-spacing:-.025em;font-weight:700;color:#086456}.scroll{overflow:auto;max-height:490px;margin:12px 0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 14px;border-bottom:1px solid #ddedef}th{position:sticky;top:0;background:#173f54;color:white}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2),td:last-child,th:last-child{text-align:left}tr:nth-child(even){background:#f3f8fa}footer{margin:18px 0;font-size:14px;color:#40586b}output{display:block} @media(max-width:500px){main{padding:10px}section{padding:15px}header{padding:22px 16px}nav button{flex:1;padding:9px;font-size:14px}}
+</style>
+<main><header><small>BEYONDFORGE &nbsp; / &nbsp; BILLING EVIDENCE</small>
+<h1 id="title"></h1><p id="subtitle"></p>
+<nav aria-label="Review type"><button id="meters">Copier meter readings</button><button id="offhire">Rental cutoffs</button></nav></header>
+<section><h2>1 &nbsp; Match two exports</h2><p id="guide"></p><div id="inputs" class="inputs"></div><div class="line"><button id="review">Compare files</button><button class="alt" id="sample">Use sample</button><button class="alt" id="clear">Clear files</button></div><output id="message" aria-live="polite"></output></section>
+<section><h2>2 &nbsp; Review the exceptions</h2><div id="counts"></div><p id="explain"></p><div class="scroll" tabindex="0"><table id="report"></table></div><div class="line"><button id="download" disabled>Download decisions</button><button class="alt" id="summary" disabled>Download counts</button></div></section>
+<footer>Offline • No upload, sign-in or report fee. Use authorized business codes only. Import identifiers as text. Close the file after review. These checks do not determine the amount owed.</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const workflows={meters:{sample:{"previous": "id,date,serial,closing\nA,20270101,M1,455\nB,20270101,M2,200\nC,20270101,M3,990\nD,20270101,M4,100\nE,20270101,M5,170\nG,20270101,M7,9", "current": "id,date,serial,opening,origin\nA,20270101,M1,455,actual\nB,20270101,M2,202,actual\nC,20270101,N3,0,actual\nD,20270102,M4,100,actual\nF,20270101,M6,10,actual\nG,20270101,M7,9,estimate"},apply(input){function validate($input){
+// Parse authorized CSV snapshots locally. No network or disk calls.
+const input=$input.first().json;
+function fail(msg){throw Error(msg)}
+function readCSV(field,headers,cap,optional=false) {
+ const text=input[field];
+ if (typeof text!=='string') fail('Use a text value for '+field+'.');
+ if (text.length>4000000) fail('Split '+field+' into files of at most 4 million characters.');
+ if (!text.trim()&&optional) return [];
+ const lines=text.replace(/^\uFEFF/,'').split(/\r\n|\n|\r/);
+ if (!lines[0].trim()) fail('Paste '+field+' including the header row.');
+ const delim=[',',';','\t'].filter(d=>lines[0].includes(d));
+ if(delim.length!==1) fail('Use one consistent delimiter in '+field+'.');
+ const sep=delim[0];
+ function cells(line,row){
+  const values=[];let s='',quoted=false,closed=false;
+  for(let i=0;i<line.length;i++){
+   const ch=line[i];
+   if(quoted){
+    if(ch!=='"')s+=ch;
+    else if(line[i+1]==='"'){s+='"';i++}
+    else {quoted=false;closed=true}
+   }else if(ch===sep){values.push(s.trim());s='';closed=false}
+   else if(ch==='"'&&!s&&!closed)quoted=true;
+   else if(ch==='"'||closed)fail('Check quoting in '+field+' on line '+row+'.');
+   else s+=ch;
+  }
+  if(quoted)fail('Use one record per line in '+field+' on line '+row+'.');
+  values.push(s.trim());return values;
+ }
+ const keys=cells(lines[0],1).map(s=>s.toLowerCase());
+ if(keys.length!==headers.length||headers.some(k=>!keys.includes(k)))fail('Use these columns only in '+field+' — '+headers.join(', ')+'.');
+ const records=[],seen=new Set();
+ for(let i=1;i<lines.length;i++){
+  if(!lines[i].trim())continue;
+  if(records.length>=cap)fail('Split '+field+' into groups of at most '+cap+' data rows.');
+  const parts=cells(lines[i],i+1);
+  if(parts.length!==keys.length)fail('Check the number of columns in '+field+' on line '+(i+1)+'.');
+  const obj=Object.fromEntries(keys.map((k,j)=>[k,parts[j]]));
+  for(const name of keys){
+   const v=obj[name],issue=field+' line '+(i+1)+' ('+name+').';
+   if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/.test(v))fail('Use plain non-empty keys, numbers or codes in '+issue);
+   if(['date','notice','pickup','from','billedend'].includes(name)){
+    const dt=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6)));
+    if(!/^20[0-9]{6}$/.test(v)||!Number.isFinite(+dt)||dt.toISOString().slice(0,10).replace(/-/g,'')!==v)fail('Use real dates YYYYMMDD in '+issue);
+   }
+   if(['opening','closing'].includes(name)&&!/^(0|[1-9][0-9]{0,8})$/.test(v))fail('Use a whole reading in '+issue);
+   if(name==='origin'&&!['actual','estimate','reset'].includes(v))fail('Expected actual, estimate or reset at '+issue);
+   if(name==='rule'&&!['pickup','notice'].includes(v))fail('Confirm the cutoff at '+issue);
+   if(name==='digest'&&!/^[a-f0-9]{64}$/.test(v))fail('Use a lowercase SHA-256 digest in '+issue);
+   if(['units','pack','moq','cents','shipping','days','due'].includes(name)){
+    if(!/^(?:0|[1-9]\d{0,6})$/.test(v)||Number(v)>999999||!Number(v)&&!['shipping','days','moq','due'].includes(name))fail('Use whole counts or cents up to 999999 in '+issue);
+    obj[name]=Number(v);
+   }
+   if(name==='currency'&&!/^(USD|EUR|GBP|CAD|AUD)$/.test(v))fail('Use one supported two-decimal currency in '+issue);
+  }
+  const key=JSON.stringify([obj.id||obj.sku,obj.vendor]);
+  if(seen.has(key))fail('Remove duplicate keys in '+field+' on line '+(i+1)+'.');
+  seen.add(key);
+  records.push(obj);
+ }
+ if(!records.length&&!optional)fail('Add at least one data row in '+field+'.');
+ return records;
+}
+try {
+ const previous=readCSV("previous",["id", "date", "serial", "closing"],2000);
+ const current=readCSV("current",["id", "date", "serial", "opening", "origin"],2000);
+ return [{json:{ok:true,previous,current}}];
+}catch(e){return [{json:{ok:false,fix:e.message}}]}
+}function review($input){
+const {previous,current}=$input.first().json;
+const a=new Map(previous.map(x=>[x.id,x])), b=new Map(current.map(x=>[x.id,x]));
+const rows=[], summary={aligned:0,gap:0,replaced:0,boundary:0,missing:0,added:0,confirm:0};
+for (const id of new Set([...a.keys(),...b.keys()])){
+ const x=a.get(id), y=b.get(id);
+ const task=!x?'added':!y?'missing':x.date!==y.date?'boundary':x.serial!==y.serial?'replaced':y.origin!=='actual'?'confirm':x.closing!==y.opening?'gap':'aligned';
+ summary[task]++;
+ rows.push({id,task,prior:x?.closing??'NA',next:y?.opening??'NA',change:['gap','aligned'].includes(task)?Number(y.opening)-Number(x.closing):'NA',action:({added:'Confirm first reading',missing:'Locate removal ticket',replaced:'Request both readings',boundary:'Reconcile dates',confirm:'Verify source',gap:'Check reading history',aligned:'Retain evidence'})[task]});
+}
+return [{json:{decision:rows.length===summary.aligned?'aligned':'review',rows,summary}}];
+
+}const r=validate({first:()=>({json:input})})[0];if(!r.json.ok)throw Error(r.json.fix);return review({first:()=>r})[0].json}},
+offhire:{sample:{"orders": "id,rule,from,billedend\nA,notice,20270101,20270111\nB,pickup,20270101,20270111\nC,pickup,20270101,20270108\nD,notice,20270101,20270110\nE,notice,20270101,20270113", "tickets": "id,notice,pickup\nA,20270108,20270111\nB,20270108,20270111\nC,20270108,20270111\nE,20270113,20270112\nF,20270113,20270116"},apply(input){function validate($input){
+// Parse authorized CSV snapshots locally. No network or disk calls.
+const input=$input.first().json;
+function fail(msg){throw Error(msg)}
+function readCSV(field,headers,cap,optional=false) {
+ const text=input[field];
+ if (typeof text!=='string') fail('Use a text value for '+field+'.');
+ if (text.length>4000000) fail('Split '+field+' into files of at most 4 million characters.');
+ if (!text.trim()&&optional) return [];
+ const lines=text.replace(/^\uFEFF/,'').split(/\r\n|\n|\r/);
+ if (!lines[0].trim()) fail('Paste '+field+' including the header row.');
+ const delim=[',',';','\t'].filter(d=>lines[0].includes(d));
+ if(delim.length!==1) fail('Use one consistent delimiter in '+field+'.');
+ const sep=delim[0];
+ function cells(line,row){
+  const values=[];let s='',quoted=false,closed=false;
+  for(let i=0;i<line.length;i++){
+   const ch=line[i];
+   if(quoted){
+    if(ch!=='"')s+=ch;
+    else if(line[i+1]==='"'){s+='"';i++}
+    else {quoted=false;closed=true}
+   }else if(ch===sep){values.push(s.trim());s='';closed=false}
+   else if(ch==='"'&&!s&&!closed)quoted=true;
+   else if(ch==='"'||closed)fail('Check quoting in '+field+' on line '+row+'.');
+   else s+=ch;
+  }
+  if(quoted)fail('Use one record per line in '+field+' on line '+row+'.');
+  values.push(s.trim());return values;
+ }
+ const keys=cells(lines[0],1).map(s=>s.toLowerCase());
+ if(keys.length!==headers.length||headers.some(k=>!keys.includes(k)))fail('Use these columns only in '+field+' — '+headers.join(', ')+'.');
+ const records=[],seen=new Set();
+ for(let i=1;i<lines.length;i++){
+  if(!lines[i].trim())continue;
+  if(records.length>=cap)fail('Split '+field+' into groups of at most '+cap+' data rows.');
+  const parts=cells(lines[i],i+1);
+  if(parts.length!==keys.length)fail('Check the number of columns in '+field+' on line '+(i+1)+'.');
+  const obj=Object.fromEntries(keys.map((k,j)=>[k,parts[j]]));
+  for(const name of keys){
+   const v=obj[name],issue=field+' line '+(i+1)+' ('+name+').';
+   if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/.test(v))fail('Use plain non-empty keys, numbers or codes in '+issue);
+   if(['date','notice','pickup','from','billedend'].includes(name)){
+    const dt=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6)));
+    if(!/^20[0-9]{6}$/.test(v)||!Number.isFinite(+dt)||dt.toISOString().slice(0,10).replace(/-/g,'')!==v)fail('Use real dates YYYYMMDD in '+issue);
+   }
+   if(['opening','closing'].includes(name)&&!/^(0|[1-9][0-9]{0,8})$/.test(v))fail('Use a whole reading in '+issue);
+   if(name==='origin'&&!['actual','estimate','reset'].includes(v))fail('Expected actual, estimate or reset at '+issue);
+   if(name==='rule'&&!['pickup','notice'].includes(v))fail('Confirm the cutoff at '+issue);
+   if(name==='digest'&&!/^[a-f0-9]{64}$/.test(v))fail('Use a lowercase SHA-256 digest in '+issue);
+   if(['units','pack','moq','cents','shipping','days','due'].includes(name)){
+    if(!/^(?:0|[1-9]\d{0,6})$/.test(v)||Number(v)>999999||!Number(v)&&!['shipping','days','moq','due'].includes(name))fail('Use whole counts or cents up to 999999 in '+issue);
+    obj[name]=Number(v);
+   }
+   if(name==='currency'&&!/^(USD|EUR|GBP|CAD|AUD)$/.test(v))fail('Use one supported two-decimal currency in '+issue);
+  }
+  const key=JSON.stringify([obj.id||obj.sku,obj.vendor]);
+  if(seen.has(key))fail('Remove duplicate keys in '+field+' on line '+(i+1)+'.');
+  seen.add(key);
+  records.push(obj);
+ }
+ if(!records.length&&!optional)fail('Add at least one data row in '+field+'.');
+ return records;
+}
+try {
+ const orders=readCSV("orders",["id", "rule", "from", "billedend"],2000);
+ const tickets=readCSV("tickets",["id", "notice", "pickup"],2000);
+ return [{json:{ok:true,orders,tickets}}];
+}catch(e){return [{json:{ok:false,fix:e.message}}]}
+}function review($input){
+const {orders,tickets}=$input.first().json;
+const a=new Map(orders.map(x=>[x.id,x])), b=new Map(tickets.map(x=>[x.id,x]));
+const stamp=t=>Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6));
+const rows=[],summary={aligned:0,over:0,under:0,absent:0,sequence:0,orphan:0};
+for(const id of new Set([...a.keys(),...b.keys()])) {
+ const x=a.get(id),y=b.get(id),end=x&&y?y[x.rule]:null;
+ const diff=end?(stamp(x.billedend)-stamp(end))/86400000:null;
+ const task=!x?'orphan':!y?'absent':y.notice>y.pickup||y.notice<=x.from||x.billedend<=x.from?'sequence':diff>0?'over':diff<0?'under':'aligned';
+ summary[task]++;
+ rows.push({id,task,billedEnd:x?.billedend??'NA',evidenceEnd:end??'NA',varianceDays:['sequence','absent','orphan'].includes(task)?'NA':diff,action:({orphan:'Match the order',absent:'Locate both dates',sequence:'Check dates',over:'Verify additional days',under:'Check minimum and credits',aligned:'Retain the ticket'})[task]});
+}
+return [{json:{decision:rows.length===summary.aligned?'aligned':'review',rows,summary}}];
+
+}const r=validate({first:()=>({json:input})})[0];if(!r.json.ok)throw Error(r.json.fix);return review({first:()=>r})[0].json}}};
+const explain={meters:['Do the readings carry forward?','Catch a meter gap or a replaced machine before approving the next invoice.','Use one stable ID per site, position and channel. Enter dates as YYYYMMDD at the same billing boundary. Opening origin must be actual, reset or estimate.','Change is next opening minus prior closing, only for actual readings on the same device at the same boundary. A gap needs evidence.'],offhire:['Which days need a second look?','Compare the invoice with the agreed return cutoff. A notice and a pickup can be days apart.','Use YYYYMMDD dates. Both end dates exclude the day shown. Use confirmed notice or pickup as the rule. Only completed calendar-day rentals with no minimum, weekend, shift or time overrides are eligible.','Positive days extend beyond the documented cutoff. Check credits and the signed terms before discussing a difference.']} ;
+let current,rev=0,rows=null,sums=null;
+function invalidate(msg=''){rev++;rows=sums=null;$('report').replaceChildren();$('counts').textContent='';$('download').disabled=$('summary').disabled=true;$('message').textContent=msg}
+function prepare(k,sample=true){
+ current=k;invalidate();for(const id of Object.keys(workflows))$(id).setAttribute('aria-pressed',String(k===id));
+ ['title','subtitle','guide','explain'].forEach((el,i)=>$(el).textContent=explain[k][i]);
+ $('inputs').replaceChildren();
+ for(const [name,v] of Object.entries(workflows[k].sample)){
+ let l=document.createElement('label'),u=document.createElement('input'),h=document.createElement('code');
+ l.textContent=name[0].toUpperCase()+name.slice(1)+' CSV';u.type='file';u.accept='.csv,text/csv';u.id=name;u.onchange=()=>invalidate('Choose both files, then compare.');h.textContent=v.split('\n')[0];l.append(u,h);$('inputs').append(l)}
+ if(sample)run(true)
+}
+async function run(synthetic){
+ invalidate();const ticket=rev,k=current,cmd=workflows[k],inputs={};
+ try{
+ for(const [name,v] of Object.entries(cmd.sample)){
+ if(synthetic)inputs[name]=v;
+ else{const f=$(name).files[0];if(!f||!f.size||f.size>4000000)throw Error('Choose a non-empty CSV up to 4 MB for '+name+'.');
+ inputs[name]=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());if(ticket!==rev)return}}
+ let result=cmd.apply(inputs);if(ticket!==rev)return;
+ rows=result.rows;sums=[result.summary];let t=$('report'),h=t.createTHead().insertRow(),b=t.createTBody();
+ for(let key of Object.keys(rows[0])){let th=document.createElement('th');th.textContent=key;h.appendChild(th)}
+ for(let row of rows){let r=b.insertRow();for(let value of Object.values(row))r.insertCell().textContent=value}
+ $('message').textContent=synthetic?'Sample data • Replace both files to check your own records.':'Your files • Completed locally.';
+ $('counts').textContent=(rows.length-result.summary.aligned)+' to check / '+rows.length+' records';
+ $('download').disabled=$('summary').disabled=false
+ }catch(e){if(ticket===rev)invalidate(e instanceof TypeError?'Use UTF-8 CSV files and check both headers.':e.message)}
+}
+function save(data,label){
+ if(!data)return;
+ const csv=[Object.keys(data[0]),...data.map(x=>Object.values(x))].map(a=>a.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
+ const a=document.createElement('a');a.download=current+'-'+label+'.csv';a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)
+}
+$('meters').onclick=()=>prepare('meters');$('offhire').onclick=()=>prepare('offhire');$('review').onclick=()=>run(false);$('sample').onclick=()=>prepare(current);$('clear').onclick=()=>prepare(current,false);$('download').onclick=()=>save(rows,'decisions');$('summary').onclick=()=>save(sums,'counts');prepare('meters');
+</script></html>

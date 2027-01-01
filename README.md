@@ -1,5 +1,7 @@
 # BeyondForge Apify workflow examples for Python and n8n
 
+> **Do the billed days or meter readings match your records?** [Download the free checks](Billing-evidence.zip) and open **Evidence.html**. Compare two CSVs on your device or import the [two manual n8n workflows](billing-evidence/README.md).
+
 > **Which redirect needs attention first?** [Rank fixes by historical clicks](review-priorities/README.md) with two local CSVs. The free example distinguishes a wrong product with 900 previous clicks from a missing page with unknown traffic. [Download the offline review](Review-priorities.zip).
 
 > **Six pages load. One shopper gets the wrong product.** [Download the free kit](Release-review.zip) and open **Shop.html** to follow a redirect regression across three releases in English or Italian. Use **Prepare.html** to see whether a wrong destination changed again. For ten decisions including supplier quotes, delivery costs, label overruns and match conflicts, [prepare a private n8n workflow from CSVs](release-review/operations/README.md) with **operations/Setup.html**.

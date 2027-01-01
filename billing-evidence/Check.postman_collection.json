@@ -1,0 +1,120 @@
+{
+  "info": {
+    "name": "BeyondForge • Billing evidence checks",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run the four public GET requests to validate reference CSVs for meter handover and rental cutoffs. The tests compare the reference outputs only. Run the workflows separately to compare your files. No authentication, paid job or customer upload."
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "Copier meter reading • decisions",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/billing-evidence/meters/meters-decisions.csv",
+        "description": "Read the public example, then check every line. A 404 or mismatch means the reference cannot be verified. Do not send customer records."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Public fixture is reachable\", function(){ pm.response.to.have.status(200); });",
+              "pm.test(\"Each reference row matches the expected decision or count\", function(){",
+              "  const lines=pm.response.text().trim().split(/\\r?\\n/);",
+              "  pm.expect(lines).to.eql([\"decision,id,task,prior,next,change,action\", \"review,A,aligned,455,455,0,Retain evidence\", \"review,B,gap,200,202,2,Check reading history\", \"review,C,replaced,990,0,NA,Request both readings\", \"review,D,boundary,100,100,NA,Reconcile dates\", \"review,E,missing,170,NA,NA,Locate removal ticket\", \"review,G,confirm,9,9,NA,Verify source\", \"review,F,added,NA,10,NA,Confirm first reading\"]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Copier meter reading • totals",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/billing-evidence/meters/meters-totals.csv",
+        "description": "Read the public example, then check every line. A 404 or mismatch means the reference cannot be verified. Do not send customer records."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Public fixture is reachable\", function(){ pm.response.to.have.status(200); });",
+              "pm.test(\"Each reference row matches the expected decision or count\", function(){",
+              "  const lines=pm.response.text().trim().split(/\\r?\\n/);",
+              "  pm.expect(lines).to.eql([\"decision,aligned,gap,replaced,boundary,missing,added,confirm\", \"review,1,1,1,1,1,1,1\"]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Equipment rental • decisions",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/billing-evidence/offhire/offhire-decisions.csv",
+        "description": "Read the public example, then check every line. A 404 or mismatch means the reference cannot be verified. Do not send customer records."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Public fixture is reachable\", function(){ pm.response.to.have.status(200); });",
+              "pm.test(\"Each reference row matches the expected decision or count\", function(){",
+              "  const lines=pm.response.text().trim().split(/\\r?\\n/);",
+              "  pm.expect(lines).to.eql([\"decision,id,task,billedEnd,evidenceEnd,varianceDays,action\", \"review,A,over,20270111,20270108,3,Verify additional days\", \"review,B,aligned,20270111,20270111,0,Retain the ticket\", \"review,C,under,20270108,20270111,-3,Check minimum and credits\", \"review,D,absent,20270110,NA,NA,Locate both dates\", \"review,E,sequence,20270113,20270113,NA,Check dates\", \"review,F,orphan,NA,NA,NA,Match the order\"]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Equipment rental • totals",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/billing-evidence/offhire/offhire-totals.csv",
+        "description": "Read the public example, then check every line. A 404 or mismatch means the reference cannot be verified. Do not send customer records."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Public fixture is reachable\", function(){ pm.response.to.have.status(200); });",
+              "pm.test(\"Each reference row matches the expected decision or count\", function(){",
+              "  const lines=pm.response.text().trim().split(/\\r?\\n/);",
+              "  pm.expect(lines).to.eql([\"decision,aligned,over,under,absent,sequence,orphan\", \"review,1,1,1,1,1,1\"]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

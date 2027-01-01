@@ -1,0 +1,7 @@
+decision,id,task,billedEnd,evidenceEnd,varianceDays,action
+review,A,over,20270111,20270108,3,Verify additional days
+review,B,aligned,20270111,20270111,0,Retain the ticket
+review,C,under,20270108,20270111,-3,Check minimum and credits
+review,D,absent,20270110,NA,NA,Locate both dates
+review,E,sequence,20270113,20270113,NA,Check dates
+review,F,orphan,NA,NA,NA,Match the order

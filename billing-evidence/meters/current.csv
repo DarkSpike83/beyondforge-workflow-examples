@@ -1,0 +1,7 @@
+id,date,serial,opening,origin
+A,20270101,M1,455,actual
+B,20270101,M2,202,actual
+C,20270101,N3,0,actual
+D,20270102,M4,100,actual
+F,20270101,M6,10,actual
+G,20270101,M7,9,estimate

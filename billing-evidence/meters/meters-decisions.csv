@@ -1,0 +1,8 @@
+decision,id,task,prior,next,change,action
+review,A,aligned,455,455,0,Retain evidence
+review,B,gap,200,202,2,Check reading history
+review,C,replaced,990,0,NA,Request both readings
+review,D,boundary,100,100,NA,Reconcile dates
+review,E,missing,170,NA,NA,Locate removal ticket
+review,G,confirm,9,9,NA,Verify source
+review,F,added,NA,10,NA,Confirm first reading
