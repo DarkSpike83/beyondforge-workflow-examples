@@ -1,5 +1,19 @@
 # BeyondForge Apify workflow examples for Python and n8n
 
+**[All 21 guides](start/README.md)** · [See an example](review-priorities/ranked.csv) · [Download the free redirect check](Review-priorities.zip)
+
+What do you need to do?
+
+- [Find redirects that send shoppers to the wrong product](start/guides/migration.md)
+- [Compare a supplier’s old and new prices](start/guides/supplier.md)
+- [Catch mismatched prices before submitting a product feed](start/guides/merchant.md)
+- [Detect edits to published RSS entries](start/guides/rss.md)
+
+The redirect example works offline. Extract the ZIP and open **Priorities.html**. Your CSVs stay on your device. For repeat jobs, the guides show optional Apify routes. Check the required plan and charges in your account before starting.
+
+<details>
+<summary>More free examples, downloads and installation help</summary>
+
 > **Do the billed days or meter readings match your records?** [Download the free checks](Billing-evidence.zip) and open **Evidence.html**. Compare two CSVs on your device or import the [two manual n8n workflows](billing-evidence/README.md).
 
 > **Which redirect needs attention first?** [Rank fixes by historical clicks](review-priorities/README.md) with two local CSVs. The free example distinguishes a wrong product with 900 previous clicks from a missing page with unknown traffic. [Download the offline review](Review-priorities.zip).
@@ -18,7 +32,7 @@
 
 > **New Make installation?** [Download the offline installation checker](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/make/check-installation.html) and open the HTML file on your computer. Choose your template, download its original and import into a blank, inactive scenario. Save, reopen and check its export before connecting anything. No JSON editing. [Already connected?](make/STABLE.md#already-installed)
 
-> **Choose a result, then choose your route.** For one job, start on Apify. For repeat work choose an individual Make kit with the blueprint inside, a native schedule, n8n where available, or the API. [All 21 guides](start/README.md) · [Download all 14 controlled Make pilots](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/BeyondForge.zip) · [Costs and scheduling](start/REPEAT.md) · [Italiano](start/ITALIANO.md)
+> **Choose a result, then choose your route.** For one job, start on Apify. For repeat work choose an individual Make kit with the blueprint inside, a native schedule, n8n where available, or the API. [Download all 14 controlled Make pilots](https://raw.githubusercontent.com/DarkSpike83/beyondforge-workflow-examples/main/start/download/BeyondForge.zip) · [Costs and scheduling](start/REPEAT.md) · [Italiano](start/ITALIANO.md)
 
 > **[Explore 14 controlled paid pilots for Make](make/paid-pilots/README.md)** · Check your own feed, compare supplier lists or deliver changed pages. Review costs offline and import with spending disabled. Independent paid delivery is still unverified.
 
@@ -27,6 +41,8 @@
 
 > **[See which supplier prices and stock levels changed](supplier-workbench/FIRST-REPORT.md)**
 > Compare two five-row CSVs with the verified report. Check your own columns offline for free before choosing a USD 0.85 cloud comparison on a paying plan.
+
+</details>
 
 Start with a catalog export, two lists from one supplier, a corrected feed entry or a migration crawl. Choose Python or an importable n8n template, review the sample output and connect the matching BeyondForge Actor.
 
