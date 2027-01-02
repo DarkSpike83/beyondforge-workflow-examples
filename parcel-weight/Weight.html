@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Dimensional weight calculator · BeyondForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f3eb;color:#123048;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:980px;padding:4vw;margin:auto}h1{font-size:clamp(2rem,4.7vw,3.8rem);letter-spacing:-.05em;line-height:1.04;margin:.4em 0;max-width:14em}p{max-width:68ch}.stamp{font-size:.77rem;letter-spacing:.15em;font-weight:800;color:#0a665e}.body{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin:2em 0}section{border-radius:18px;padding:clamp(16px,3vw,30px);background:white;min-width:0}section:last-child{background:#122f47;color:white}section:last-child .stamp{color:#7fe4cf}h2{font-size:1.3rem;margin:0 0 .9rem}label{display:block;font-weight:610;font-size:.88rem;margin:.5rem 0}input,select,button{padding:.68rem;border-radius:8px;font:inherit;font-size:1rem;border:1px solid #96a9b5;color:inherit;width:100%;margin-top:.3rem;min-height:44px;background:white}input{text-align:right}input:invalid{border:2px solid #ad451d}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{background:#15685e;color:white;font-weight:700;cursor:pointer;border:none}button:disabled{background:#5e6f79}button:last-child{background:#e2eeed;color:#14453f}output{display:block;font-weight:750;font-size:clamp(2.4rem,4.5vw,4rem);line-height:1.25;color:#7fe4cf}dl{margin:1rem 0}dl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #506476;padding:10px 0}dd{font-weight:bold;margin:0;text-align:right}small{font-size:.87rem}footer{padding-bottom:1rem}#explain{overflow-wrap:anywhere}@media(max-width:740px){.body{grid-template-columns:1fr}main{padding-top:2rem}}
+</style>
+<main><header class="stamp">BEYONDFORGE &nbsp; / &nbsp; PARCEL DESK</header>
+<h1>What weight should you be billed for?</h1>
+<p>Check one US parcel against your agreed rounding rule and divisor. The sample weighs 3 lb on the scale. Its size makes 7 lb billable.</p>
+<div class="body">
+<section><h2>Package and contract</h2>
+<div class="pair"><label>Length (in)<input type="number" step=".01" min="1" max="150" value="12"></label><label>Width (in)<input type="number" step=".01" min="1" max="150" value="10"></label></div>
+<div class="pair"><label>Height (in)<input type="number" step=".01" min="1" max="150" value="8"></label><label>Weight (oz)<input type="number" step="1" min="1" max="2400" value="48"></label></div>
+<label>Round each dimension<select id="rule"><option value="nearest">Nearest inch, half up</option><option value="up">Up to the next whole inch</option></select></label>
+<div class="pair"><label>Divisor<input type="number" min="1" max="9999" value="139"></label><label>Minimum (lb)<input type="number" min="1" max="150" value="1"></label></div>
+<div class="pair"><button id="save">Save CSV</button><button id="reset">Reset</button></div>
+</section>
+<section aria-live="polite"><div class="stamp">EXPECTED BILLABLE WEIGHT</div>
+<output id="result"></output><dl><div><dt>Volume</dt><dd id="vol"></dd></div><div><dt>Actual, rounded up</dt><dd id="mass"></dd></div><div><dt>Dimensional</dt><dd id="dim"></dd></div><div><dt>Contract minimum</dt><dd id="floor"></dd></div></dl><p id="explain"></p>
+<small>Use the larger of actual, dimensional and minimum pounds. Check every difference against your contract. No shipment data leaves this page.</small>
+</section></div><footer><strong>Scope</strong><p>One rectangular parcel. Sides from 1 to 150 inches with up to two decimals. Whole ounces from 1 to 2,400. Results above 150 lb need separate review. Check special packaging, size limits, zone rates, discounts and extra fees separately. No price estimate or refund claim.</p></footer></main>
+<script>
+'use strict';
+const by=id=>document.getElementById(id),fields=Array.from(document.querySelectorAll('input'));
+function update(){
+ by('save').disabled=true;
+ for(const id of ['vol','mass','floor','dim','result'])by(id).textContent='—';
+ for(const [i,x] of fields.entries()){
+  if(!x.validity.valid || !(i<3?/^[0-9]{1,3}([.][0-9]{1,2})?$/:/^[0-9]{1,4}$/).test(x.value)){
+   by('explain').textContent='Check '+x.closest('label').textContent+'. Enter '+x.min+' to '+x.max+(i<3?' with at most two decimals.':' in whole units.');return '';
+  }
+ }
+ const [l,w,h,oz,div,min]=fields.map(x=>Number(x.value)),rule=by('rule').value;
+ const sides=[l,w,h].map(v=>Math.floor((Math.round(v*100)+(rule==='up'?99:50))/100));
+ const volume=sides.reduce((a,b)=>a*b),dim=Math.ceil(volume/div),mass=Math.ceil(oz/16),used=Math.max(min,dim,mass);
+ by('vol').textContent=volume+' in³'; by('mass').textContent=mass+' lb'; by('floor').textContent=min+' lb';by('dim').textContent=dim+' lb';
+ if(used>150){by('explain').textContent='Over 150 lb. Review the carrier limits and contract manually.';return ''}
+ by('result').textContent=used+' lb';
+ by('explain').textContent=sides.join(' × ')+' ÷ '+div+' rounds up to '+dim+' lb. '+(used===min&&min>Math.max(dim,mass)?'The minimum controls.':dim>mass?'Size adds '+(dim-mass)+' lb over the rounded scale weight.':'The rounded scale weight covers the dimensional weight.');
+ by('save').disabled=false;
+ return 'lengthIn,widthIn,heightIn,ounces,divisor,minimumLb,rounding,dimensionalLb,actualLb,billableLb\n'+[l,w,h,oz,div,min,rule,dim,mass,used].join(',')+'\n'
+}
+document.addEventListener('input',update);by('reset').onclick=()=>{fields.forEach(x=>x.value=x.defaultValue);by('rule').value='nearest';update()};
+by('save').onclick=()=>{const csv=update();if(!csv)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='parcel-weight.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+update()
+</script></html>

@@ -4,6 +4,8 @@
 
 What do you need to do?
 
+- [Check dimensional weight on a US parcel](parcel-weight/README.md) with a free [offline calculator](Parcel-weight.zip) and [checksum](Parcel-weight.zip.sha256)
+- [Spot repeat MSP billing differences across two months](msp-billing/Two-closes.json) with a manual n8n workflow
 - [Catch offsetting license charges in MSP billing](msp-billing/README.md) with a free offline worksheet
 - [Check interval or cumulative meter readings for hidden gaps](demand-check/README.md) · [Free offline tool](Demand-check.zip) · [SHA-256](Demand-check.zip.sha256)
 - [Find redirects that send shoppers to the wrong product](start/guides/migration.md)

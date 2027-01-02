@@ -1,0 +1,50 @@
+[
+  {
+    "alias": "A",
+    "prior": "2026-12",
+    "current": "2027-01",
+    "priority": "REPEATED",
+    "previousReviewCents": 1500,
+    "reviewCents": 2400,
+    "shortCents": 1200,
+    "excessCents": 1200,
+    "netShortfallCents": 0,
+    "offset": true
+  },
+  {
+    "alias": "B",
+    "prior": "2026-12",
+    "current": "2027-01",
+    "priority": "NEW",
+    "previousReviewCents": 0,
+    "reviewCents": 500,
+    "shortCents": 0,
+    "excessCents": 500,
+    "netShortfallCents": -500,
+    "offset": false
+  },
+  {
+    "alias": "C",
+    "prior": "2026-12",
+    "current": "2027-01",
+    "priority": "CLEARED",
+    "previousReviewCents": 100,
+    "reviewCents": 0,
+    "shortCents": 0,
+    "excessCents": 0,
+    "netShortfallCents": 0,
+    "offset": false
+  },
+  {
+    "alias": "D",
+    "prior": "2026-12",
+    "current": "2027-01",
+    "priority": "CLEAR",
+    "previousReviewCents": 0,
+    "reviewCents": 0,
+    "shortCents": 0,
+    "excessCents": 0,
+    "netShortfallCents": 0,
+    "offset": false
+  }
+]

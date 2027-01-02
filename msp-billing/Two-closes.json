@@ -1,0 +1,83 @@
+{
+  "name": "Review repeated MSP billing differences across two months",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "890dc523-9a6f-4bb3-9c3d-5488bc32abe1",
+      "name": "Run manually",
+      "notesInFlow": true,
+      "notes": "Manual test only. No account connection or write-back."
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"closes\": [\n    {\n      \"alias\": \"A\",\n      \"month\": \"2026-12\",\n      \"shortCents\": 1500,\n      \"excessCents\": 0\n    },\n    {\n      \"alias\": \"A\",\n      \"month\": \"2027-01\",\n      \"shortCents\": 1200,\n      \"excessCents\": 1200\n    },\n    {\n      \"alias\": \"B\",\n      \"month\": \"2026-12\",\n      \"shortCents\": 0,\n      \"excessCents\": 0\n    },\n    {\n      \"alias\": \"B\",\n      \"month\": \"2027-01\",\n      \"shortCents\": 0,\n      \"excessCents\": 500\n    },\n    {\n      \"alias\": \"C\",\n      \"month\": \"2026-12\",\n      \"shortCents\": 50,\n      \"excessCents\": 50\n    },\n    {\n      \"alias\": \"C\",\n      \"month\": \"2027-01\",\n      \"shortCents\": 0,\n      \"excessCents\": 0\n    },\n    {\n      \"alias\": \"D\",\n      \"month\": \"2026-12\",\n      \"shortCents\": 0,\n      \"excessCents\": 0\n    },\n    {\n      \"alias\": \"D\",\n      \"month\": \"2027-01\",\n      \"shortCents\": 0,\n      \"excessCents\": 0\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        375,
+        0
+      ],
+      "id": "890dc523-9a6f-4bb3-9c3d-5488bc32abe2",
+      "name": "Two monthly totals",
+      "notesInFlow": true,
+      "notes": "Replace the sample with two authorized totals per alias. Keep both signs separate. Amounts in whole US cents."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Compare the previous and current monthly totals of positive differences separately.\nconst input = $input.all();\nif (input.length !== 1) throw Error('Provide exactly one input with a closes array.');\nconst data = input[0].json;\nconst rows = data.closes;\nif (!Array.isArray(rows) || rows.length < 2 || rows.length > 2000)\n  throw Error('Supply two consecutive monthly totals per alias, up to 1000 aliases.');\nconst groups = new Map(), months = new Set();\nconst valid = n => Number.isSafeInteger(n) && n >= 0 && n <= 999999999;\nfor (const [i,r] of rows.entries()) {\n  const err = () => Error('Check record '+(i+1)+'. Use an alias, YYYY-MM and two non-negative whole USD cent amounts.');\n  if (!r || Object.keys(r).sort().join(',') !== 'alias,excessCents,month,shortCents'\n     || typeof r.alias !== 'string' || !/^[A-Z0-9][A-Z0-9_-]{0,31}$/.test(r.alias)\n     || typeof r.month !== 'string' || !/^20[0-9]{2}-(0[1-9]|1[012])$/.test(r.month)\n     || !valid(r.shortCents) || !valid(r.excessCents)) throw err();\n  months.add(r.month);\n  if (!groups.has(r.alias)) groups.set(r.alias,new Map());\n  const pair=groups.get(r.alias);\n  if (pair.has(r.month)) throw Error('Duplicate alias and month. Sum the windows once before importing.');\n  pair.set(r.month,r);\n}\nconst [prior,current]=[...months].sort();\nconst serial=d=>Number(d.slice(0,4))*12+Number(d.slice(5));\nif(months.size!==2 || serial(current)!==1+serial(prior)) throw Error('Use two adjacent calendar months across the entire batch.');\nconst output=[];\nfor(const [alias,pair] of groups){\n  if(pair.size!==2) throw Error('Check both months for every alias. Use an explicit verified zero for a clean month.');\n  const a=pair.get(prior),b=pair.get(current);\n  const old=a.shortCents+a.excessCents, gross=b.shortCents+b.excessCents;\n  output.push({json:{alias,prior,current,priority:gross?(old?'REPEATED':'NEW'):(old?'CLEARED':'CLEAR'),\n    previousReviewCents:old,reviewCents:gross,shortCents:b.shortCents,excessCents:b.excessCents,\n    netShortfallCents:b.shortCents-b.excessCents,offset:b.shortCents>0 && b.excessCents>0}});\n}\nreturn output.sort((a,b)=>b.json.reviewCents-a.json.reviewCents || a.json.alias.localeCompare(b.json.alias));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        750,
+        0
+      ],
+      "id": "890dc523-9a6f-4bb3-9c3d-5488bc32abe3",
+      "name": "Prioritize recurring differences",
+      "notesInFlow": true,
+      "notes": "Largest gross difference first. Review each flag with the underlying invoices."
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Two monthly totals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Two monthly totals": {
+      "main": [
+        [
+          {
+            "node": "Prioritize recurring differences",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

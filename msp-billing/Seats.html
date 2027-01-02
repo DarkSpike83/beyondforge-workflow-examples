@@ -22,7 +22,7 @@ input,button{background:white;color:inherit;font:inherit;border:1px solid #92a7a
 <small>Use an agreed daily rate. Do not divide a flat monthly fee by the number of days.</small><small>Check the change date and split the period before entering counts.</small></div></section>
 <aside aria-live="polite"><div>Shortfall<output id="under"></output></div><div>Excess<output id="over"></output></div><div>Net shortfall<output id="net"></output></div></aside>
 <p id="why" role="status"></p><button id="save" type="button">Save CSV</button><button type="button" id="reset">Restore example</button>
-<footer><small>Review the affected invoice lines and any bundled seats before acting. A negative net means excess billing. No invoice or payment is changed.</small></footer></main>
+<footer><p><b>Reading the sign</b> · Net shortfall equals billable minus invoiced. For a $15 shortfall with no excess, the worksheet shows $15.00 and the private batch report shows <code>netCents = −1500</code> (invoiced minus billable, in cents). Check both amounts even if the net is zero.</p><small>Review the affected invoice lines and any bundled seats before acting. A negative net means excess billing. No invoice or payment is changed.</small></footer></main>
 <script>
 'use strict';
 const by=id=>document.getElementById(id),fields=Array.from(document.querySelectorAll('input'));
