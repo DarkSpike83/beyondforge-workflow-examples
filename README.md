@@ -4,6 +4,7 @@
 
 What do you need to do?
 
+- [Check one week of pallet storage fees](pallet-week/README.md) with a seven-day offline worksheet
 - [Check dimensional weight on a US parcel](parcel-weight/README.md) with a free [offline calculator](Parcel-weight.zip) and [checksum](Parcel-weight.zip.sha256)
 - [Spot repeat MSP billing differences across two months](msp-billing/Two-closes.json) with a manual n8n workflow
 - [Catch offsetting license charges in MSP billing](msp-billing/README.md) with a free offline worksheet
