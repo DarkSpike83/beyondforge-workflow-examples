@@ -4,6 +4,7 @@
 
 What do you need to do?
 
+- [Catch offsetting license charges in MSP billing](msp-billing/README.md) with a free offline worksheet
 - [Check interval or cumulative meter readings for hidden gaps](demand-check/README.md) · [Free offline tool](Demand-check.zip) · [SHA-256](Demand-check.zip.sha256)
 - [Find redirects that send shoppers to the wrong product](start/guides/migration.md)
 - [Compare a supplier’s old and new prices](start/guides/supplier.md)

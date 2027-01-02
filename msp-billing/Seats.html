@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>MSP billing · License check</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ef;color:#14344a;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:890px;margin:auto;padding:3rem 1rem}b{letter-spacing:.08em;font-size:.81rem}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.04;letter-spacing:-.05em;margin:.6em 0 .4em}p{max-width:70ch;margin:0 0 1.3rem}header{color:#176554}section,aside{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}fieldset,.box,aside>div{background:white;border:1px solid #d5dfdd;padding:1rem;border-radius:.9rem;min-width:0;margin:0}legend{font-weight:bold;background:#d7efe5;padding:.2rem .7rem;border-radius:1rem}
+input,button{background:white;color:inherit;font:inherit;border:1px solid #92a7ae;border-radius:.5rem;padding:.55rem .75rem;max-width:100%}input{width:100%;text-align:right;font-weight:650;margin:.22rem 0 .5rem}label{display:block;font-size:.93rem}label+small{display:block;margin:.42rem 0}aside{margin:1rem 0}aside div{border-top:4px solid #067762}aside div:nth-child(2){border-color:#b44c1f}aside div:last-child{border-color:#557288}output{font-weight:700;display:block;font-size:clamp(1.05rem,3vw,1.55rem);overflow-wrap:anywhere}button{cursor:pointer;font-weight:600;margin:0 .45rem .6rem 0}button:first-of-type{background:#124d45;color:white}button:disabled{opacity:.55}button:focus-visible,input:focus-visible{outline:3px solid #1d82b3}#why{font-weight:600}small{display:block;color:#4a636e}.box{margin-top:.8rem}#daily{font-size:1.15rem}footer{margin-top:.8rem}input:invalid{border:2px solid #a93c16}
+@media(max-width:680px){main{padding-top:1.25rem}section{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}fieldset,.box{padding:.75rem}.box{grid-column:span 2;margin:0}aside{grid-template-columns:1fr;gap:.45rem}aside div{display:flex;justify-content:space-between;align-items:center;padding:.5rem .85rem}}
+</style>
+<main><header><b>BEYONDFORGE &nbsp; / &nbsp; MSP BILLING</b></header>
+<h1>Check both sides of a seat change</h1>
+<p>Use two adjacent windows for one customer and product. Count seats after credits. Keep the same daily rate throughout. All calculations stay on this device.</p>
+<section><fieldset><legend>Window A</legend>
+<label>Days<input id="a" type="number" step="1" min="1" max="366" required value="15"></label>
+<label>Billable seats<input id="b" type="number" step="1" min="0" max="100000" required value="10"></label>
+<label>Invoiced seats<input id="c" type="number" step="1" min="0" max="100000" required value="8"></label></fieldset>
+<fieldset><legend>Window B</legend>
+<label>Days<input id="d" type="number" step="1" min="1" max="366" required value="15"></label>
+<label>Billable seats<input id="e" type="number" step="1" min="0" max="100000" required value="8"></label>
+<label>Invoiced seats<input id="f" type="number" step="1" min="0" max="100000" required value="10"></label></fieldset>
+<div class="box"><label>US cents per seat per day<input id="daily" type="number" min="1" max="10000" step="1" required value="50"></label>
+<small>Use an agreed daily rate. Do not divide a flat monthly fee by the number of days.</small><small>Check the change date and split the period before entering counts.</small></div></section>
+<aside aria-live="polite"><div>Shortfall<output id="under"></output></div><div>Excess<output id="over"></output></div><div>Net shortfall<output id="net"></output></div></aside>
+<p id="why" role="status"></p><button id="save" type="button">Save CSV</button><button type="button" id="reset">Restore example</button>
+<footer><small>Review the affected invoice lines and any bundled seats before acting. A negative net means excess billing. No invoice or payment is changed.</small></footer></main>
+<script>
+'use strict';
+const by=id=>document.getElementById(id),fields=Array.from(document.querySelectorAll('input'));
+function usd(v){return (v<0?'-':'')+'$'+Math.floor(Math.abs(v)/100)+'.'+String(Math.abs(v)%100).padStart(2,'0')}
+function update(){
+ by('save').disabled=true;
+ for(const id of ['under','over','net'])by(id).textContent='—';
+ for(const x of fields){
+  if(!x.validity.valid||!/^\d+$/.test(x.value)){
+   by('why').textContent='Enter whole numbers for '+x.closest('label').textContent.toLowerCase()+' from '+x.min+' to '+x.max+'.';return ''
+  }
+ }
+ const [da,ba,ia,db,bb,ib,rate]=fields.map(x=>Number(x.value));
+ let short=0,extra=0,out='window,days,billable_seat_days,invoiced_seat_days,unit_us_cents,shortfall_us_cents,excess_us_cents\n',lines=[];
+ for(const [w,d,b,i] of [['A',da,ba,ia],['B',db,bb,ib]]){
+  const gap=d*(b-i)*rate;short+=Math.max(0,gap);extra+=Math.max(0,-gap);
+  out+=[w,d,b*d,i*d,rate,Math.max(0,gap),Math.max(0,-gap)].join(',')+'\n';
+  lines.push('Window '+w+(gap>0?' is short by '+usd(gap):gap<0?' is over by '+usd(-gap):' matches')+'.');
+ }
+ by('under').textContent=usd(short);by('over').textContent=usd(extra);by('net').textContent=usd(short-extra);
+ by('why').textContent=lines.join(' ')+(short&&short===extra?' The differences cancel in the total.':'');
+ by('save').disabled=false;return out
+}
+document.addEventListener('input',update);by('reset').onclick=()=>{for(const x of fields)x.value=x.defaultValue;update()};
+by('save').onclick=()=>{const csv=update();if(!csv)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='seat-review.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+update()
+</script></html>

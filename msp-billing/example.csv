@@ -1,0 +1,3 @@
+window,days,billable_seat_days,invoiced_seat_days,unit_us_cents,shortfall_us_cents,excess_us_cents
+A,15,150,120,50,1500,0
+B,15,120,150,50,0,1500
