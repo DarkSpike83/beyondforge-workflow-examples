@@ -16,17 +16,18 @@ button:first-of-type{background:#096457;color:white;border-color:#096457}button:
 code{font-size:.94em}footer{color:#415c62;font-size:14px;padding:15px 3px}input[type=file]{font-size:.92em}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #c17a21}
 </style><main><header><strong>BeyondForge &nbsp; / &nbsp; Offline tool</strong><h1>Is your meter export complete?</h1>
 <p>Check one meter before you review electricity demand charges. Find missing or repeated intervals, then see when the highest average load occurred.</p></header>
-<section><h2>1 &nbsp; Set the expected window</h2><p>Use UTC interval starts. End is exclusive. Set both boundaries from your statement, even if the first or last row is missing.</p>
+<section><h2>1 &nbsp; Set the expected window</h2><p>Use UTC. End is exclusive for intervals. For cumulative readings, include a reading at the end. Set both boundaries from your statement, even if the first or last row is missing.</p>
 <div class="row"><label>Start UTC<input id="start" value="2027-01-01T00:00Z"></label><label>End UTC<input id="end" value="2027-01-01T01:00Z"></label><label>Interval<select id="step"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label></div></section>
-<section><h2>2 &nbsp; Check your export</h2><p>Use a plain CSV with three columns, as shown. Supply energy per interval in Wh. Convert cumulative kWh readings to differences first. Use <code>actual</code> only for confirmed readings.</p>
+<section><h2>2 &nbsp; Check your export</h2><p>Use a plain CSV with three columns, as shown. Use <code>utc,wh,quality</code> for interval energy or <code>utc,whTotal,quality</code> for cumulative meter readings. Both use whole Wh. Use <code>actual</code> only for confirmed readings.</p>
 <label>Choose a CSV on this device<input id="file" type="file" accept=".csv,text/csv"></label>
 <label for="source" id="label">Synthetic example · editable</label><textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
-<button id="go">Check readings</button> <button id="gap">Try a duplicate</button> <button id="reset">Reset example</button></section>
+<button id="go">Check readings</button> <button id="gap">Try a duplicate</button> <button id="reset">Reset example</button> <button id="cumul">Try a cumulative meter</button></section>
 <section id="result" aria-live="polite"><small id="state">Waiting</small><div id="value"></div><p id="message"></p><button disabled id="save">Download summary CSV</button></section>
-<footer>No upload, sign-in or API. One UTC window up to 35 days. Maximum 3,360 readings and 512 KiB. No quotes, unit changes, missing intervals or estimates. The peak is an observed interval average. Contracts can use different billing rules. No tariff or refund calculation.</footer></main>
+<footer>No upload, sign-in or API. One UTC window up to 35 days. Maximum 3,360 intervals or 3,361 cumulative readings and 512 KiB. No quotes, unit changes, missing intervals or estimates. The peak is an observed interval average. Contracts can use different billing rules. No tariff or refund calculation.</footer></main>
 <script>
 'use strict';
 const sample='utc,wh,quality\n2027-01-01T00:00Z,1800,actual\n2027-01-01T00:15Z,2100,actual\n2027-01-01T00:30Z,3250,actual\n2027-01-01T00:45Z,2200,actual';
+const cumulative='utc,whTotal,quality\n2027-01-01T00:00Z,702000,actual\n2027-01-01T00:15Z,703800,actual\n2027-01-01T00:30Z,705900,actual\n2027-01-01T00:45Z,709150,actual\n2027-01-01T01:00Z,711350,actual';
 function fail(reason){throw new Error(reason)}
 function parseUtc(t){
  if(!/^20\d\d-\d\d-\d\dT\d\d:\d\dZ$/.test(t))fail('Use UTC starts like 2027-01-01T00:00Z.');
@@ -38,7 +39,21 @@ function analyze(text,start,end,minutes){
  if(a%step||b%step||n<1||b-a>35*86400000)fail('Align boundaries to the interval and choose at most 35 days.');
  if(new TextEncoder().encode(text).length>524288)fail('Use at most 512 KiB.');
  const rows=text.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\n$/,'').split('\n');
- if(rows.shift()!=='utc,wh,quality')fail('Use the exact header utc,wh,quality.');
+ const header=rows.shift();
+ if(header==='utc,whTotal,quality'){
+  if(rows.length!==n+1)fail('Include one cumulative reading at every boundary, including the end.');
+  const entries=rows.map((row,i)=>{
+   const [stamp,number,quality,...extra]=row.split(',');
+   if(extra.length||quality!=='actual'||!/^\d{1,14}$/.test(number))fail('Check cumulative row '+(i+2)+'. Use confirmed readings in whole Wh only.');
+   return {d:parseUtc(stamp),stamp,w:Number(number)}
+  }).sort((x,y)=>x.d-y.d);
+  for(const [i,p] of entries.entries()){
+   if(p.d!==a+i*step)fail('Missing, duplicate or shifted cumulative reading. Confirm the full window.');
+   if(i&&p.w<entries[i-1].w)fail('The cumulative reading decreased. Check for a reset or replacement.');
+  }
+  for(let i=0;i<n;i++)rows[i]=entries[i].stamp+','+(entries[i+1].w-entries[i].w)+',actual';
+  rows.length=n;
+ }else if(header!=='utc,wh,quality')fail('Check the header and units. Use utc,wh,quality or utc,whTotal,quality.');
  if(rows.length>3360)fail('Use at most 3,360 rows.');
  const seen=new Set();let top=-1,at=b,ties=0;
  for(const [i,row] of rows.entries()){
@@ -80,7 +95,9 @@ el('file').onchange=async e=>{
  el('source').value=data;el('go').disabled=false;run()}
  catch(err){if(my!==ticket)return;el('go').disabled=false;show('Review required','File unavailable','Use a UTF-8 CSV of at most 512 KiB.',true)}
 };
+el('cumul').onclick=()=>{reset(false);el('source').value=cumulative;el('label').textContent='Cumulative example · editable';run()};
 el('go').onclick=run;el('gap').onclick=()=>reset(true);el('reset').onclick=()=>reset(false);
 el('save').onclick=()=>{if(!report)return;const a=document.createElement('a'),u=URL.createObjectURL(new Blob([summary(report)],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='peak-summary.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
 reset(false)
 </script></html>
+
